@@ -23,6 +23,9 @@ describe('AR Quick Look cards (iPhone)', () => {
       const usdz = readFileSync(`public/ar/${id}.usdz`);
       expect(usdz.subarray(0, 4).toString('binary'), id).toBe('PK\u0003\u0004'); // a zip, as USDZ must be
       expect(usdz.includes(Buffer.from(`textures/${id}.png`)), id).toBe(true);
+      // USDZ stores files uncompressed, so the model must contain the current picture byte for byte
+      // (catches running render-cards.mjs without make-usdz.py).
+      expect(usdz.includes(readFileSync(`public/ar/${id}.png`)), `${id}.usdz embeds an old picture`).toBe(true);
       expect(statSync(`public/ar/${id}.usdz`).size).toBeLessThan(300_000);
     }
   });

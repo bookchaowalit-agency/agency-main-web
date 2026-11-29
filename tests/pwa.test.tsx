@@ -177,7 +177,7 @@ describe('public/sw.js', () => {
     expect(store.has('/app')).toBe(false);
   });
 
-  it('offline: a shortcut URL with ?source= opens its own cached page; unknown pages fall back to /pricing/', async () => {
+  it('offline: a shortcut URL with ?source= opens its own cached page; uncached pages get an offline notice, not /pricing/', async () => {
     let offline = false;
     const { handlers } = loadWorker(async (url) => { if (offline) throw new TypeError('offline'); return online(url); });
     let done: Promise<unknown> | undefined;
@@ -186,8 +186,12 @@ describe('public/sw.js', () => {
     offline = true;
     const terms = await (await dispatchFetch(handlers, { url: 'https://agency.test/terms/?source=pwa-shortcut', mode: 'navigate' }))!;
     expect(await terms.text()).toBe('ok');
-    const other = await (await dispatchFetch(handlers, { url: 'https://agency.test/services/', mode: 'navigate' }))!;
-    expect(await other.text()).toBe(html);
+    const thanks = await (await dispatchFetch(handlers, { url: 'https://agency.test/thank-you/', mode: 'navigate' }))!;
+    expect(thanks.status).toBe(503);
+    const notice = await thanks.text();
+    expect(notice).toContain('ไม่ต้องจ่ายซ้ำ');
+    expect(notice).not.toContain('buy.stripe.com');
+    expect(notice).not.toBe(html);
     const missing = await (await dispatchFetch(handlers, { url: 'https://agency.test/_next/static/none.js' }))!;
     expect(missing.type).toBe('error');
   });

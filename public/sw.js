@@ -3,7 +3,7 @@
 //   HTTP cache too); the cached copy is only a fallback when the phone is offline.
 // - Install also caches the CSS/JS the pricing page links, so the app opens styled when offline.
 // - Cross-origin requests (Stripe checkout, LINE, Telegram) are never touched.
-const CACHE = 'agency-app-v5';
+const CACHE = 'agency-app-v6';
 const PAGES = ['/pricing/', '/terms/', '/app/'];
 const PRECACHE = [...PAGES, '/offers.json', '/icons/icon-192.png'];
 
@@ -35,6 +35,17 @@ self.addEventListener('activate', (event) => {
 // /app and /app/ are the same page (static export uses trailing slashes), so the key always ends in /.
 const pageKey = (url) => url.origin + (url.pathname.endsWith('/') || url.pathname.includes('.') ? url.pathname : `${url.pathname}/`);
 
+const offlinePage = () =>
+  new Response(
+    '<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<title>ออฟไลน์อยู่ · Solo Empire Group</title>'
+      + '<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 20px;line-height:1.7;color:#1d1d1f">'
+      + '<h1 style="font-size:1.6rem">ตอนนี้ออฟไลน์อยู่</h1>'
+      + '<p>หน้านี้ยังเปิดไม่ได้จนกว่าจะต่ออินเทอร์เน็ต ถ้าเพิ่งชำระเงินบน Stripe และเห็นหน้ายืนยันแล้ว การชำระเงินสำเร็จแล้ว ไม่ต้องจ่ายซ้ำ ใบเสร็จจะส่งไปทางอีเมล</p>'
+      + '<p><a href="/pricing/" style="color:#0066cc">ดูแพ็กเกจ (ฉบับที่บันทึกไว้)</a></p></body></html>',
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+  );
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -54,8 +65,10 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(async () => {
         const cached = await caches.match(navigate ? pageKey(url) : request);
-        const fallback = cached ?? (navigate ? await caches.match('/pricing/') : undefined);
-        return fallback ?? Response.error();
+        if (cached) return cached;
+        // A page we never cached (e.g. /thank-you/ after paying on Stripe): say we are offline instead of
+        // showing /pricing/ under its URL, which could look like the payment did not go through.
+        return navigate ? offlinePage() : Response.error();
       }),
   );
 });

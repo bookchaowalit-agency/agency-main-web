@@ -92,7 +92,8 @@ cache offline; it never touches other origins (Stripe checkout, LINE, Telegram).
 Known gap (Codex review 2026-11-29): a pricing page opened from the offline cache keeps its old buttons when
 the phone comes back online until the page is reloaded. Paying is still safe: the Stripe Payment Link shows
 its own current price before the customer confirms.
-Online, pages are always fresh: Vercel serves the HTML with `cache-control: public, max-age=0,
+Offline, a page that was never cached (for example `/thank-you/` right after paying) shows a short offline
+notice with no payment buttons, not `/pricing/`. Online, pages are always fresh: Vercel serves the HTML with `cache-control: public, max-age=0,
 must-revalidate` (checked 2026-11-29), so the worker's network fetch revalidates every time.
 
 ## VR showroom
