@@ -153,7 +153,8 @@ Android TV / Google TV) and needs no app store listing:
 
 - Works without JavaScript (old TV engines such as Tizen 6.5 / Chromium 85 may not run the bundle). Each card
   links to `#qr-<id>`, its QR screen is in the exported HTML, and CSS `:target` shows it; the browser's Back
-  returns to the grid. With JavaScript, the remote's arrows move between the cards (`moveFocus`, using the
+  returns to the grid. The QR screens come before the grid in the DOM, and `.tv-dialog:target ~ *` hides
+  everything after the open one, so even without JavaScript Tab cannot reach the cards behind it. With JavaScript, the remote's arrows move between the cards (`moveFocus`, using the
   columns as drawn, no wrap), Back (Escape, Backspace, Tizen 10009, webOS 461) closes a QR screen, and focus
   stays inside it (the grid is `inert`, Tab wraps; arrows step through Back and the action links).
 - Nobody pays on the TV. The viewer scans a QR code with a phone and pays or asks for a quote there. Each QR

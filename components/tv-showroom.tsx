@@ -206,6 +206,9 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
 
   return (
     <>
+      {/* QR screens come first: with no JavaScript, CSS hides everything after the open one (.tv-dialog:target ~ *),
+          so keyboard focus cannot reach the cards and links behind it. */}
+      {offers.map((item) => <TvDialog key={item.id} offer={item} backLabel={backLabel} />)}
       <ul className="tv-grid" id={CARDS_ID} ref={gridRef}>
         {offers.map((item) => (
           <li key={item.id}>
@@ -218,7 +221,6 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
           </li>
         ))}
       </ul>
-      {offers.map((item) => <TvDialog key={item.id} offer={item} backLabel={backLabel} />)}
     </>
   );
 }
