@@ -13,8 +13,23 @@ export const qrId = (offerId: string) => `qr-${offerId}`;
 
 /** The open QR screen's offer id from location.hash, or null on the grid. */
 export function openOfferId(hash: string, offers: readonly { id: string }[]): string | null {
-  const id = hash.startsWith('#qr-') ? decodeURIComponent(hash.slice(4)) : null;
-  return id && offers.some((o) => o.id === id) ? id : null;
+  if (!hash.startsWith('#qr-')) return null;
+  let id: string;
+  try {
+    id = decodeURIComponent(hash.slice(4));
+  } catch {
+    return null; // a malformed fragment is just "no card open"
+  }
+  return offers.some((o) => o.id === id) ? id : null;
+}
+
+/**
+ * How to leave a QR screen without leaving a forward entry that Back would reopen: step back when the screen
+ * was opened from this grid, otherwise (a direct link to #qr-...) replace the entry with the grid.
+ */
+export function closeQr(openedFromGrid: boolean, nav: { back(): void; replace(hash: string): void }) {
+  if (openedFromGrid) nav.back();
+  else nav.replace(`#${CARDS_ID}`);
 }
 
 export type TvKeyAction = { type: 'focus'; index: number } | { type: 'close' } | { type: 'wrap'; to: 'first' | 'last' } | null;
@@ -68,6 +83,8 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
 export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
   const gridRef = useRef<HTMLUListElement>(null);
   const lastCard = useRef(0);
+  const openedFromGrid = useRef(false);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -78,8 +95,12 @@ export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
       return id ? document.getElementById(qrId(id)) : null;
     };
 
+    const nav = { back: () => window.history.back(), replace: (hash: string) => window.location.replace(hash) };
     const sync = () => {
       const dialog = openDialog();
+      // Opened after the first sync = the visitor pressed a card here; opened on load = a direct link.
+      if (dialog && !wasOpen.current) openedFromGrid.current = grid.dataset.ready === '1';
+      wasOpen.current = Boolean(dialog);
       // Take the grid out of focus and the accessibility tree while a QR screen covers it.
       grid.inert = Boolean(dialog);
       if (dialog) {
@@ -112,18 +133,28 @@ export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
         lastCard.current = action.index;
         list[action.index]?.focus();
       } else if (action.type === 'close') {
-        window.location.hash = CARDS_ID;
+        closeQr(openedFromGrid.current, nav);
       } else {
         (action.to === 'first' ? focusables[0] : focusables.at(-1))?.focus();
       }
     };
 
+    // The on-screen Back link does the same as the remote's Back (without JS it is a plain link to the grid).
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target as Element | null)?.closest?.('.tv-close')) return;
+      event.preventDefault();
+      closeQr(openedFromGrid.current, nav);
+    };
+
     sync();
+    grid.dataset.ready = '1'; // from now on, a QR screen opening came from this grid
     window.addEventListener('hashchange', sync);
+    document.addEventListener('click', onClick);
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onClick);
     };
   }, [offers]);
 

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { InstallAppButton } from '@/components/install-app-button';
 import { PublicHeader } from '@/components/public-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -49,7 +48,8 @@ export default function AppPage() {
           </ul>
         </section>
 
-        <Link className="text-link" href="/pricing">ดูแพ็กเกจและราคา <span aria-hidden="true">→</span></Link>
+        {/* A plain link, not next/link: a full load goes through the service worker, so prices are never a stale prefetch. */}
+        <a className="text-link" href="/pricing/">ดูแพ็กเกจและราคา <span aria-hidden="true">→</span></a>
         <SiteFooter label="mobile app" />
       </main>
     </div>

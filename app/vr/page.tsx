@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { PublicHeader } from '@/components/public-header';
 import { SiteFooter } from '@/components/site-footer';
 import { VrShowroom } from '@/components/vr-showroom';
@@ -50,7 +49,7 @@ export default function VrPage() {
           </ul>
         </section>
 
-        <Link className="text-link" href="/pricing">ดูราคาแบบหน้าเว็บปกติ <span aria-hidden="true">→</span></Link>
+        <a className="text-link" href="/pricing/">ดูราคาแบบหน้าเว็บปกติ <span aria-hidden="true">→</span></a>
         <SiteFooter label="vr showroom" />
       </main>
     </div>

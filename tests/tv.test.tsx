@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import TvPage, { metadata } from '@/app/tv/page';
-import { openOfferId, tvKeyAction, TvDialog, TvShowroom } from '@/components/tv-showroom';
+import { closeQr, openOfferId, tvKeyAction, TvDialog, TvShowroom } from '@/components/tv-showroom';
 import { LINE_OA_URL } from '@/lib/channels';
 import { buildOffers, seoPlans } from '@/lib/offers';
 import { isBackKey, isRemoteArrow, moveFocus, svgDataUrl, TV_COLUMNS } from '@/lib/tv';
@@ -68,6 +68,15 @@ describe('remote key handling', () => {
     expect(openOfferId('#qr-zzz', offers)).toBeNull();
     expect(openOfferId('#tv-cards', offers)).toBeNull();
     expect(openOfferId('', offers)).toBeNull();
+    expect(openOfferId('#qr-%E0%A4%A', offers)).toBeNull(); // malformed escape, no throw
+  });
+
+  it('closing steps back when opened from the grid, replaces the entry when reached by a direct link', () => {
+    const calls: string[] = [];
+    const nav = { back: () => calls.push('back'), replace: (h: string) => calls.push(`replace ${h}`) };
+    closeQr(true, nav);
+    closeQr(false, nav);
+    expect(calls).toEqual(['back', 'replace #tv-cards']);
   });
 
   it('a QR screen shows title, price, a QR image + link per action, and a Back link to the grid', async () => {

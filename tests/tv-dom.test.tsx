@@ -68,11 +68,34 @@ describe('TV remote in a browser', () => {
     await press('ArrowLeft'); // ignored while a QR screen is open
     expect(window.location.hash).toBe(`#qr-${offers[5].id}`);
 
-    await press('Unidentified', 461); // LG webOS Back
-    await act(async () => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
-    expect(window.location.hash).toBe('#tv-cards');
+    await press('Unidentified', 461); // LG webOS Back: opened from the grid, so it steps back in history
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    expect(window.location.hash).toBe(''); // back to the grid entry, no extra #tv-cards entry to walk through
     expect(grid.inert).toBe(false);
     expect(document.activeElement).toBe(cards[5]);
+  });
+});
+
+describe('TV QR screen reached by a direct link', () => {
+  it('Back replaces the entry with the grid instead of leaving the page', async () => {
+    const offers = await tvOffers();
+    window.location.hash = `#qr-${offers[0].id}`;
+    const host = await mount(<TvShowroom offers={offers} />);
+    expect(host.querySelector<HTMLElement>('#tv-cards')!.inert).toBe(true);
+    await press('Escape');
+    await act(async () => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    expect(window.location.hash).toBe('#tv-cards');
+    // (history length is checked in real Chromium: happy-dom's location.replace pushes an entry)
+    expect(host.querySelector<HTMLElement>('#tv-cards')!.inert).toBe(false);
+  });
+
+  it('the on-screen Back link closes the same way', async () => {
+    const offers = await tvOffers();
+    window.location.hash = `#qr-${offers[1].id}`;
+    const host = await mount(<TvShowroom offers={offers} />);
+    await act(async () => host.querySelector<HTMLAnchorElement>(`#qr-${offers[1].id} .tv-close`)!.click());
+    await act(async () => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    expect(window.location.hash).toBe('#tv-cards');
   });
 });
 

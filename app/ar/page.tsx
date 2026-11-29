@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { PublicHeader } from '@/components/public-header';
 import { QuickLookCards } from '@/components/quick-look-cards';
 import { SiteFooter } from '@/components/site-footer';
@@ -59,7 +58,7 @@ export default function ArPage() {
           </ul>
         </section>
 
-        <Link className="text-link" href="/vr">ดูแบบ VR บน Meta Quest <span aria-hidden="true">→</span></Link>
+        <a className="text-link" href="/vr/">ดูแบบ VR บน Meta Quest <span aria-hidden="true">→</span></a>
         <SiteFooter label="ar" />
       </main>
     </div>
