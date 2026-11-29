@@ -182,3 +182,20 @@ Checked 2026-11-29 in headless Chromium at 184×224, 198×242 and 227×227 (the 
 horizontal overflow, offers and QR codes open with taps. Known gaps:
 - No run on a real watch yet.
 - Typing a card number on a watch is impractical, so the QR code is the realistic path.
+
+## Smart car
+
+`/car` is the smart car channel, for the browser on a car's centre screen while parked: Tesla, and Android
+Automotive cars with a browser app. Car browsers lock or limit themselves while driving, and the page also
+says "ใช้งานเมื่อจอดรถเท่านั้น".
+- It reuses the `/tv` grid (`TvShowroom`), driven by touch. `focusOnLoad={false}` keeps the screen free of a
+  focus ring until it is touched, and the close link says "กลับ" (a car has no remote).
+- Tapping a card opens its QR screen (works without JavaScript via `#qr-<id>` and `:target`). The driver or a
+  passenger scans it with a phone, or taps the links to open Stripe or LINE on the car screen.
+- Links are tagged `client_reference_id=car_c` (`qrOffers('car', CAR_REF)`). Tap targets are 56–64 px.
+
+Checked 2026-11-29 in headless Chromium with touch at 1280×720, 1440×900 and 1920×1080: no focus ring on load,
+a tap opened the QR screen and "กลับ" closed it.
+
+Known gap: no run in a real car yet. The site links sit just below the fold on 720–900 px tall screens, a
+short scroll.

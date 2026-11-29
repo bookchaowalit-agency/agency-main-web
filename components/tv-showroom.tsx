@@ -78,7 +78,7 @@ export function tvKeyAction(
 }
 
 /** One offer's QR screen (hidden until its #qr-<id> is the URL hash). */
-export function TvDialog({ offer }: { offer: TvOffer }) {
+export function TvDialog({ offer, backLabel = 'กลับ (ปุ่ม Back)' }: { offer: TvOffer; backLabel?: string }) {
   const id = qrId(offer.id);
   return (
     <section id={id} className="tv-dialog" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
@@ -88,7 +88,7 @@ export function TvDialog({ offer }: { offer: TvOffer }) {
         <p className="tv-summary">{offer.summary}</p>
         <p className="tv-price">{offer.price}</p>
         <p className="tv-note">{offer.note}</p>
-        <a className="tv-close" href={`#${CARDS_ID}`}>กลับ (ปุ่ม Back)</a>
+        <a className="tv-close" href={`#${CARDS_ID}`}>{backLabel}</a>
       </div>
       <div className="tv-qrs">
         {offer.qr.map((qr) => (
@@ -106,7 +106,8 @@ export function TvDialog({ offer }: { offer: TvOffer }) {
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
-export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
+/** focusOnLoad: the TV puts focus on the first card for the remote; a car touch screen shows no ring until touched. */
+export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: readonly TvOffer[]; focusOnLoad?: boolean; backLabel?: string }) {
   const gridRef = useRef<HTMLUListElement>(null);
   const lastCard = useRef(0);
   const openedFromGrid = useRef(false);
@@ -132,7 +133,7 @@ export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
       if (dialog) {
         lastCard.current = Math.max(0, offers.findIndex((o) => qrId(o.id) === dialog.id));
         dialog.querySelector<HTMLElement>('.tv-close')?.focus();
-      } else {
+      } else if (focusOnLoad || grid.dataset.ready === '1') {
         cards()[lastCard.current]?.focus();
       }
     };
@@ -188,7 +189,7 @@ export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('click', onClick);
     };
-  }, [offers]);
+  }, [offers, focusOnLoad]);
 
   return (
     <>
@@ -204,7 +205,7 @@ export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
           </li>
         ))}
       </ul>
-      {offers.map((item) => <TvDialog key={item.id} offer={item} />)}
+      {offers.map((item) => <TvDialog key={item.id} offer={item} backLabel={backLabel} />)}
     </>
   );
 }

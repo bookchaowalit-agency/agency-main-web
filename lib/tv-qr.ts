@@ -1,4 +1,4 @@
-// Build time only (imported by the /tv and /watch server components): every showroom card with a QR code
+// Build time only (imported by the /tv, /watch and /car server components): every showroom card with a QR code
 // per action. Kept apart from lib/tv.ts so the qrcode package never reaches the browser bundle.
 import QRCode from 'qrcode';
 import { TV_REF, type TvOffer } from './tv.ts';

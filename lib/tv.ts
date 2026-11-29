@@ -8,6 +8,8 @@ export const TV_COLUMNS = 4;
 export const TV_REF = 'qr';
 /** /watch links: client_reference_id=watch_w. */
 export const WATCH_REF = 'w';
+/** /car links: client_reference_id=car_c. */
+export const CAR_REF = 'c';
 
 export type TvAction = { label: string; url: string; qrSvg: string };
 export type TvOffer = VrPanel & { qr: readonly TvAction[] };

@@ -76,6 +76,18 @@ describe('TV remote in a browser', () => {
   });
 });
 
+describe('car screen (touch)', () => {
+  it('does not put a focus ring on the first card until the screen is used', async () => {
+    window.location.hash = '';
+    const offers = await tvOffers();
+    const host = await mount(<TvShowroom offers={offers} focusOnLoad={false} />);
+    expect(document.activeElement).toBe(document.body);
+    await goTo(`#qr-${offers[2].id}`);
+    expect(document.activeElement?.className).toBe('tv-close');
+    expect(host.querySelector<HTMLElement>('#tv-cards')!.inert).toBe(true);
+  });
+});
+
 describe('TV QR screen reached by a direct link', () => {
   it('Back replaces the entry with the grid instead of leaving the page', async () => {
     const offers = await tvOffers();
