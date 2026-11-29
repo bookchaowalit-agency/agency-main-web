@@ -80,7 +80,9 @@ export function actionAt(panel: VrPanel, uv: { x: number; y: number }): number {
 type Segments = Iterable<{ segment: string }>;
 function words(text: string): Segments {
   if (typeof Intl.Segmenter === 'function') return new Intl.Segmenter('th', { granularity: 'word' }).segment(text);
-  return text.split(/(?<= )/).map((segment) => ({ segment }));
+  // No regex lookbehind: older Safari cannot parse it, which would break the whole chunk.
+  const words = text.split(' ');
+  return words.map((w, i) => ({ segment: i < words.length - 1 ? `${w} ` : w }));
 }
 
 /** Wraps on Thai word boundaries (Thai has no spaces), at most maxLines lines, the last one with "…". */

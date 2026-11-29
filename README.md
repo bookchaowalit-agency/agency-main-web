@@ -92,7 +92,7 @@ cache offline; it never touches other origins (Stripe checkout, LINE, Telegram).
 Known gap (Codex review 2026-11-29): a pricing page opened from the offline cache keeps its old buttons when
 the phone comes back online until the page is reloaded. Paying is still safe: the Stripe Payment Link shows
 its own current price before the customer confirms.
-Offline, a page that was never cached (for example `/thank-you/` right after paying) shows a short offline
+Each deploy changes the worker: `postbuild` writes the Next.js build id into `out/sw-version.js`, which `sw.js` imports. Browsers re-check imported scripts, so a new deploy installs a new worker. It re-caches `/pricing`, `/terms` and `/app` under a new cache name and deletes the old cache. Offline, a page that was never cached (for example `/thank-you/` right after paying) shows a short offline
 notice with no payment buttons, not `/pricing/`. Every page carries a build stamp of `/offers.json` (`<meta name="offers-version">`, FNV-1a in `lib/offers-version.ts`). A page restored from the back/forward cache, or the installed app shown again after 10+ minutes hidden, fetches `/offers.json` and reloads only if it differs (`reloadWhenStale` + `offersChanged` in `lib/pwa.ts`). An unchanged page keeps what the visitor had open, and offline nothing happens. Online, pages are always fresh: Vercel serves the HTML with `cache-control: public, max-age=0,
 must-revalidate` (checked 2026-11-29), so the worker's network fetch revalidates every time.
 
@@ -124,7 +124,7 @@ phone preview's cards are small (the plain list below it carries the same links)
   picture `public/ar/<id>.png` (`components/quick-look-cards.tsx`). It stands on a table or floor. The
   Quick Look banner (`callToAction`, `checkoutTitle`, `checkoutSubtitle`) carries the card's first action (the LINE quote for build offers, the THB payment
   for SEO plans). Tapping it posts `_apple_ar_quicklook_button_tapped` to the link, and the page then opens that
-  action. Browsers without Quick Look (`relList.supports('ar')`) get a note instead of pictures.
+  action. The links are in the exported HTML from the start, hidden. A small inline script (`quickLookInit`, not the React bundle, so older iPhone Safari works too) shows them where `relList.supports('ar')` and wires the banner tap. Everywhere else the note stays, so no link downloads a `.usdz`.
 - **Android Chrome and Quest 3:** "เปิด AR" opens a WebXR `immersive-ar` session with the same arc of
   cards over the camera view (no room, floor or grid). Tap the screen or point a controller at a card button.
 - Stripe links are tagged `client_reference_id=ar_<32 hex>`; the plain link list uses `ar_list`.

@@ -121,6 +121,7 @@ function loadWorker(network: (url: string, init?: RequestInit) => Promise<Respon
     put: async (r: Request, res: Response) => { store.set(key(r), res); },
   };
   const fetched: { url: string; cache?: string; asRequest?: boolean }[] = [];
+  const imported: string[] = [];
   const sandbox = {
     self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { handlers[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
     caches: { open: async () => cache, keys: async () => ['agency-app-v1', 'agency-app-v2'], delete: async () => true, match: async (r: string | Request) => store.get(key(r))?.clone() },
@@ -130,9 +131,10 @@ function loadWorker(network: (url: string, init?: RequestInit) => Promise<Respon
       return network(url, init);
     },
     URL, Request, Response, Set, Promise,
+    importScripts: (url: string) => { imported.push(url); (sandbox.self as Record<string, unknown>).SW_BUILD = 'b123'; },
   };
   runInNewContext(readFileSync('public/sw.js', 'utf8'), sandbox);
-  return { handlers, store, fetched };
+  return { handlers, store, fetched, imported };
 }
 
 async function dispatchFetch(handlers: Record<string, (e: unknown) => void>, request: { url: string; method?: string; mode?: string }) {
@@ -156,6 +158,32 @@ describe('public/sw.js', () => {
     let activated: Promise<unknown> | undefined;
     handlers.activate({ waitUntil: (p: Promise<unknown>) => { activated = p; } });
     await activated;
+  });
+
+  it('the cache name carries the build stamp, so each deploy re-caches the offline pages and drops the old cache', async () => {
+    const opened: string[] = [];
+    const deleted: string[] = [];
+    const { handlers, imported } = loadWorker(online);
+    expect(imported).toEqual(['/sw-version.js']);
+    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v6-${self.SW_BUILD || 'dev'}`;");
+    // Re-run activate with spies on the cache list: anything not named for this build is deleted.
+    const src = readFileSync('public/sw.js', 'utf8');
+    const listeners: Record<string, (e: unknown) => void> = {};
+    const box = {
+      self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
+      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v6-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
+      importScripts: () => { (box.self as Record<string, unknown>).SW_BUILD = 'b456'; },
+      URL, Request, Response, Set, Promise,
+    };
+    runInNewContext(src, box);
+    let done: Promise<unknown> | undefined;
+    listeners.activate({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await done;
+    expect(deleted).toEqual(['agency-app-v6-old']);
+    expect(handlers.fetch).toBeTypeOf('function');
+    const stamp = readFileSync('public/sw-version.js', 'utf8');
+    expect(stamp).toContain("self.SW_BUILD = 'dev';");
+    expect(readFileSync('package.json', 'utf8')).toContain('"postbuild": "node scripts/write-sw-version.mjs"');
   });
 
   it('leaves Stripe and POST alone; prices are fetched fresh (no-cache) while online', async () => {

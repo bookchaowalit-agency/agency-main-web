@@ -274,6 +274,7 @@ a { color: inherit; }
 .app-steps a { color: var(--accent); }
 .vr-stage { margin-top: 32px; }
 .app-steps .ar-cards, .ar-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 20px 0 0; padding: 0; list-style: none; }
+.ar-cards[hidden], .vr-status[hidden] { display: none; } /* display: grid would otherwise override [hidden] */
 .ar-cards img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow); background: var(--surface); }
 .ar-cards a { display: block; border-radius: var(--radius-sm); }
 .vr-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 560px; border-radius: var(--radius); background: var(--dark); cursor: grab; touch-action: pan-y; }

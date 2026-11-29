@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import ArPage, { metadata } from '@/app/ar/page';
-import { QuickLookCards, QuickLookList, quickLookMessageHandler, supportsQuickLook } from '@/components/quick-look-cards';
+import { QuickLookCards } from '@/components/quick-look-cards';
 import { immersiveVrSupported, vrStatus } from '@/components/vr-showroom';
 import { cardFingerprint } from '@/lib/ar-card-fingerprint';
 import { quickLookHref, QUICK_LOOK_TAPPED } from '@/lib/ar-cards';
@@ -50,40 +50,19 @@ describe('AR Quick Look cards (iPhone)', () => {
     expect(QUICK_LOOK_TAPPED).toBe('_apple_ar_quicklook_button_tapped');
   });
 
-  it('detects Quick Look through relList.supports("ar")', () => {
-    const doc = (supports: boolean | undefined) =>
-      ({ createElement: () => ({ relList: supports === undefined ? undefined : { supports: (t: string) => supports && t === 'ar' } }) }) as unknown as Document;
-    expect(supportsQuickLook(doc(true))).toBe(true);
-    expect(supportsQuickLook(doc(false))).toBe(false);
-    expect(supportsQuickLook(doc(undefined))).toBe(false);
-  });
-
-  it('server render (and non-iPhone browsers) show a note, no rel="ar" link that would download a file', () => {
+  it('the HTML has the Quick Look links from the start, hidden, plus the note and the inline init script', () => {
     const html = renderToString(<QuickLookCards panels={panels} />);
-    expect(html).toContain('Safari บน iPhone');
-    expect(html).not.toContain('rel="ar"');
-  });
-});
-
-describe('Quick Look links and banner taps', () => {
-  it('lists every card picture as a rel="ar" link carrying its first action', () => {
-    const html = renderToString(<QuickLookList panels={panels} />);
     expect(html.match(/rel="ar"/g)).toHaveLength(panels.length);
+    expect(html).toMatch(/<ul class="ar-cards" data-ql-list="" hidden=""/);
+    expect(html).toContain('Safari บน iPhone');
     for (const p of panels) {
       expect(html).toContain(`src="/ar/${p.id}.png"`);
       expect(html).toContain(`data-action="${p.actions[0].url}"`);
     }
-  });
-
-  it('a banner tap opens the card action tagged ar_<ref>; other messages are ignored', () => {
-    const opened: string[] = [];
-    const handle = quickLookMessageHandler('cd'.repeat(16), (url) => opened.push(url));
-    const event = (data: string, action?: string) => ({ data, target: { dataset: action ? { action } : {} } }) as unknown as Event;
-    handle(event('something-else', seoPlans[0].thbUrl));
-    handle(event(QUICK_LOOK_TAPPED));
-    handle(event(QUICK_LOOK_TAPPED, LINE_OA_URL));
-    handle(event(QUICK_LOOK_TAPPED, seoPlans[0].thbUrl));
-    expect(opened).toEqual([LINE_OA_URL, withVrReference(seoPlans[0].thbUrl, 'cd'.repeat(16), 'ar')]);
+    expect(html).toContain('<script>(function quickLookInit');
+    expect(html).not.toMatch(/\(\?<[=!]/); // no regex lookbehind for old Safari
+    // [hidden] must win over .ar-cards { display: grid }, or non-Safari browsers would see download links.
+    expect(readFileSync('app/globals.css', 'utf8')).toContain('.ar-cards[hidden], .vr-status[hidden] { display: none; }');
   });
 });
 

@@ -3,7 +3,9 @@
 //   HTTP cache too); the cached copy is only a fallback when the phone is offline.
 // - Install also caches the CSS/JS the pricing page links, so the app opens styled when offline.
 // - Cross-origin requests (Stripe checkout, LINE, Telegram) are never touched.
-const CACHE = 'agency-app-v6';
+// sw-version.js carries the build id (scripts/write-sw-version.mjs), so each deploy is a new cache.
+importScripts('/sw-version.js');
+const CACHE = `agency-app-v6-${self.SW_BUILD || 'dev'}`;
 const PAGES = ['/pricing/', '/terms/', '/app/'];
 const PRECACHE = [...PAGES, '/offers.json', '/icons/icon-192.png'];
 

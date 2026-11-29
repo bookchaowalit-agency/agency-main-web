@@ -2,7 +2,8 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
-import { QuickLookCards } from '@/components/quick-look-cards';
+import { renderToString } from 'react-dom/server';
+import { QuickLookCards, quickLookInit } from '@/components/quick-look-cards';
 import { TvShowroom } from '@/components/tv-showroom';
 import { QUICK_LOOK_TAPPED } from '@/lib/ar-cards';
 import { tvOffers } from '@/lib/tv-qr';
@@ -115,8 +116,8 @@ describe('TV QR screen reached by a direct link', () => {
   });
 });
 
-describe('AR Quick Look in a browser that supports it', () => {
-  it('renders rel="ar" links and a banner tap opens the card action tagged ar_', async () => {
+describe('AR Quick Look init (the inline script, no React bundle needed)', () => {
+  it('Quick Look Safari: shows the links, hides the note, a banner tap opens the action tagged ar_<random>', async () => {
     const tokenList = Object.getPrototypeOf(document.createElement('a').relList) as { supports: (t: string) => boolean };
     const supports = tokenList.supports;
     tokenList.supports = (token: string) => token === 'ar';
@@ -124,16 +125,33 @@ describe('AR Quick Look in a browser that supports it', () => {
     const original = window.location;
     Object.defineProperty(window, 'location', { configurable: true, value: { ...original, assign: (url: string) => opened.push(url) } });
     try {
-      const host = await mount(<QuickLookCards panels={vrPanels()} />);
-      const links = host.querySelectorAll('a[rel="ar"]');
-      expect(links).toHaveLength(vrPanels().length);
-      const last = links[links.length - 1];
-      await act(async () => { last.dispatchEvent(new MessageEvent('message', { data: QUICK_LOOK_TAPPED })); });
+      const host = document.createElement('div');
+      host.innerHTML = renderToString(<QuickLookCards panels={vrPanels()} />).replace(/<script>[\s\S]*?<\/script>/, '');
+      document.body.append(host);
+      const root = host.querySelector<HTMLElement>('.ar-quicklook')!;
+      expect(quickLookInit(root, window)).toBe(true);
+      expect(root.querySelector<HTMLElement>('[data-ql-list]')!.hidden).toBe(false);
+      expect(root.querySelector<HTMLElement>('[data-ql-note]')!.hidden).toBe(true);
+      const links = root.querySelectorAll('a[rel="ar"]');
+      links[links.length - 1].dispatchEvent(new MessageEvent('message', { data: QUICK_LOOK_TAPPED }));
+      links[0].dispatchEvent(new MessageEvent('message', { data: 'other' }));
       expect(opened).toHaveLength(1);
       expect(opened[0]).toMatch(/client_reference_id=ar_[0-9a-f]{32}$/);
+      links[0].dispatchEvent(new MessageEvent('message', { data: QUICK_LOOK_TAPPED }));
+      expect(opened[1]).not.toContain('client_reference_id'); // LINE link stays untouched
     } finally {
       tokenList.supports = supports;
       Object.defineProperty(window, 'location', { configurable: true, value: original });
     }
+  });
+
+  it('elsewhere: the note stays and the links stay hidden', () => {
+    const host = document.createElement('div');
+    host.innerHTML = renderToString(<QuickLookCards panels={vrPanels()} />).replace(/<script>[\s\S]*?<\/script>/, '');
+    document.body.append(host);
+    const root = host.querySelector<HTMLElement>('.ar-quicklook')!;
+    expect(quickLookInit(root, window)).toBe(false);
+    expect(quickLookInit(null, window)).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-ql-list]')!.hidden).toBe(true);
   });
 });
