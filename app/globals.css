@@ -306,6 +306,9 @@ a { color: inherit; }
 .tv-dialog:target { display: flex; }
 /* No-JS focus guard: the grid, footer and site links follow the QR screens in the DOM; hidden = not focusable. */
 .tv-dialog:target ~ * { visibility: hidden; }
+/* The skip link sits before <main>, so a sibling rule cannot reach it; :has hides it where supported. Where
+   :has is missing (Tizen 6.5), following it only goes to #main-content, which closes the QR screen like Back. */
+body:has(.tv-dialog:target) .skip-link { visibility: hidden; }
 .tv-dialog-text { flex: 1 1 0; min-width: 0; }
 .tv-dialog-text h2 { margin: 0.2em 0; font-size: 2em; line-height: 1.3; }
 .tv-summary { color: #d2d2d7; }

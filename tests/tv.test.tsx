@@ -156,6 +156,7 @@ describe('/tv page', () => {
     expect(css).toContain('.tv-dialog:target { display: flex; }');
     // Without JavaScript the cards and links behind an open QR screen leave the focus order.
     expect(css).toContain('.tv-dialog:target ~ * { visibility: hidden; }');
+    expect(css).toContain('body:has(.tv-dialog:target) .skip-link { visibility: hidden; }');
     expect(html.indexOf('id="qr-')).toBeLessThan(html.indexOf('class="tv-grid"'));
     expect(html.lastIndexOf('id="qr-')).toBeLessThan(html.indexOf('class="tv-footer"'));
     // Tizen 6.5 (Chromium 85) has no \`inset\`, and the minifier turns top/right/bottom/left: 0 into it.
