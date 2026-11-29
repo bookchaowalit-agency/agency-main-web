@@ -12,6 +12,8 @@ export const WATCH_REF = 'w';
 export const CAR_REF = 'c';
 /** /speaker (smart display screens such as Echo Show) links: client_reference_id=speaker_s. */
 export const SPEAKER_REF = 's';
+/** /glasses links: client_reference_id=glasses_g. */
+export const GLASSES_REF = 'g';
 
 export type TvAction = { label: string; url: string; qrSvg: string };
 export type TvOffer = VrPanel & { qr: readonly TvAction[] };

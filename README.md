@@ -214,3 +214,22 @@ Two halves:
 
 Google Assistant closed third-party conversational actions in 2023, and Siri has no third-party sales path,
 so Alexa is the only voice route.
+
+## Smart glasses
+
+`/glasses` is the smart glasses channel. It is for the browser in see-through glasses: Snap Spectacles,
+Android XR glasses, XREAL / VITURE showing a phone's browser, and Apple Vision Pro Safari (which can pay
+with Apple Pay).
+- See-through displays are additive: black shows as clear and white glares. So the page is full-width black,
+  with light text and bright outlines and never filled white blocks.
+- One offer per block, with 56 px targets for pinch, tap or gaze-and-pinch. No JavaScript.
+- Links open the LINE OA (quote first) or live Stripe Payment Links, tagged `client_reference_id=glasses_g`.
+  Glasses with WebXR AR also get a link to the floating cards at `/ar`.
+
+Checked 2026-11-29 in headless Chromium at 640×480 (JavaScript off), 1280×720 and 1920×1080: no horizontal
+overflow, no light-filled element, every action at least 56 px.
+
+Known gaps:
+- Ray-Ban Meta and other camera / audio glasses have no third-party browser or apps, so they cannot sell.
+  The LINE and Telegram bots cover messaging.
+- No run on real glasses yet.
