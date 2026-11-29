@@ -82,3 +82,13 @@ The source business briefs live in the Solo Empire control-plane repository at
 `systems/business/agencies/`. When this repository becomes the public content
 owner, update the brief register and migrate content deliberately; do not keep
 two independently edited copies.
+
+## Mobile app (PWA)
+
+`/app` explains how to install the site as an app (`public/manifest.webmanifest`, `public/sw.js`,
+`lib/pwa.ts`). The service worker is network-first for pages and `offers.json` and only falls back to its
+cache offline; it never touches other origins (Stripe checkout, LINE, Telegram).
+
+Known gap (Codex review 2026-11-29): a pricing page opened from the offline cache keeps its old buttons when
+the phone comes back online until the page is reloaded. Paying is still safe: the Stripe Payment Link shows
+its own current price before the customer confirms.

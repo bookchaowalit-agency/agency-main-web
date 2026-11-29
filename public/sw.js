@@ -3,15 +3,16 @@
 //   HTTP cache too); the cached copy is only a fallback when the phone is offline.
 // - Install also caches the CSS/JS the pricing page links, so the app opens styled when offline.
 // - Cross-origin requests (Stripe checkout, LINE, Telegram) are never touched.
-const CACHE = 'agency-app-v3';
+const CACHE = 'agency-app-v4';
 const PAGES = ['/pricing/', '/terms/', '/app/'];
 const PRECACHE = [...PAGES, '/offers.json', '/icons/icon-192.png'];
 
 async function precache() {
   const cache = await caches.open(CACHE);
   await cache.addAll(PRECACHE);
-  const html = await (await cache.match('/pricing/'))?.text();
-  const assets = [...new Set(html?.match(/\/_next\/static\/[^"'\s)]+/g) ?? [])];
+  // Every cached page links its own chunks, so collect them from all of them.
+  const pages = await Promise.all(PAGES.map(async (page) => (await cache.match(page))?.text() ?? ''));
+  const assets = [...new Set(pages.join('\n').match(/\/_next\/static\/[^"'\s)]+/g) ?? [])];
   await Promise.all(assets.map((asset) => cache.add(asset).catch(() => undefined)));
 }
 
@@ -29,7 +30,8 @@ self.addEventListener('activate', (event) => {
 
 // Pages are cached under their path without the query string, so /pricing/?source=pwa and /pricing/
 // share one entry and the newest copy is the one used offline.
-const pageKey = (url) => url.origin + url.pathname;
+// /app and /app/ are the same page (static export uses trailing slashes), so the key always ends in /.
+const pageKey = (url) => url.origin + (url.pathname.endsWith('/') || url.pathname.includes('.') ? url.pathname : `${url.pathname}/`);
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;

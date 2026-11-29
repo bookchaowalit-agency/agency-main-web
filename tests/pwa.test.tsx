@@ -190,3 +190,16 @@ describe('public/sw.js', () => {
     expect(missing.type).toBe('error');
   });
 });
+
+describe('public/sw.js offline keys', () => {
+  it('/terms without the trailing slash opens the cached /terms/ page offline', async () => {
+    let offline = false;
+    const { handlers } = loadWorker(async (url) => { if (offline) throw new TypeError('offline'); return new Response(url.endsWith('/terms/') ? 'terms' : 'ok'); });
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await done;
+    offline = true;
+    const res = await (await dispatchFetch(handlers, { url: 'https://agency.test/terms', mode: 'navigate' }))!;
+    expect(await res.text()).toBe('terms');
+  });
+});
