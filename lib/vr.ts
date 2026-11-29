@@ -194,12 +194,12 @@ export function vrReference(random: (bytes: Uint8Array) => Uint8Array = (b) => c
   return Array.from(random(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** The sales channel a Stripe link came from: VR, AR or the smart TV QR codes. */
-export type XrChannel = ShowroomChannel | 'tv';
+/** The sales channel a Stripe link came from: VR, AR, the smart TV QR codes or the watch page. */
+export type XrChannel = ShowroomChannel | 'tv' | 'watch';
 /** Channels with a 3D showroom (components/vr-showroom.tsx). */
 export type ShowroomChannel = 'vr' | 'ar';
 
-/** Tags Stripe Payment Links with the channel (vr_, ar_ or tv_); every other link is returned unchanged. */
+/** Tags Stripe Payment Links with the channel (vr_, ar_, tv_ or watch_); every other link is returned unchanged. */
 export function withVrReference(url: string, ref: string, channel: XrChannel = 'vr'): string {
   const parsed = new URL(url);
   if (parsed.hostname !== 'buy.stripe.com') return url;

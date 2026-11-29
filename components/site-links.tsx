@@ -12,6 +12,7 @@ export default function SiteLinks() {
       <a href="/vr">VR</a>
       <a href="/ar">AR</a>
       <a href="/tv">TV</a>
+      <a href="/watch">Watch</a>
     </nav>
   );
 }

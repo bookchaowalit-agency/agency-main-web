@@ -165,3 +165,20 @@ Android TV / Google TV) and needs no app store listing:
 Checked 2026-11-29 in headless Chromium at 1920×1080 and 1280×720: arrows moved focus, Enter opened two QR
 codes, Escape closed them. `tests/tv-dom.test.tsx` (happy-dom) drives the remote and the webOS Back key.
 Known gap: no run on a real TV yet.
+
+## Smart watch
+
+`/watch` is the smart watch channel. It is one column for 160–230 px screens: Wear OS / Galaxy Watch browsers,
+and the web view Apple Watch opens from a link in Messages, Mail or LINE (the page sets
+`disabled-adaptations: watch`, so Apple Watch does not shrink it).
+
+- No JavaScript. Each offer is a `<details>`: tap it for the price, the action buttons and a QR code of the
+  first action, which another phone can scan.
+- Buttons open the same LINE OA or live Stripe Payment Links, tagged `client_reference_id=watch_w`
+  (`qrOffers('watch', WATCH_REF)` in `lib/tv-qr.ts`, shared with `/tv`).
+- Dark background, 44 px touch targets, 9vw side padding for round faces. The price shows once per offer.
+
+Checked 2026-11-29 in headless Chromium at 184×224, 198×242 and 227×227 (the last with JavaScript off): no
+horizontal overflow, offers and QR codes open with taps. Known gaps:
+- No run on a real watch yet.
+- Typing a card number on a watch is impractical, so the QR code is the realistic path.
