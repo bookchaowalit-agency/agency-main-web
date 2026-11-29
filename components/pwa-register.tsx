@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
+import { registerServiceWorker } from '@/lib/pwa';
 
-// Registers public/sw.js so the site installs as an app (PWA). Production builds only: a dev server
-// must never be cached by a service worker.
+// Registers public/sw.js so the site installs as an app (PWA).
 export function PwaRegister() {
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    registerServiceWorker(navigator, process.env.NODE_ENV);
   }, []);
   return null;
 }

@@ -4,13 +4,15 @@ import { InstallAppButton } from '@/components/install-app-button';
 import { PublicHeader } from '@/components/public-header';
 import { SiteFooter } from '@/components/site-footer';
 import { LINE_OA_URL, TELEGRAM_BOT_URL } from '@/lib/channels';
+import { pageMetadata } from '@/lib/site-config';
 
 // The mobile app is this site installed as a PWA (public/manifest.webmanifest + public/sw.js): it opens
 // on /pricing, pays through the same live Stripe links, and needs no App Store or Play Store listing.
-export const metadata: Metadata = {
-  title: 'แอปบนมือถือ',
-  description: 'ติดตั้งแอป Solo Empire Group บนมือถือ ดูแพ็กเกจ ราคา และชำระเงินได้จากหน้าจอโฮม หรือคุยกับเราทาง LINE และ Telegram',
-};
+export const metadata: Metadata = pageMetadata(
+  'แอปบนมือถือ',
+  'ติดตั้งแอป Solo Empire Group บนมือถือ ดูแพ็กเกจ ราคา และชำระเงินได้จากหน้าจอโฮม หรือคุยกับเราทาง LINE และ Telegram',
+  '/app',
+);
 
 export default function AppPage() {
   return (

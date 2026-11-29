@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest';
 import AppPage, { metadata as appMeta } from '@/app/app/page';
 import sitemap from '@/app/sitemap';
 import { LINE_OA_URL, TELEGRAM_BOT_URL } from '@/lib/channels';
+import { isStandalone, listenForInstallPrompt, registerServiceWorker, runInstallPrompt, subscribeStandalone, type InstallPrompt, type WindowLike } from '@/lib/pwa';
+import { InstallAppButton } from '@/components/install-app-button';
+import { PwaRegister } from '@/components/pwa-register';
+import { runInNewContext } from 'node:vm';
 
 const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
 const strip = (html: string) => html.replace(/<!-- -->/g, '');
@@ -29,12 +33,6 @@ describe('installable app (PWA)', () => {
     expect(layout).toContain('<PwaRegister />');
   });
 
-  it('service worker never touches other origins (Stripe checkout) and is network-first', () => {
-    const sw = readFileSync('public/sw.js', 'utf8');
-    expect(sw).toContain('url.origin !== self.location.origin');
-    expect(sw).toMatch(/fetch\(request\)\s*\.then/);
-    expect(sw).toContain("'/offers.json'");
-  });
 
   it('/app page shows iPhone and Android steps and the LINE / Telegram channels; listed in the sitemap', () => {
     const html = strip(renderToString(<AppPage />));
@@ -45,5 +43,140 @@ describe('installable app (PWA)', () => {
     expect(appMeta.title).toBe('แอปบนมือถือ');
     const urls = sitemap().map((e) => e.url);
     if (urls.length) expect(urls.some((u) => u.endsWith('/app'))).toBe(true);
+  });
+});
+
+// --- lib/pwa.ts ---------------------------------------------------------------------------------
+
+function fakeWindow(standalone = false) {
+  const listeners = new Map<string, Set<(e: Event) => void>>();
+  const mq = new Set<() => void>();
+  const win: WindowLike = {
+    matchMedia: () => ({ matches: standalone, addEventListener: (_t, f) => mq.add(f), removeEventListener: (_t, f) => mq.delete(f) }),
+    addEventListener: (t, f) => { if (!listeners.has(t)) listeners.set(t, new Set()); listeners.get(t)!.add(f); },
+    removeEventListener: (t, f) => listeners.get(t)?.delete(f),
+  };
+  const fire = (t: string, e: Event) => listeners.get(t)?.forEach((f) => f(e));
+  return { win, fire, listeners, mq };
+}
+
+describe('lib/pwa', () => {
+  it('registers the worker only in production and only where supported', () => {
+    const calls: string[] = [];
+    const nav = { serviceWorker: { register: async (u: string) => { calls.push(u); } } };
+    expect(registerServiceWorker(nav, 'development')).toBe(false);
+    expect(registerServiceWorker(undefined, 'production')).toBe(false);
+    expect(registerServiceWorker({}, 'production')).toBe(false);
+    expect(registerServiceWorker(nav, 'production')).toBe(true);
+    expect(calls).toEqual(['/sw.js']);
+    expect(registerServiceWorker({ serviceWorker: { register: () => Promise.reject(new Error('blocked')) } }, 'production')).toBe(true);
+  });
+
+  it('standalone subscription listens to display-mode and appinstalled, and cleans up', () => {
+    const { win, fire, listeners, mq } = fakeWindow(true);
+    let changes = 0;
+    const off = subscribeStandalone(win, () => { changes++; });
+    expect(isStandalone(win)).toBe(true);
+    fire('appinstalled', new Event('appinstalled'));
+    expect(changes).toBe(1);
+    expect(mq.size).toBe(1);
+    off();
+    expect(mq.size).toBe(0);
+    expect(listeners.get('appinstalled')!.size).toBe(0);
+  });
+
+  it('keeps the install prompt for our button and runs it', async () => {
+    const { win, fire, listeners } = fakeWindow();
+    let got: InstallPrompt | null = null;
+    const off = listenForInstallPrompt(win, (e) => { got = e; });
+    let prevented = false;
+    const event = Object.assign(new Event('beforeinstallprompt'), {
+      prompt: async () => undefined, userChoice: Promise.resolve({ outcome: 'accepted' }),
+    }) as InstallPrompt;
+    event.preventDefault = () => { prevented = true; };
+    fire('beforeinstallprompt', event);
+    expect(prevented).toBe(true);
+    expect(got).toBe(event);
+    expect(await runInstallPrompt(event)).toBe('accepted');
+    off();
+    expect(listeners.get('beforeinstallprompt')!.size).toBe(0);
+  });
+
+  it('components render nothing on the server (no install prompt yet, not standalone)', () => {
+    expect(renderToString(<PwaRegister />)).toBe('');
+    expect(renderToString(<InstallAppButton />)).toBe('');
+  });
+});
+
+// --- public/sw.js, run in a sandbox with fake caches and fetch ------------------------------------
+
+function loadWorker(network: (url: string, init?: RequestInit) => Promise<Response>) {
+  const store = new Map<string, Response>();
+  const handlers: Record<string, (e: unknown) => void> = {};
+  const key = (r: string | Request) => new URL(typeof r === 'string' ? r : r.url, 'https://agency.test').pathname;
+  const cache = {
+    addAll: async (urls: string[]) => { for (const u of urls) store.set(key(u), await network(`https://agency.test${u}`)); },
+    add: async (u: string) => { store.set(key(u), await network(`https://agency.test${u}`)); },
+    match: async (r: string | Request) => store.get(key(r))?.clone(),
+    put: async (r: Request, res: Response) => { store.set(key(r), res); },
+  };
+  const fetched: { url: string; cache?: string }[] = [];
+  const sandbox = {
+    self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { handlers[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
+    caches: { open: async () => cache, keys: async () => ['agency-app-v1', 'agency-app-v2'], delete: async () => true, match: async (r: Request, o?: { ignoreSearch?: boolean }) => store.get(o?.ignoreSearch || typeof r === 'string' ? key(r) : key(r) + new URL(r.url).search)?.clone() },
+    fetch: (input: string | Request, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.url;
+      fetched.push({ url, cache: init?.cache });
+      return network(url, init);
+    },
+    URL, Request, Response, Set, Promise,
+  };
+  runInNewContext(readFileSync('public/sw.js', 'utf8'), sandbox);
+  return { handlers, store, fetched };
+}
+
+async function dispatchFetch(handlers: Record<string, (e: unknown) => void>, request: { url: string; method?: string; mode?: string }) {
+  let response: Promise<Response> | undefined;
+  handlers.fetch({ request: { method: 'GET', mode: 'cors', ...request }, respondWith: (p: Promise<Response>) => { response = p; } });
+  return response;
+}
+
+describe('public/sw.js', () => {
+  const html = '<link href="/_next/static/css/a.css"><script src="/_next/static/chunks/b.js"></script>';
+  const online = async (url: string) => new Response(url.endsWith('/pricing/') ? html : 'ok', { status: 200 });
+
+  it('install caches the pages, offers.json and the CSS/JS the pricing page links', async () => {
+    const { handlers, store } = loadWorker(online);
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await done;
+    for (const k of ['/pricing/', '/terms/', '/app/', '/offers.json', '/_next/static/css/a.css', '/_next/static/chunks/b.js']) expect(store.has(k), k).toBe(true);
+    let activated: Promise<unknown> | undefined;
+    handlers.activate({ waitUntil: (p: Promise<unknown>) => { activated = p; } });
+    await activated;
+  });
+
+  it('leaves Stripe and POST alone; prices are fetched fresh (no-cache) while online', async () => {
+    const { handlers, fetched } = loadWorker(online);
+    expect(await dispatchFetch(handlers, { url: 'https://buy.stripe.com/x' })).toBeUndefined();
+    expect(await dispatchFetch(handlers, { url: 'https://agency.test/pricing/', method: 'POST' })).toBeUndefined();
+    const res = await dispatchFetch(handlers, { url: 'https://agency.test/offers.json' });
+    expect((await res)!.status).toBe(200);
+    expect(fetched.at(-1)).toEqual({ url: 'https://agency.test/offers.json', cache: 'no-cache' });
+  });
+
+  it('offline: a shortcut URL with ?source= opens its own cached page; unknown pages fall back to /pricing/', async () => {
+    let offline = false;
+    const { handlers } = loadWorker(async (url) => { if (offline) throw new TypeError('offline'); return online(url); });
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await done;
+    offline = true;
+    const terms = await (await dispatchFetch(handlers, { url: 'https://agency.test/terms/?source=pwa-shortcut', mode: 'navigate' }))!;
+    expect(await terms.text()).toBe('ok');
+    const other = await (await dispatchFetch(handlers, { url: 'https://agency.test/services/', mode: 'navigate' }))!;
+    expect(await other.text()).toBe(html);
+    const missing = await (await dispatchFetch(handlers, { url: 'https://agency.test/_next/static/none.js' }))!;
+    expect(missing.type).toBe('error');
   });
 });
