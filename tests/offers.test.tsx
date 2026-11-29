@@ -76,13 +76,13 @@ describe('pricing, terms and thank-you pages', () => {
   });
 });
 
-describe('/offers.json (read by the LINE OA sales bot)', () => {
-  it('serves exactly the offers and links shown on /pricing', async () => {
-    const { GET } = await import('@/app/offers.json/route');
-    const body = await GET().json();
-    expect(body.version).toBe(1);
-    expect(body.pricing_url).toBe('https://agency.bookchaowalit.com/pricing/');
-    expect(body.build_offers).toEqual(JSON.parse(JSON.stringify(buildOffers)));
-    expect(body.seo_plans).toEqual(JSON.parse(JSON.stringify(seoPlans)));
+describe('public/offers.json (read by the LINE and Telegram sales bots)', () => {
+  it('is the committed copy of lib/offers.ts (run npm run offers:json after a price change)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { offersFeed } = await import('@/lib/offers-feed');
+    const committed = JSON.parse(readFileSync('public/offers.json', 'utf8'));
+    expect(committed).toEqual(JSON.parse(JSON.stringify(offersFeed())));
+    expect(committed.build_offers).toEqual(JSON.parse(JSON.stringify(buildOffers)));
+    expect(committed.seo_plans).toEqual(JSON.parse(JSON.stringify(seoPlans)));
   });
 });
