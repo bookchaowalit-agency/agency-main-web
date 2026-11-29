@@ -1,7 +1,7 @@
 // The machine-readable copy of /pricing served as the static file public/offers.json. The LINE and
 // Telegram sales bots (platform-webhooks-worker) read it, so every channel shows the same prices and
 // live Stripe Payment Links. Regenerate after changing lib/offers.ts: npm run offers:json
-// (tests/offers.test.tsx fails while the committed file is out of date).
+// (npm run build regenerates it first via prebuild; tests/offers.test.tsx fails while the committed copy is stale).
 import { buildOffers, seoPlans } from './offers.ts';
 
 export function offersFeed() {
