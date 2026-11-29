@@ -8,6 +8,7 @@ export default function SiteLinks() {
       <a href="https://monitor.bookchaowalit.com/">Status</a>
       <a href="mailto:bookchaowalit.work@gmail.com">Contact</a>
       <a href="/terms">Terms</a>
+      <a href="/app">App</a>
     </nav>
   );
 }

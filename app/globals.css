@@ -264,3 +264,11 @@ a { color: inherit; }
 @media (max-width: 680px) { .pricing-grid { grid-template-columns: 1fr; } .price-actions .button { width: 100%; } }
 .pricing-page .hero-aside > strong { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: 0; line-height: 1.25; }
 .pricing-grid:not(.pricing-grid-3) > .price-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Mobile app (PWA) install page */
+.app-page .button { margin-top: 24px; }
+.app-page .install-status { margin-top: 24px; color: var(--ink); font-weight: 600; }
+.app-steps { margin-top: 40px; max-width: 640px; }
+.app-steps h2 { font-size: 21px; font-weight: 600; line-height: 1.4; }
+.app-steps ol, .app-steps ul { margin: 12px 0 0; padding-left: 1.4em; color: var(--muted); font-size: 17px; line-height: 1.8; }
+.app-steps a { color: var(--accent); }

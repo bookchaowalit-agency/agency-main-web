@@ -1,7 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { PwaRegister } from '@/components/pwa-register';
 import { siteConfig, socialCard } from '@/lib/site-config';
 
 const notoSansThai = localFont({
@@ -38,6 +39,10 @@ export const metadata: Metadata = {
   },
   description: 'Fourteen specialist agency verticals built on one shared core.',
   ...card,
+  // Installable app (PWA): see app/app/page.tsx.
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'Solo Empire', statusBarStyle: 'default' },
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
   openGraph: {
     ...card.openGraph,
     locale: 'th_TH',
@@ -49,12 +54,15 @@ export const metadata: Metadata = {
     : { robots: { index: false, follow: false } }),
 };
 
+export const viewport: Viewport = { themeColor: '#1d1d1f' };
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="th" className={`${notoSansThai.variable} ${notoSerifThai.variable}`}>
       <body>
         <a className="skip-link" href="#main-content">ข้ามไปเนื้อหาหลัก</a>
         {children}
+        <PwaRegister />
       </body>
     </html>
   );
