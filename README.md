@@ -155,7 +155,7 @@ Android TV / Google TV) and needs no app store listing:
   links to `#qr-<id>`, its QR screen is in the exported HTML, and CSS `:target` shows it; the browser's Back
   returns to the grid. With JavaScript, the remote's arrows move between the cards (`moveFocus`, using the
   columns as drawn, no wrap), Back (Escape, Backspace, Tizen 10009, webOS 461) closes a QR screen, and focus
-  stays inside it (the grid is `inert`, Tab wraps).
+  stays inside it (the grid is `inert`, Tab wraps; arrows step through Back and the action links).
 - Nobody pays on the TV. The viewer scans a QR code with a phone and pays or asks for a quote there. Each QR
   caption is also a link, for phones and TV browsers that can pay themselves.
 - QR codes have the standard 4-module white quiet zone. They are made at build time by `lib/tv-qr.ts` (the `qrcode` package, server only) from the same

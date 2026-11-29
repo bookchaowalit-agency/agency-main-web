@@ -32,7 +32,7 @@ export function closeQr(openedFromGrid: boolean, nav: { back(): void; replace(ha
   else nav.replace(`#${CARDS_ID}`);
 }
 
-export type TvKeyAction = { type: 'focus'; index: number } | { type: 'footer'; index: number } | { type: 'close' } | { type: 'wrap'; to: 'first' | 'last' } | null;
+export type TvKeyAction = { type: 'focus'; index: number } | { type: 'footer'; index: number } | { type: 'dialog'; index: number } | { type: 'close' } | { type: 'wrap'; to: 'first' | 'last' } | null;
 
 /**
  * What a key does. On the grid, arrows move between cards (columns as laid out on screen). On a QR screen,
@@ -49,12 +49,21 @@ export function tvKeyAction(
     footerIndex?: number;
     footerCount?: number;
     lastCard?: number;
+    /** On a QR screen: which of its controls (Back, then each action link) has focus, and how many there are. */
+    dialogIndex?: number;
+    dialogCount?: number;
   },
   event: { key: string; keyCode?: number; shiftKey?: boolean },
 ): TvKeyAction {
   if (state.open) {
     if (isBackKey(event)) return { type: 'close' };
     if (event.key === 'Tab' && state.focusAtEdge === (event.shiftKey ? 'first' : 'last')) return { type: 'wrap', to: event.shiftKey ? 'last' : 'first' };
+    // A remote has no Tab: arrows step through Back and the action links (Right/Down forward, Left/Up back).
+    const count = state.dialogCount ?? 0;
+    if (isRemoteArrow(event.key) && count > 0) {
+      const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+      return { type: 'dialog', index: Math.min(count - 1, Math.max(0, (state.dialogIndex ?? 0) + step)) };
+    }
     return null;
   }
   if (!isRemoteArrow(event.key)) return null;
@@ -155,6 +164,8 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
           footerIndex: footer.indexOf(active as HTMLAnchorElement),
           footerCount: footer.length,
           lastCard: lastCard.current,
+          dialogIndex: focusables.indexOf(active as HTMLElement),
+          dialogCount: focusables.length,
         },
         event,
       );
@@ -163,6 +174,8 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
       if (action.type === 'focus') {
         lastCard.current = action.index;
         list[action.index]?.focus();
+      } else if (action.type === 'dialog') {
+        focusables[action.index]?.focus();
       } else if (action.type === 'footer') {
         footer[action.index]?.focus();
       } else if (action.type === 'close') {

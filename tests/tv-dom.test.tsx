@@ -65,8 +65,12 @@ describe('TV remote in a browser', () => {
     });
     expect(document.activeElement).toBe(links.at(-1));
 
-    await press('ArrowLeft'); // ignored while a QR screen is open
-    expect(window.location.hash).toBe(`#qr-${offers[5].id}`);
+    links[0].focus();
+    await press('ArrowRight'); // the remote reaches the action links inside the QR screen
+    expect(document.activeElement).toBe(links[1]);
+    await press('ArrowLeft');
+    expect(document.activeElement).toBe(links[0]);
+    expect(window.location.hash).toBe(`#qr-${offers[5].id}`); // arrows never leave the QR screen
 
     await press('Unidentified', 461); // LG webOS Back: opened from the grid, so it steps back in history
     await act(async () => { await new Promise((r) => setTimeout(r, 20)); window.dispatchEvent(new HashChangeEvent('hashchange')); });

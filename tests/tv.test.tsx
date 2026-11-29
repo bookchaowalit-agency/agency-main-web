@@ -68,7 +68,13 @@ describe('remote key handling', () => {
   it('on a QR screen: Back closes, arrows do nothing, Tab wraps at the edges only', () => {
     const open = { ...grid, open: true };
     expect(tvKeyAction(open, { key: 'Unidentified', keyCode: 10009 })).toEqual({ type: 'close' });
-    expect(tvKeyAction(open, { key: 'ArrowLeft' })).toBeNull();
+    expect(tvKeyAction(open, { key: 'ArrowLeft' })).toBeNull(); // nothing focusable reported
+    const qr = { ...open, dialogIndex: 0, dialogCount: 3 }; // Back, action 1, action 2
+    expect(tvKeyAction(qr, { key: 'ArrowRight' })).toEqual({ type: 'dialog', index: 1 });
+    expect(tvKeyAction({ ...qr, dialogIndex: 1 }, { key: 'ArrowDown' })).toEqual({ type: 'dialog', index: 2 });
+    expect(tvKeyAction({ ...qr, dialogIndex: 2 }, { key: 'ArrowRight' })).toEqual({ type: 'dialog', index: 2 });
+    expect(tvKeyAction({ ...qr, dialogIndex: 2 }, { key: 'ArrowLeft' })).toEqual({ type: 'dialog', index: 1 });
+    expect(tvKeyAction(qr, { key: 'ArrowUp' })).toEqual({ type: 'dialog', index: 0 });
     expect(tvKeyAction({ ...open, focusAtEdge: 'last' }, { key: 'Tab' })).toEqual({ type: 'wrap', to: 'first' });
     expect(tvKeyAction({ ...open, focusAtEdge: 'first' }, { key: 'Tab', shiftKey: true })).toEqual({ type: 'wrap', to: 'last' });
     expect(tvKeyAction({ ...open, focusAtEdge: 'first' }, { key: 'Tab' })).toBeNull();
