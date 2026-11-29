@@ -199,3 +199,17 @@ a tap opened the QR screen and "กลับ" closed it.
 
 Known gap: no run in a real car yet. The site links sit just below the fold on 720–900 px tall screens, a
 short scroll.
+
+## Smart speaker
+
+Two halves:
+- **Voice:** the Alexa skill "Solo Empire Agency" (English) runs in platform-webhooks-worker at
+  `https://hooks.bookchaowalit.com/alexa`. It reads `/offers.json` and puts LINE and Stripe links (tagged
+  `alexa_card`) in the Alexa app. The owner creates the skill in the Alexa developer console; the steps are in
+  that repository's README.
+- **Screen:** `/speaker` is for the browser on smart displays such as Echo Show. It is the `/car` touch grid,
+  with links tagged `client_reference_id=speaker_s`. It was checked at 960×480, 1024×600 and 1280×800 in
+  headless Chromium with touch.
+
+Google Assistant closed third-party conversational actions in 2023, and Siri has no third-party sales path,
+so Alexa is the only voice route.
