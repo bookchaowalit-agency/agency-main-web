@@ -120,13 +120,13 @@ function loadWorker(network: (url: string, init?: RequestInit) => Promise<Respon
     match: async (r: string | Request) => store.get(key(r))?.clone(),
     put: async (r: Request, res: Response) => { store.set(key(r), res); },
   };
-  const fetched: { url: string; cache?: string }[] = [];
+  const fetched: { url: string; cache?: string; asRequest?: boolean }[] = [];
   const sandbox = {
     self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { handlers[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
-    caches: { open: async () => cache, keys: async () => ['agency-app-v1', 'agency-app-v2'], delete: async () => true, match: async (r: Request, o?: { ignoreSearch?: boolean }) => store.get(o?.ignoreSearch || typeof r === 'string' ? key(r) : key(r) + new URL(r.url).search)?.clone() },
+    caches: { open: async () => cache, keys: async () => ['agency-app-v1', 'agency-app-v2'], delete: async () => true, match: async (r: string | Request) => store.get(key(r))?.clone() },
     fetch: (input: string | Request, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input.url;
-      fetched.push({ url, cache: init?.cache });
+      fetched.push({ url, cache: init?.cache, asRequest: typeof input !== 'string' });
       return network(url, init);
     },
     URL, Request, Response, Set, Promise,
@@ -137,7 +137,7 @@ function loadWorker(network: (url: string, init?: RequestInit) => Promise<Respon
 
 async function dispatchFetch(handlers: Record<string, (e: unknown) => void>, request: { url: string; method?: string; mode?: string }) {
   let response: Promise<Response> | undefined;
-  handlers.fetch({ request: { method: 'GET', mode: 'cors', ...request }, respondWith: (p: Promise<Response>) => { response = p; } });
+  handlers.fetch({ request: { method: 'GET', mode: 'cors', ...request }, respondWith: (p: Promise<Response>) => { response = p; }, waitUntil: () => undefined });
   return response;
 }
 
@@ -162,7 +162,17 @@ describe('public/sw.js', () => {
     expect(await dispatchFetch(handlers, { url: 'https://agency.test/pricing/', method: 'POST' })).toBeUndefined();
     const res = await dispatchFetch(handlers, { url: 'https://agency.test/offers.json' });
     expect((await res)!.status).toBe(200);
-    expect(fetched.at(-1)).toEqual({ url: 'https://agency.test/offers.json', cache: 'no-cache' });
+    expect(fetched.at(-1)).toEqual({ url: 'https://agency.test/offers.json', cache: 'no-cache', asRequest: false });
+  });
+
+  it('navigations are forwarded as the browser request (redirects intact) and redirected responses are not cached', async () => {
+    const redirected = Object.assign(new Response('moved', { status: 200 }), {});
+    Object.defineProperty(redirected, 'redirected', { value: true });
+    const { handlers, fetched, store } = loadWorker(async (url) => (url.endsWith('/app') ? redirected : new Response('ok')));
+    const res = await (await dispatchFetch(handlers, { url: 'https://agency.test/app', mode: 'navigate' }))!;
+    expect(res.redirected).toBe(true);
+    expect(fetched.at(-1)).toMatchObject({ url: 'https://agency.test/app', asRequest: true });
+    expect(store.has('/app')).toBe(false);
   });
 
   it('offline: a shortcut URL with ?source= opens its own cached page; unknown pages fall back to /pricing/', async () => {
