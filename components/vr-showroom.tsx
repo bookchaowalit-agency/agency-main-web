@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Showroom } from '@/lib/vr-scene';
-import { vrReference, withVrReference, type VrPanel, type XrChannel } from '@/lib/vr';
+import { vrReference, withVrReference, type VrPanel, type ShowroomChannel as XrChannel } from '@/lib/vr';
 
 export type Support = 'checking' | 'supported' | 'unsupported';
 

@@ -145,3 +145,20 @@ Checked 2026-11-29 in headless Chromium:
 
 Known gaps: no run on a real iPhone, Android phone or Quest 3 yet. Quick Look shows the card's drawn buttons
 as a picture, so only the banner button works there.
+
+## Smart TV
+
+`/tv` is the smart TV sales channel. It is a 10-foot page for the TV's own browser (Samsung Tizen, LG webOS,
+Android TV / Google TV) and needs no app store listing:
+
+- The remote's arrows move between the cards (`lib/tv.ts` `moveFocus`, 4 columns, no wrap). OK opens a card's
+  QR codes; Back (Escape, Backspace, Tizen 10009, webOS 461) closes them.
+- Nobody pays on the TV. The viewer scans a QR code with a phone and pays or asks for a quote there. Each QR
+  caption is also a link, for phones and TV browsers that can pay themselves.
+- QR codes are made at build time by `lib/tv-qr.ts` (the `qrcode` package, server only) from the same
+  `vrPanels()` cards as VR and AR. Stripe links are tagged `client_reference_id=tv_qr`.
+- Sizes use viewport units with a 5% overscan safe area. Both rows fit one 1280×720 or 1920×1080 screen.
+
+Checked 2026-11-29 in headless Chromium at 1920×1080 and 1280×720: arrows moved focus, Enter opened two QR
+codes, Escape closed them. `tests/tv-dom.test.tsx` (happy-dom) drives the remote and the webOS Back key.
+Known gap: no run on a real TV yet.

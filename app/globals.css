@@ -281,3 +281,41 @@ a { color: inherit; }
 .vr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 16px; }
 .vr-status { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .nowrap { white-space: nowrap; }
+
+/* Smart TV (/tv): 10-foot UI, sized in viewport units so 1280-3840 px TV viewports look the same; 5% safe
+   area for overscan; a thick white focus ring because TV focus must be visible from the sofa. */
+.tv-page { min-height: 100vh; padding: 5vh 5vw; background: #000; color: #f5f5f7; font-size: clamp(18px, min(1.8vw, 2.9vh), 44px); line-height: 1.45; }
+.tv-header h1 { margin: 0.1em 0 0.2em; font-size: 2em; line-height: 1.25; }
+.tv-brand { margin: 0; color: #a1a1a6; font-weight: 600; }
+.tv-hint, .tv-footer { margin: 0; color: #a1a1a6; font-size: 0.85em; }
+.tv-footer { margin-top: 2.5vh; }
+.tv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5vw; margin: 3vh 0 0; padding: 0; list-style: none; }
+.tv-card { display: flex; flex-direction: column; gap: 0.3em; width: 100%; height: 100%; padding: 0.9em 1em; border: 0.2em solid transparent; border-radius: 1em; background: #1d1d1f; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform 120ms ease, border-color 120ms ease; }
+.tv-card:focus, .tv-card:hover { outline: none; border-color: #f5f5f7; transform: scale(1.04); background: #2c2c2e; }
+.tv-card:focus-visible { outline: none; }
+.tv-eyebrow { color: #a1a1a6; font-size: 0.7em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.tv-title { font-size: 1.1em; font-weight: 700; line-height: 1.35; }
+.tv-price { margin-top: auto; font-size: 1.4em; font-weight: 700; }
+.tv-note { color: #a1a1a6; font-size: 0.75em; }
+.tv-card .tv-note { display: none; } /* shown on the QR screen; keeps both rows on one TV screen */
+.tv-dialog { position: fixed; inset: 0; display: flex; align-items: center; gap: 4vw; padding: 5vh 5vw; background: #000; }
+.tv-dialog-text { flex: 1 1 0; min-width: 0; }
+.tv-dialog-text h2 { margin: 0.2em 0; font-size: 2em; line-height: 1.3; }
+.tv-summary { color: #d2d2d7; }
+.tv-close { margin-top: 1.5em; padding: 0.5em 1.4em; border: 0.15em solid #f5f5f7; border-radius: 999px; background: #f5f5f7; color: #000; font: inherit; font-weight: 700; cursor: pointer; }
+.tv-close:focus { outline: 0.2em solid #0071e3; outline-offset: 0.2em; }
+.tv-qrs { display: flex; gap: 2vw; }
+.tv-qr { margin: 0; text-align: center; }
+.tv-qr img { display: block; width: min(22vw, 40vh); height: auto; border-radius: 0.6em; background: #fff; }
+.tv-qr figcaption { margin-top: 0.6em; font-weight: 600; }
+.tv-qr figcaption a { color: inherit; text-underline-offset: 0.2em; }
+.tv-qr figcaption a:focus { outline: 0.2em solid #0071e3; outline-offset: 0.2em; }
+@media (max-width: 900px) {
+  .tv-page { font-size: 16px; }
+  .tv-eyebrow { font-size: 13px; }
+  .tv-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .tv-dialog { flex-direction: column; overflow-y: auto; align-items: stretch; }
+  .tv-qrs { flex-wrap: wrap; justify-content: center; }
+  .tv-qr img { width: min(60vw, 260px); }
+}
+@media (max-width: 480px) { .tv-grid { grid-template-columns: 1fr; } }
