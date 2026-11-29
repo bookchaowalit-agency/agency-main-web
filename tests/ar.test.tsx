@@ -94,3 +94,11 @@ describe('/ar page', () => {
     expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/ar"');
   });
 });
+
+describe('hosting', () => {
+  it('serves the models with the USDZ media type AR Quick Look expects', () => {
+    const config = JSON.parse(readFileSync('vercel.json', 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+    const rule = config.headers.find((h) => new RegExp(`^${h.source.replace('(.*)', '.*')}$`).test('/ar/seo-focused-start.usdz'));
+    expect(rule?.headers).toContainEqual({ key: 'Content-Type', value: 'model/vnd.usdz+zip' });
+  });
+});
