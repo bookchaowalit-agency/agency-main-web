@@ -2,6 +2,7 @@
 // so three.js never ships with the rest of the site. Works in two modes:
 //  - inline: a preview on the page; drag to look around, click / tap a button;
 //  - immersive-vr (Meta Quest Browser, any WebXR headset): point a controller or pinch at a button.
+//  - immersive-ar (Android Chrome, Quest 3 passthrough): the same cards float in the room; tap or point.
 // A press never pays inside the headset: the caller ends the VR session first, then opens the Stripe page.
 // Needs WebGL and WebXR, so it is excluded from Vitest coverage and checked in a browser (README "VR showroom").
 import * as THREE from 'three';
@@ -9,8 +10,11 @@ import { actionAt, drawPanel, PANEL_M, PANEL_PX, showroomLayout, type PanelConte
 
 type PanelMesh = { panel: VrPanel; mesh: THREE.Mesh; ctx: CanvasRenderingContext2D; texture: THREE.CanvasTexture; hovered: number };
 
+export type XrMode = 'immersive-vr' | 'immersive-ar';
+
 export type Showroom = {
-  enterVr(): Promise<void>;
+  /** immersive-ar (Android Chrome, Quest passthrough) shows the cards over the camera view, no room. */
+  enterVr(mode?: XrMode): Promise<void>;
   endVr(): Promise<void>;
   dispose(): void;
 };
@@ -20,13 +24,14 @@ export function startShowroom(
   panels: readonly VrPanel[],
   options: { fontFamily: string; onSelect: (action: { url: string }) => void },
 ): Showroom {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.xr.enabled = true;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#1d1d1f');
+  const backdrop = new THREE.Color('#1d1d1f');
+  scene.background = backdrop;
   const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 50);
   camera.rotation.order = 'YXZ';
   // The page preview stands a little behind the headset spot so the whole arc fits a flat screen; in VR
@@ -40,13 +45,13 @@ export function startShowroom(
   };
   resetPreview();
 
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshBasicMaterial({ color: '#2c2c2e' }));
-  floor.rotation.x = -Math.PI / 2;
+  const floorMesh = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshBasicMaterial({ color: '#2c2c2e' }));
+  floorMesh.rotation.x = -Math.PI / 2;
   // Everything but the controllers sits in `world`, which drops 1.6 m when the headset only offers a
   // 'local' (eye-level) reference space instead of 'local-floor'.
   const world = new THREE.Group();
   scene.add(world);
-  world.add(floor);
+  world.add(floorMesh);
   const grid = new THREE.PolarGridHelper(6, 12, 6, 48, '#3a3a3c', '#3a3a3c');
   grid.position.y = 0.001;
   world.add(grid);
@@ -195,15 +200,15 @@ export function startShowroom(
   let disposed = false;
 
   return {
-    async enterVr() {
+    async enterVr(mode: XrMode = 'immersive-vr') {
       // Prefer floor-level tracking; a headset that cannot give it gets eye-level 'local' with the room lowered.
       let floor = true;
       let session: XRSession;
       try {
-        session = await navigator.xr!.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking'] });
+        session = await navigator.xr!.requestSession(mode, { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking'] });
       } catch {
         floor = false;
-        session = await navigator.xr!.requestSession('immersive-vr', { optionalFeatures: ['hand-tracking'] });
+        session = await navigator.xr!.requestSession(mode, { optionalFeatures: ['hand-tracking'] });
       }
       // The visitor may have left the page while the permission prompt was open: close the late session.
       if (disposed) {
@@ -212,11 +217,19 @@ export function startShowroom(
       }
       renderer.xr.setReferenceSpaceType(floor ? 'local-floor' : 'local');
       world.position.y = floor ? 0 : -1.6;
+      // AR keeps the real room: no backdrop, floor or grid, only the cards.
+      const ar = mode === 'immersive-ar';
+      scene.background = ar ? null : backdrop;
+      floorMesh.visible = !ar;
+      grid.visible = !ar;
       session.addEventListener('end', () => {
         hovers.delete('xr0');
         hovers.delete('xr1');
         setHover('mouse', null);
         world.position.y = 0;
+        scene.background = backdrop;
+        floorMesh.visible = true;
+        grid.visible = true;
         resetPreview();
         resize();
       });

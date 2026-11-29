@@ -114,3 +114,33 @@ clicks opened the Stripe and LINE links.
 
 Known gaps: no run on a real headset yet; there is no in-VR text entry, so quotes go through LINE; the
 phone preview's cards are small (the plain list below it carries the same links).
+
+## AR
+
+`/ar` is the AR sales channel, built on the VR showroom (`lib/vr.ts`, `lib/vr-scene.ts`):
+
+- **iPhone / iPad (Safari):** each card is an AR Quick Look model, `public/ar/<id>.usdz`, shown as its
+  picture `public/ar/<id>.png` (`components/quick-look-cards.tsx`). It stands on a table or floor. The
+  Quick Look banner button carries the card's first action (the LINE quote for build offers, the THB payment
+  for SEO plans). Tapping it posts `_apple_ar_quicklook_button_tapped` to the link, and the page then opens that
+  action. Browsers without Quick Look (`relList.supports('ar')`) get a note instead of pictures.
+- **Android Chrome and Quest 3:** "เปิด AR" opens a WebXR `immersive-ar` session with the same arc of
+  cards over the camera view (no room, floor or grid). Tap the screen or point a controller at a card button.
+- Stripe links are tagged `client_reference_id=ar_<32 hex>`; the plain link list uses `ar_list`.
+
+The models are generated and committed; `public/ar/cards.json` records the card text each model was made
+from, and `tests/ar.test.tsx` fails when `lib/offers.ts` changes the drawn text without new models.
+Regenerate them in two steps:
+
+```bash
+PLAYWRIGHT=<path to node_modules/playwright/index.js> node --experimental-strip-types scripts/ar-cards/render-cards.mjs
+blender -b --python scripts/ar-cards/make-usdz.py
+```
+
+Checked 2026-11-29 in headless Chromium:
+- IWER Quest 3 `immersive-ar`: a controller select ended the session and opened Stripe with `ar_`.
+- With `relList.supports('ar')` stubbed, a Quick Look banner message opened the card's link.
+- The USDZ files are Y-up, in metres, with the texture packed.
+
+Known gaps: no run on a real iPhone, Android phone or Quest 3 yet. Quick Look shows the card's drawn buttons
+as a picture, so only the banner button works there.

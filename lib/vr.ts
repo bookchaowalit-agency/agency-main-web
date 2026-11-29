@@ -194,10 +194,12 @@ export function vrReference(random: (bytes: Uint8Array) => Uint8Array = (b) => c
   return Array.from(random(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Tags Stripe Payment Links with the VR channel; every other link is returned unchanged. */
-export function withVrReference(url: string, ref: string): string {
+export type XrChannel = 'vr' | 'ar';
+
+/** Tags Stripe Payment Links with the channel (vr_ or ar_); every other link is returned unchanged. */
+export function withVrReference(url: string, ref: string, channel: XrChannel = 'vr'): string {
   const parsed = new URL(url);
   if (parsed.hostname !== 'buy.stripe.com') return url;
-  parsed.searchParams.set('client_reference_id', `vr_${ref}`);
+  parsed.searchParams.set('client_reference_id', `${channel}_${ref}`);
   return parsed.toString();
 }

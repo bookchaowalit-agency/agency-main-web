@@ -10,6 +10,7 @@ export default function SiteLinks() {
       <a href="/terms">Terms</a>
       <a href="/app">App</a>
       <a href="/vr">VR</a>
+      <a href="/ar">AR</a>
     </nav>
   );
 }

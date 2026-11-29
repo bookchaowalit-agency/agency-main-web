@@ -1,0 +1,36 @@
+{
+  "cards": [
+    {
+      "id": "line-chatbot-sme-v1",
+      "fingerprint": "96d04e54869c9840"
+    },
+    {
+      "id": "appointment-booking-line-v1",
+      "fingerprint": "98e1c330072c0e7e"
+    },
+    {
+      "id": "business-website-v1",
+      "fingerprint": "200af8461ce0a777"
+    },
+    {
+      "id": "sales-dashboard-line-v1",
+      "fingerprint": "555ccaf14ce7b3a2"
+    },
+    {
+      "id": "custom-automation-v1",
+      "fingerprint": "da95c874eae36aa8"
+    },
+    {
+      "id": "seo-focused-start",
+      "fingerprint": "65c4033543ce641c"
+    },
+    {
+      "id": "seo-monthly-report",
+      "fingerprint": "bbb6c88fd5dc8de9"
+    },
+    {
+      "id": "seo-report-action-review",
+      "fingerprint": "00eec0cb43931bdb"
+    }
+  ]
+}

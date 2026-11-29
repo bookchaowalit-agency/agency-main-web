@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/terms',
     '/app',
     '/vr',
+    '/ar',
     ...agencyPseoServicePaths,
     ...pseoPilotPaths,
   ];
