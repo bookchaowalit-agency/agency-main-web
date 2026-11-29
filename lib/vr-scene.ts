@@ -31,7 +31,10 @@ export function startShowroom(
   camera.rotation.order = 'YXZ';
   // The page preview stands a little behind the headset spot so the whole arc fits a flat screen; in VR
   // the headset pose replaces this.
+  // The flat preview renders only when something changed (camera, hover, size); VR renders every frame.
+  let dirty = true;
   const resetPreview = () => {
+    dirty = true;
     camera.position.set(0, 1.6, 1.2);
     camera.rotation.set(0, 0, 0);
   };
@@ -86,6 +89,7 @@ export function startShowroom(
         item.hovered = lit;
         drawPanel(item.ctx as PanelContext, item.panel, options.fontFamily, lit);
         item.texture.needsUpdate = true;
+        dirty = true;
       }
     }
   }
@@ -139,6 +143,7 @@ export function startShowroom(
       if (drag.moved) {
         camera.rotation.y = drag.yaw + dx * 0.005;
         camera.rotation.x = Math.max(-0.8, Math.min(0.8, drag.pitch + dy * 0.005));
+        dirty = true;
       }
     }
     const value = aimPointer(event);
@@ -172,15 +177,22 @@ export function startShowroom(
     // Narrow (phone) previews pull back a little so a whole row of panels fits.
     camera.fov = camera.aspect < 1 ? 90 : 60;
     camera.updateProjectionMatrix();
+    dirty = true;
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
 
   renderer.setAnimationLoop(() => {
-    if (renderer.xr.isPresenting) controllers.forEach((c, i) => setHover(`xr${i}`, aim(c)));
+    if (renderer.xr.isPresenting) {
+      controllers.forEach((c, i) => setHover(`xr${i}`, aim(c)));
+    } else if (!dirty) {
+      return;
+    }
+    dirty = false;
     renderer.render(scene, camera);
   });
+  let disposed = false;
 
   return {
     async enterVr() {
@@ -192,6 +204,11 @@ export function startShowroom(
       } catch {
         floor = false;
         session = await navigator.xr!.requestSession('immersive-vr', { optionalFeatures: ['hand-tracking'] });
+      }
+      // The visitor may have left the page while the permission prompt was open: close the late session.
+      if (disposed) {
+        await session.end().catch(() => {});
+        return;
       }
       renderer.xr.setReferenceSpaceType(floor ? 'local-floor' : 'local');
       world.position.y = floor ? 0 : -1.6;
@@ -214,6 +231,7 @@ export function startShowroom(
       await renderer.xr.getSession()?.end();
     },
     dispose() {
+      disposed = true;
       observer.disconnect();
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);

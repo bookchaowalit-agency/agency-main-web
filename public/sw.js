@@ -3,7 +3,7 @@
 //   HTTP cache too); the cached copy is only a fallback when the phone is offline.
 // - Install also caches the CSS/JS the pricing page links, so the app opens styled when offline.
 // - Cross-origin requests (Stripe checkout, LINE, Telegram) are never touched.
-const CACHE = 'agency-app-v4';
+const CACHE = 'agency-app-v5';
 const PAGES = ['/pricing/', '/terms/', '/app/'];
 const PRECACHE = [...PAGES, '/offers.json', '/icons/icon-192.png'];
 
@@ -12,7 +12,9 @@ async function precache() {
   await cache.addAll(PRECACHE);
   // Every cached page links its own chunks, so collect them from all of them.
   const pages = await Promise.all(PAGES.map(async (page) => (await cache.match(page))?.text() ?? ''));
-  const assets = [...new Set(pages.join('\n').match(/\/_next\/static\/[^"'\s)]+/g) ?? [])];
+  // Inline RSC data escapes quotes (\"), so a match can end in a backslash: drop it before de-duplicating.
+  const found = pages.join('\n').match(/\/_next\/static\/[^"'\s)\\]+/g) ?? [];
+  const assets = [...new Set(found)];
   await Promise.all(assets.map((asset) => cache.add(asset).catch(() => undefined)));
 }
 

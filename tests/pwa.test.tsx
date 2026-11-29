@@ -142,7 +142,8 @@ async function dispatchFetch(handlers: Record<string, (e: unknown) => void>, req
 }
 
 describe('public/sw.js', () => {
-  const html = '<link href="/_next/static/css/a.css"><script src="/_next/static/chunks/b.js"></script>';
+  // The second chunk is written the way the static export's inline RSC data writes it: \"...\"
+  const html = '<link href="/_next/static/css/a.css"><script>self.__next_f.push([1,"[\\"/_next/static/chunks/b.js\\"]"])</script>';
   const online = async (url: string) => new Response(url.endsWith('/pricing/') ? html : 'ok', { status: 200 });
 
   it('install caches the pages, offers.json and the CSS/JS the pricing page links', async () => {
@@ -151,6 +152,7 @@ describe('public/sw.js', () => {
     handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
     await done;
     for (const k of ['/pricing/', '/terms/', '/app/', '/offers.json', '/_next/static/css/a.css', '/_next/static/chunks/b.js']) expect(store.has(k), k).toBe(true);
+    expect([...store.keys()].some((k) => k.includes('\\')), 'no backslash URLs').toBe(false);
     let activated: Promise<unknown> | undefined;
     handlers.activate({ waitUntil: (p: Promise<unknown>) => { activated = p; } });
     await activated;
