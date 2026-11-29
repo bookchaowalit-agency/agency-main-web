@@ -92,3 +92,21 @@ cache offline; it never touches other origins (Stripe checkout, LINE, Telegram).
 Known gap (Codex review 2026-11-29): a pricing page opened from the offline cache keeps its old buttons when
 the phone comes back online until the page is reloaded. Paying is still safe: the Stripe Payment Link shows
 its own current price before the customer confirms.
+
+## VR showroom
+
+`/vr` is the VR sales channel: a WebXR showroom (three.js, `lib/vr-scene.ts`, loaded by dynamic import only
+on that page) of the same offers as `/pricing`, built from `lib/offers.ts` by `lib/vr.ts`. In Meta Quest
+Browser (or any WebXR browser) "เข้าสู่ VR" opens an immersive session; pointing a controller or pinching at a
+card button ends the session and opens the page in the same tab. Build offers stay quote-first (LINE OA
+first, deposit second); SEO plans pay directly. Stripe links get `client_reference_id=vr_<32 hex>` so
+payments from VR are told apart from the web (none) and the bots (`line_`, `tg_`). Other browsers get a
+drag-to-look preview, and the page also lists every offer as plain links.
+
+`lib/vr-scene.ts` needs WebGL/WebXR, so it is excluded from Vitest coverage. It was checked in headless
+Chromium with the IWER Quest 3 emulator (2026-11-29): enter VR, aim the right controller at a deposit
+button, trigger: the session ended and the tab opened the Stripe link with the `vr_` reference; preview
+clicks opened the Stripe and LINE links.
+
+Known gaps: no run on a real headset yet; there is no in-VR text entry, so quotes go through LINE; the
+phone preview's cards are small (the plain list below it carries the same links).

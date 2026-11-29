@@ -9,6 +9,7 @@ export default function SiteLinks() {
       <a href="mailto:bookchaowalit.work@gmail.com">Contact</a>
       <a href="/terms">Terms</a>
       <a href="/app">App</a>
+      <a href="/vr">VR</a>
     </nav>
   );
 }
