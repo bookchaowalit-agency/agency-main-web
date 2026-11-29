@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import ArPage, { metadata } from '@/app/ar/page';
-import { QuickLookCards, supportsQuickLook } from '@/components/quick-look-cards';
+import { QuickLookCards, QuickLookList, quickLookMessageHandler, supportsQuickLook } from '@/components/quick-look-cards';
 import { immersiveVrSupported, vrStatus } from '@/components/vr-showroom';
 import { cardFingerprint } from '@/lib/ar-card-fingerprint';
 import { quickLookHref, QUICK_LOOK_TAPPED } from '@/lib/ar-cards';
@@ -58,6 +58,28 @@ describe('AR Quick Look cards (iPhone)', () => {
     const html = renderToString(<QuickLookCards panels={panels} />);
     expect(html).toContain('Safari บน iPhone');
     expect(html).not.toContain('rel="ar"');
+  });
+});
+
+describe('Quick Look links and banner taps', () => {
+  it('lists every card picture as a rel="ar" link carrying its first action', () => {
+    const html = renderToString(<QuickLookList panels={panels} />);
+    expect(html.match(/rel="ar"/g)).toHaveLength(panels.length);
+    for (const p of panels) {
+      expect(html).toContain(`src="/ar/${p.id}.png"`);
+      expect(html).toContain(`data-action="${p.actions[0].url}"`);
+    }
+  });
+
+  it('a banner tap opens the card action tagged ar_<ref>; other messages are ignored', () => {
+    const opened: string[] = [];
+    const handle = quickLookMessageHandler('cd'.repeat(16), (url) => opened.push(url));
+    const event = (data: string, action?: string) => ({ data, target: { dataset: action ? { action } : {} } }) as unknown as Event;
+    handle(event('something-else', seoPlans[0].thbUrl));
+    handle(event(QUICK_LOOK_TAPPED));
+    handle(event(QUICK_LOOK_TAPPED, LINE_OA_URL));
+    handle(event(QUICK_LOOK_TAPPED, seoPlans[0].thbUrl));
+    expect(opened).toEqual([LINE_OA_URL, withVrReference(seoPlans[0].thbUrl, 'cd'.repeat(16), 'ar')]);
   });
 });
 

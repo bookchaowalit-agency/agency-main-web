@@ -10,6 +10,31 @@ export function supportsQuickLook(doc: Pick<Document, 'createElement'>): boolean
   return Boolean(relList?.supports?.('ar'));
 }
 
+/** Opens the tapped card's action (tagged ar_<ref>) when Quick Look reports its banner button. */
+export function quickLookMessageHandler(ref: string, open: (url: string) => void) {
+  return (event: Event) => {
+    const message = event as MessageEvent;
+    const url = (message.target as HTMLElement | null)?.dataset?.action;
+    if (message.data === QUICK_LOOK_TAPPED && url) open(withVrReference(url, ref, 'ar'));
+  };
+}
+
+/** The card pictures as Quick Look links (only rendered where Quick Look exists). */
+export function QuickLookList({ panels, listRef }: { panels: readonly VrPanel[]; listRef?: React.Ref<HTMLUListElement> }) {
+  return (
+    <ul className="ar-cards" ref={listRef}>
+      {panels.map((panel) => (
+        <li key={panel.id}>
+          <a rel="ar" href={quickLookHref(panel)} data-action={panel.actions[0].url}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export has no image optimizer; Quick Look needs a plain <img> child */}
+            <img src={`/ar/${panel.id}.png`} alt={`${panel.title} ${panel.price}`} width={512} height={320} loading="lazy" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const subscribe = () => () => {};
 const getSnapshot = () => supportsQuickLook(document);
 const getServerSnapshot = () => false;
@@ -27,31 +52,13 @@ export function QuickLookCards({ panels }: { panels: readonly VrPanel[] }) {
   useEffect(() => {
     const list = listRef.current;
     if (!quickLook || !list) return;
-    const ref = vrReference();
     // Quick Look posts the banner tap to the <a rel="ar"> that opened it.
-    const onMessage = (event: Event) => {
-      const message = event as MessageEvent;
-      const anchor = message.target as HTMLAnchorElement | null;
-      const url = anchor?.dataset?.action;
-      if (message.data === QUICK_LOOK_TAPPED && url) window.location.assign(withVrReference(url, ref, 'ar'));
-    };
+    const onMessage = quickLookMessageHandler(vrReference(), (url) => window.location.assign(url));
     const anchors = [...list.querySelectorAll<HTMLAnchorElement>('a[rel="ar"]')];
     anchors.forEach((a) => a.addEventListener('message', onMessage));
     return () => anchors.forEach((a) => a.removeEventListener('message', onMessage));
   }, [quickLook]);
 
   if (!quickLook) return <p className="vr-status">อุปกรณ์นี้เปิด AR Quick Look ไม่ได้ เปิดหน้านี้ใน Safari บน iPhone หรือ iPad เพื่อดูการ์ดใน AR</p>;
-  return (
-    <ul className="ar-cards" ref={listRef}>
-      {panels.map((panel) => {
-        // eslint-disable-next-line @next/next/no-img-element -- a static export has no image optimizer; Quick Look needs a plain <img> child
-        const picture = <img src={`/ar/${panel.id}.png`} alt={`${panel.title} ${panel.price}`} width={512} height={320} loading="lazy" />;
-        return (
-          <li key={panel.id}>
-            <a rel="ar" href={quickLookHref(panel)} data-action={panel.actions[0].url}>{picture}</a>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  return <QuickLookList panels={panels} listRef={listRef} />;
 }
