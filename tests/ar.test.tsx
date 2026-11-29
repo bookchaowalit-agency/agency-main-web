@@ -43,7 +43,8 @@ describe('AR Quick Look cards (iPhone)', () => {
     expect(path).toBe(`/ar/${panels[0].id}.usdz`);
     expect(fragment).not.toContain('+');
     const banner = new URLSearchParams(fragment);
-    expect(banner.get('callToActionText')).toBe('ขอใบเสนอราคาทาง LINE');
+    expect(banner.get('callToAction')).toBe('ขอใบเสนอราคาทาง LINE');
+    expect(banner.has('callToActionText')).toBe(false);
     expect(banner.get('checkoutTitle')).toBe(panels[0].title);
     expect(banner.get('checkoutSubtitle')).toBe(panels[0].price);
     expect(QUICK_LOOK_TAPPED).toBe('_apple_ar_quicklook_button_tapped');

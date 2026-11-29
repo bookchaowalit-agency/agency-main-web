@@ -1,32 +1,53 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { isBackKey, isRemoteArrow, moveFocus, svgDataUrl, type TvOffer } from '@/lib/tv';
+import { useEffect, useRef } from 'react';
+import { isBackKey, isRemoteArrow, moveFocus, svgDataUrl, TV_COLUMNS, type TvOffer } from '@/lib/tv';
 
-export type RemoteState = { focus: number; open: number | null };
+// Works without JavaScript: each card is a link to #qr-<id>, and the matching QR screen is in the exported
+// HTML, shown by CSS :target. Older TV engines (e.g. Tizen 6.5 / Chromium 85) that cannot run the React
+// bundle still open and close the QR codes with OK and Back (Back walks the history back to the grid).
+// When the bundle runs, it adds arrow-key focus moves, the Back key, and keeps focus inside an open screen.
 
-/** What a remote key press does; `handled` means the page should not also scroll or go back. */
-export function remoteKey(state: RemoteState, event: { key: string; keyCode?: number }, count: number): RemoteState & { handled: boolean } {
-  if (state.open !== null) {
-    return isBackKey(event) ? { focus: state.focus, open: null, handled: true } : { ...state, handled: false };
-  }
-  if (isRemoteArrow(event.key)) return { focus: moveFocus(state.focus, event.key, count), open: null, handled: true };
-  return { ...state, handled: false };
+export const CARDS_ID = 'tv-cards';
+export const qrId = (offerId: string) => `qr-${offerId}`;
+
+/** The open QR screen's offer id from location.hash, or null on the grid. */
+export function openOfferId(hash: string, offers: readonly { id: string }[]): string | null {
+  const id = hash.startsWith('#qr-') ? decodeURIComponent(hash.slice(4)) : null;
+  return id && offers.some((o) => o.id === id) ? id : null;
 }
 
-/** One offer's QR codes, full screen; the only focusable control is the Back button. */
-export function TvDialog({ offer, closeRef, onClose }: { offer: TvOffer; closeRef?: React.Ref<HTMLButtonElement>; onClose?: () => void }) {
+export type TvKeyAction = { type: 'focus'; index: number } | { type: 'close' } | { type: 'wrap'; to: 'first' | 'last' } | null;
+
+/**
+ * What a key does. On the grid, arrows move between cards (columns as laid out on screen). On a QR screen,
+ * Back closes it and Tab wraps inside it, so focus never reaches the cards hidden behind.
+ */
+export function tvKeyAction(
+  state: { open: boolean; focusIndex: number; count: number; columns: number; focusAtEdge?: 'first' | 'last' | null },
+  event: { key: string; keyCode?: number; shiftKey?: boolean },
+): TvKeyAction {
+  if (state.open) {
+    if (isBackKey(event)) return { type: 'close' };
+    if (event.key === 'Tab' && state.focusAtEdge === (event.shiftKey ? 'first' : 'last')) return { type: 'wrap', to: event.shiftKey ? 'last' : 'first' };
+    return null;
+  }
+  if (isRemoteArrow(event.key)) return { type: 'focus', index: moveFocus(Math.max(state.focusIndex, 0), event.key, state.count, state.columns) };
+  return null;
+}
+
+/** One offer's QR screen (hidden until its #qr-<id> is the URL hash). */
+export function TvDialog({ offer }: { offer: TvOffer }) {
+  const id = qrId(offer.id);
   return (
-    <div className="tv-dialog" role="dialog" aria-modal="true" aria-labelledby="tv-dialog-title">
+    <section id={id} className="tv-dialog" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
       <div className="tv-dialog-text">
         <p className="tv-eyebrow" lang="en">{offer.eyebrow}</p>
-        <h2 id="tv-dialog-title">{offer.title}</h2>
+        <h2 id={`${id}-title`}>{offer.title}</h2>
         <p className="tv-summary">{offer.summary}</p>
         <p className="tv-price">{offer.price}</p>
         <p className="tv-note">{offer.note}</p>
-        <button type="button" className="tv-close" ref={closeRef} onClick={onClose}>
-          กลับ (ปุ่ม Back)
-        </button>
+        <a className="tv-close" href={`#${CARDS_ID}`}>กลับ (ปุ่ม Back)</a>
       </div>
       <div className="tv-qrs">
         {offer.qr.map((qr) => (
@@ -38,60 +59,89 @@ export function TvDialog({ offer, closeRef, onClose }: { offer: TvOffer; closeRe
           </figure>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
-/**
- * The 10-foot grid: arrows move between cards, OK opens a card's QR codes, Back closes them. Focus always
- * sits on a real <button>, so TV browsers without arrow-key handling still work with their own focus ring.
- */
+const FOCUSABLE = 'a[href], button:not([disabled])';
+
 export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
-  const [focus, setFocus] = useState(0);
-  const [open, setOpen] = useState<number | null>(null);
-  const cards = useRef<(HTMLButtonElement | null)[]>([]);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const gridRef = useRef<HTMLUListElement>(null);
+  const lastCard = useRef(0);
 
   useEffect(() => {
-    if (open === null) cards.current[focus]?.focus();
-    else closeRef.current?.focus();
-  }, [focus, open]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const next = remoteKey({ focus, open }, event, offers.length);
-      if (!next.handled) return;
-      event.preventDefault();
-      setFocus(next.focus);
-      setOpen(next.open);
+    const grid = gridRef.current;
+    if (!grid) return;
+    const cards = () => [...grid.querySelectorAll<HTMLAnchorElement>('.tv-card')];
+    const openDialog = () => {
+      const id = openOfferId(window.location.hash, offers);
+      return id ? document.getElementById(qrId(id)) : null;
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [focus, open, offers.length]);
 
-  const offer = open === null ? null : offers[open];
+    const sync = () => {
+      const dialog = openDialog();
+      // Take the grid out of focus and the accessibility tree while a QR screen covers it.
+      grid.inert = Boolean(dialog);
+      if (dialog) {
+        lastCard.current = Math.max(0, offers.findIndex((o) => qrId(o.id) === dialog.id));
+        dialog.querySelector<HTMLElement>('.tv-close')?.focus();
+      } else {
+        cards()[lastCard.current]?.focus();
+      }
+    };
+
+    const onKey = (event: KeyboardEvent) => {
+      const dialog = openDialog();
+      const list = cards();
+      const focusables = dialog ? [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)] : [];
+      const active = document.activeElement;
+      const action = tvKeyAction(
+        {
+          open: Boolean(dialog),
+          focusIndex: list.indexOf(active as HTMLAnchorElement),
+          count: list.length,
+          // Arrows follow the grid as drawn: 4 columns on a TV, fewer on a narrow screen.
+          columns: list.filter((c) => c.offsetTop === list[0]?.offsetTop).length || TV_COLUMNS,
+          focusAtEdge: active === focusables[0] ? 'first' : active === focusables.at(-1) ? 'last' : null,
+        },
+        event,
+      );
+      if (!action) return;
+      event.preventDefault();
+      if (action.type === 'focus') {
+        lastCard.current = action.index;
+        list[action.index]?.focus();
+      } else if (action.type === 'close') {
+        window.location.hash = CARDS_ID;
+      } else {
+        (action.to === 'first' ? focusables[0] : focusables.at(-1))?.focus();
+      }
+    };
+
+    sync();
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [offers]);
+
   return (
     <>
-      <ul className="tv-grid">
-        {offers.map((item, i) => (
+      <ul className="tv-grid" id={CARDS_ID} ref={gridRef}>
+        {offers.map((item) => (
           <li key={item.id}>
-            <button
-              type="button"
-              className="tv-card"
-              ref={(el) => { cards.current[i] = el; }}
-              onFocus={() => setFocus(i)}
-              onClick={() => setOpen(i)}
-            >
+            <a className="tv-card" href={`#${qrId(item.id)}`}>
               <span className="tv-eyebrow" lang="en">{item.eyebrow}</span>
               <span className="tv-title">{item.title}</span>
               <span className="tv-price">{item.price}</span>
               <span className="tv-note">{item.note}</span>
-            </button>
+            </a>
           </li>
         ))}
       </ul>
-
-      {offer ? <TvDialog offer={offer} closeRef={closeRef} onClose={() => setOpen(null)} /> : null}
+      {offers.map((item) => <TvDialog key={item.id} offer={item} />)}
     </>
   );
 }

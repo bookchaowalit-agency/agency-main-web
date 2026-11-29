@@ -201,14 +201,14 @@ export function startShowroom(
 
   return {
     async enterVr(mode: XrMode = 'immersive-vr') {
-      // Prefer floor-level tracking; a headset that cannot give it gets eye-level 'local' with the room lowered.
+      // One request (a second one would no longer have the button press's user activation): floor-level
+      // tracking is optional, and a device that cannot give it gets eye-level 'local' with the room lowered.
+      const session = await navigator.xr!.requestSession(mode, { optionalFeatures: ['local-floor', 'hand-tracking'] });
       let floor = true;
-      let session: XRSession;
       try {
-        session = await navigator.xr!.requestSession(mode, { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking'] });
+        await session.requestReferenceSpace('local-floor');
       } catch {
         floor = false;
-        session = await navigator.xr!.requestSession(mode, { optionalFeatures: ['hand-tracking'] });
       }
       // The visitor may have left the page while the permission prompt was open: close the late session.
       if (disposed) {

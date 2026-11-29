@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import TvPage, { metadata } from '@/app/tv/page';
-import { remoteKey, TvDialog, TvShowroom } from '@/components/tv-showroom';
+import { openOfferId, tvKeyAction, TvDialog, TvShowroom } from '@/components/tv-showroom';
 import { LINE_OA_URL } from '@/lib/channels';
 import { buildOffers, seoPlans } from '@/lib/offers';
 import { isBackKey, isRemoteArrow, moveFocus, svgDataUrl, TV_COLUMNS } from '@/lib/tv';
@@ -44,16 +44,36 @@ describe('remote navigation', () => {
 });
 
 describe('remote key handling', () => {
-  it('arrows move focus on the grid; Back closes an open card; other keys pass through', () => {
-    expect(remoteKey({ focus: 0, open: null }, { key: 'ArrowRight' }, 8)).toEqual({ focus: 1, open: null, handled: true });
-    expect(remoteKey({ focus: 1, open: null }, { key: 'Enter' }, 8)).toEqual({ focus: 1, open: null, handled: false });
-    expect(remoteKey({ focus: 2, open: 2 }, { key: 'ArrowLeft' }, 8)).toEqual({ focus: 2, open: 2, handled: false });
-    expect(remoteKey({ focus: 2, open: 2 }, { key: 'Unidentified', keyCode: 10009 }, 8)).toEqual({ focus: 2, open: null, handled: true });
+  const grid = { open: false, focusIndex: 0, count: 8, columns: 4 };
+  it('arrows move focus with the columns on screen; other keys pass through on the grid', () => {
+    expect(tvKeyAction(grid, { key: 'ArrowRight' })).toEqual({ type: 'focus', index: 1 });
+    expect(tvKeyAction({ ...grid, focusIndex: 1, columns: 2 }, { key: 'ArrowDown' })).toEqual({ type: 'focus', index: 3 });
+    expect(tvKeyAction({ ...grid, focusIndex: -1 }, { key: 'ArrowDown' })).toEqual({ type: 'focus', index: 4 });
+    expect(tvKeyAction(grid, { key: 'Enter' })).toBeNull();
   });
 
-  it('the open card shows title, price, a QR image per action with its label, and a Back button', async () => {
+  it('on a QR screen: Back closes, arrows do nothing, Tab wraps at the edges only', () => {
+    const open = { ...grid, open: true };
+    expect(tvKeyAction(open, { key: 'Unidentified', keyCode: 10009 })).toEqual({ type: 'close' });
+    expect(tvKeyAction(open, { key: 'ArrowLeft' })).toBeNull();
+    expect(tvKeyAction({ ...open, focusAtEdge: 'last' }, { key: 'Tab' })).toEqual({ type: 'wrap', to: 'first' });
+    expect(tvKeyAction({ ...open, focusAtEdge: 'first' }, { key: 'Tab', shiftKey: true })).toEqual({ type: 'wrap', to: 'last' });
+    expect(tvKeyAction({ ...open, focusAtEdge: 'first' }, { key: 'Tab' })).toBeNull();
+    expect(tvKeyAction({ ...open, focusAtEdge: null }, { key: 'Tab' })).toBeNull();
+  });
+
+  it('reads the open card from the hash and ignores unknown ids', () => {
+    const offers = [{ id: 'a-1' }, { id: 'b' }];
+    expect(openOfferId('#qr-a-1', offers)).toBe('a-1');
+    expect(openOfferId('#qr-zzz', offers)).toBeNull();
+    expect(openOfferId('#tv-cards', offers)).toBeNull();
+    expect(openOfferId('', offers)).toBeNull();
+  });
+
+  it('a QR screen shows title, price, a QR image + link per action, and a Back link to the grid', async () => {
     const [offer] = await tvOffers();
     const html = renderToString(<TvDialog offer={offer} />).replace(/<!-- -->/g, '');
+    expect(html).toContain(`id="qr-${offer.id}"`);
     expect(html).toContain('role="dialog"');
     expect(html).toContain(offer.price);
     expect(html.match(/<img[^>]+src="data:image\/svg\+xml/g)).toHaveLength(offer.qr.length);
@@ -61,7 +81,7 @@ describe('remote key handling', () => {
       expect(html).toContain(`QR: ${q.label}`);
       expect(html).toContain(`href="${q.url.replace(/&/g, '&amp;')}"`);
     }
-    expect(html).toContain('กลับ (ปุ่ม Back)');
+    expect(html).toContain('href="#tv-cards"');
   });
 });
 
@@ -76,6 +96,9 @@ describe('QR codes', () => {
       expect(offers[buildOffers.length + i].qr[0].url).toBe(`${plan.thbUrl}?client_reference_id=tv_qr`);
     });
     for (const offer of offers) for (const q of offer.qr) expect(q.qrSvg).toMatch(/^<svg[\s\S]*<\/svg>\s*$/);
+    // 4-module quiet zone: the first dark module starts 4 units in from the edge of the viewBox.
+    const svg = offers[0].qr[0].qrSvg;
+    expect(svg).toMatch(/<path stroke="#000000" d="M4 4\.5h/);
   });
 
   it('QR images are data URLs, not injected markup', () => {
@@ -91,12 +114,18 @@ describe('QR codes', () => {
 });
 
 describe('/tv page', () => {
-  it('renders every card as a button with a remote hint; no dialog until OK; in sitemap + footer', async () => {
+  it('works without JavaScript: every card links to its QR screen, which is in the HTML; hidden until :target', async () => {
     const html = renderToString(await TvPage());
     expect(String(metadata.title)).toContain('ทีวี');
     expect(html).toContain('กด OK เพื่อดู QR');
     expect(html.match(/class="tv-card"/g)).toHaveLength(vrPanels().length);
-    expect(html).not.toContain('role="dialog"');
+    for (const p of vrPanels()) {
+      expect(html).toContain(`href="#qr-${p.id}"`);
+      expect(html).toContain(`id="qr-${p.id}"`);
+    }
+    const css = readFileSync('app/globals.css', 'utf8');
+    expect(css).toMatch(/\.tv-dialog \{[^}]*display: none/);
+    expect(css).toContain('.tv-dialog:target { display: flex; }');
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/tv',");
     expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/tv"');
   });

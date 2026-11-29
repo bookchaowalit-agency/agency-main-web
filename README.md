@@ -122,7 +122,7 @@ phone preview's cards are small (the plain list below it carries the same links)
 
 - **iPhone / iPad (Safari):** each card is an AR Quick Look model, `public/ar/<id>.usdz`, shown as its
   picture `public/ar/<id>.png` (`components/quick-look-cards.tsx`). It stands on a table or floor. The
-  Quick Look banner button carries the card's first action (the LINE quote for build offers, the THB payment
+  Quick Look banner (`callToAction`, `checkoutTitle`, `checkoutSubtitle`) carries the card's first action (the LINE quote for build offers, the THB payment
   for SEO plans). Tapping it posts `_apple_ar_quicklook_button_tapped` to the link, and the page then opens that
   action. Browsers without Quick Look (`relList.supports('ar')`) get a note instead of pictures.
 - **Android Chrome and Quest 3:** "เปิด AR" opens a WebXR `immersive-ar` session with the same arc of
@@ -151,11 +151,14 @@ as a picture, so only the banner button works there.
 `/tv` is the smart TV sales channel. It is a 10-foot page for the TV's own browser (Samsung Tizen, LG webOS,
 Android TV / Google TV) and needs no app store listing:
 
-- The remote's arrows move between the cards (`lib/tv.ts` `moveFocus`, 4 columns, no wrap). OK opens a card's
-  QR codes; Back (Escape, Backspace, Tizen 10009, webOS 461) closes them.
+- Works without JavaScript (old TV engines such as Tizen 6.5 / Chromium 85 may not run the bundle). Each card
+  links to `#qr-<id>`, its QR screen is in the exported HTML, and CSS `:target` shows it; the browser's Back
+  returns to the grid. With JavaScript, the remote's arrows move between the cards (`moveFocus`, using the
+  columns as drawn, no wrap), Back (Escape, Backspace, Tizen 10009, webOS 461) closes a QR screen, and focus
+  stays inside it (the grid is `inert`, Tab wraps).
 - Nobody pays on the TV. The viewer scans a QR code with a phone and pays or asks for a quote there. Each QR
   caption is also a link, for phones and TV browsers that can pay themselves.
-- QR codes are made at build time by `lib/tv-qr.ts` (the `qrcode` package, server only) from the same
+- QR codes have the standard 4-module white quiet zone. They are made at build time by `lib/tv-qr.ts` (the `qrcode` package, server only) from the same
   `vrPanels()` cards as VR and AR. Stripe links are tagged `client_reference_id=tv_qr`.
 - Sizes use viewport units with a 5% overscan safe area. Both rows fit one 1280×720 or 1920×1080 screen.
 

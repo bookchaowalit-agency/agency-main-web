@@ -11,7 +11,7 @@ export async function tvOffers(): Promise<TvOffer[]> {
       qr: await Promise.all(
         panel.actions.map(async (action) => {
           const url = withVrReference(action.url, TV_REF, 'tv');
-          const qrSvg = await QRCode.toString(url, { type: 'svg', errorCorrectionLevel: 'M', margin: 2, color: { dark: '#000000', light: '#ffffff' } });
+          const qrSvg = await QRCode.toString(url, { type: 'svg', errorCorrectionLevel: 'M', margin: 4, color: { dark: '#000000', light: '#ffffff' } });
           return { label: action.label, url, qrSvg };
         }),
       ),

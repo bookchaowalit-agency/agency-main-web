@@ -9,7 +9,7 @@ import type { VrPanel } from './vr.ts';
  */
 export function quickLookHref(panel: VrPanel): string {
   const banner = new URLSearchParams({
-    callToActionText: panel.actions[0].label,
+    callToAction: panel.actions[0].label, // Apple's parameter name (callToActionText is ignored)
     checkoutTitle: panel.title,
     checkoutSubtitle: panel.price,
   });

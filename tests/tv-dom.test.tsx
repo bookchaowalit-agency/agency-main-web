@@ -32,32 +32,47 @@ const press = async (key: string, keyCode = 0) => {
   });
 };
 
+const goTo = async (hash: string) => {
+  await act(async () => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+};
+
 describe('TV remote in a browser', () => {
-  it('focuses the first card, moves with arrows, OK opens the QR codes, Back closes and refocuses', async () => {
+  it('focuses the first card, moves with arrows, an open QR screen holds focus, Back returns to the card', async () => {
+    window.location.hash = '';
     const offers = await tvOffers();
     const host = await mount(<TvShowroom offers={offers} />);
-    const cards = [...host.querySelectorAll<HTMLButtonElement>('.tv-card')];
+    const cards = [...host.querySelectorAll<HTMLAnchorElement>('.tv-card')];
+    const grid = host.querySelector<HTMLElement>('#tv-cards')!;
     expect(document.activeElement).toBe(cards[0]);
 
     await press('ArrowRight');
-    await press('ArrowDown');
-    expect(document.activeElement).toBe(cards[5]);
+    expect(document.activeElement).toBe(cards[1]);
 
-    await act(async () => cards[5].click());
-    const dialog = host.querySelector('[role="dialog"]');
-    expect(dialog?.textContent).toContain(offers[5].title);
+    await goTo(`#qr-${offers[5].id}`); // what OK on the card link does
+    const dialog = host.querySelector<HTMLElement>(`#qr-${offers[5].id}`)!;
+    expect(grid.inert).toBe(true);
     expect(document.activeElement?.className).toBe('tv-close');
 
-    await press('ArrowLeft'); // ignored while a card is open
-    expect(host.querySelector('[role="dialog"]')).not.toBeNull();
+    const links = [...dialog.querySelectorAll<HTMLElement>('a[href]')];
+    links.at(-1)!.focus();
+    await press('Tab');
+    expect(document.activeElement).toBe(links[0]);
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
+    });
+    expect(document.activeElement).toBe(links.at(-1));
+
+    await press('ArrowLeft'); // ignored while a QR screen is open
+    expect(window.location.hash).toBe(`#qr-${offers[5].id}`);
 
     await press('Unidentified', 461); // LG webOS Back
-    expect(host.querySelector('[role="dialog"]')).toBeNull();
+    await act(async () => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    expect(window.location.hash).toBe('#tv-cards');
+    expect(grid.inert).toBe(false);
     expect(document.activeElement).toBe(cards[5]);
-
-    await act(async () => cards[2].click());
-    await act(async () => host.querySelector<HTMLButtonElement>('.tv-close')!.click());
-    expect(host.querySelector('[role="dialog"]')).toBeNull();
   });
 });
 
