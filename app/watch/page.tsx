@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SiteLinks from '@/components/site-links';
 import { pageMetadata } from '@/lib/site-config';
 import { svgDataUrl, WATCH_REF } from '@/lib/tv';
 import { qrOffers } from '@/lib/tv-qr';
@@ -51,7 +52,8 @@ export default async function WatchPage() {
           </li>
         ))}
       </ul>
-      <p className="watch-hint">ชำระบนหน้าของ Stripe · ดูเงื่อนไขที่ agency.bookchaowalit.com/terms</p>
+      <p className="watch-hint">ชำระบนหน้าของ Stripe · <a href="/terms/">เงื่อนไขและการคืนเงิน</a></p>
+      <SiteLinks />
     </main>
   );
 }

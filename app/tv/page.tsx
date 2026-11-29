@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SiteLinks from '@/components/site-links';
 import { TvShowroom } from '@/components/tv-showroom';
 import { pageMetadata } from '@/lib/site-config';
 import { tvOffers } from '@/lib/tv-qr';
@@ -22,7 +23,8 @@ export default async function TvPage() {
         <p className="tv-hint">ใช้ปุ่มลูกศรบนรีโมตเลือก · กด OK เพื่อดู QR · กด Back เพื่อกลับ · งานระบบขอใบเสนอราคาก่อน แล้วจ่ายมัดจำเมื่อตกลงกัน</p>
       </header>
       <TvShowroom offers={offers} />
-      <p className="tv-footer">ชำระเงินบนหน้าของ Stripe ในมือถือ ทีวีไม่เก็บข้อมูลบัตร · เงื่อนไขและการคืนเงิน: agency.bookchaowalit.com/terms</p>
+      <p className="tv-footer">ชำระเงินบนหน้าของ Stripe ในมือถือ ทีวีไม่เก็บข้อมูลบัตร · <a href="/terms/">เงื่อนไขและการคืนเงิน</a></p>
+      <SiteLinks />
     </main>
   );
 }

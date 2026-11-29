@@ -47,3 +47,44 @@ export async function runInstallPrompt(event: InstallPrompt): Promise<string> {
   await event.prompt();
   return (await event.userChoice).outcome;
 }
+
+export const STALE_AFTER_MS = 10 * 60 * 1000;
+
+type StaleHost = {
+  addEventListener(type: 'pageshow', f: (event: { persisted?: boolean }) => void): void;
+  removeEventListener(type: 'pageshow', f: (event: { persisted?: boolean }) => void): void;
+  document: {
+    visibilityState: string;
+    addEventListener(type: 'visibilitychange', f: () => void): void;
+    removeEventListener(type: 'visibilitychange', f: () => void): void;
+  };
+};
+
+/**
+ * Prices and Stripe links live in the page HTML, so a page that was not loaded again can show old ones:
+ * reload it when it comes back from the back/forward cache, and, in the installed app (which a phone keeps
+ * suspended for hours), when it is shown again after STALE_AFTER_MS hidden. The reload goes through the
+ * service worker, which fetches the page fresh while online. Returns the cleanup.
+ */
+export function reloadWhenStale(win: StaleHost, opts: { now: () => number; reload: () => void; standalone: () => boolean; staleMs?: number }) {
+  const staleMs = opts.staleMs ?? STALE_AFTER_MS;
+  let hiddenAt: number | null = null;
+  const onPageShow = (event: { persisted?: boolean }) => {
+    if (event.persisted) opts.reload();
+  };
+  const onVisibility = () => {
+    if (win.document.visibilityState === 'hidden') {
+      hiddenAt = opts.now();
+    } else if (hiddenAt !== null) {
+      const away = opts.now() - hiddenAt;
+      hiddenAt = null;
+      if (away >= staleMs && opts.standalone()) opts.reload();
+    }
+  };
+  win.addEventListener('pageshow', onPageShow);
+  win.document.addEventListener('visibilitychange', onVisibility);
+  return () => {
+    win.removeEventListener('pageshow', onPageShow);
+    win.document.removeEventListener('visibilitychange', onVisibility);
+  };
+}

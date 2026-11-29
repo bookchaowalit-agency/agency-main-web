@@ -46,7 +46,7 @@ export function vrPanels(): VrPanel[] {
     title: plan.name,
     summary: plan.detail,
     price: `${formatThb(plan.thb)}${plan.monthly ? '/เดือน' : ''}`,
-    note: plan.monthly ? 'ตัดผ่านบัตรทุกเดือน ยกเลิกได้' : 'บัตรหรือ PromptPay',
+    note: plan.monthly ? 'ตัดผ่านบัตรทุกเดือน ยกเลิกได้' : 'บัตร · PromptPay เฉพาะเงินบาท',
     actions: [
       { label: `ชำระ ${formatThb(plan.thb)}`, url: plan.thbUrl, primary: true },
       { label: `Pay in USD ($${plan.usd})`, url: plan.usdUrl, primary: false },

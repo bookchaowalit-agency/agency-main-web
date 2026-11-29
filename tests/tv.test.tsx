@@ -135,6 +135,10 @@ describe('/tv page', () => {
     const css = readFileSync('app/globals.css', 'utf8');
     expect(css).toMatch(/\.tv-dialog \{[^}]*display: none/);
     expect(css).toContain('.tv-dialog:target { display: flex; }');
+    // Tizen 6.5 (Chromium 85) has no \`inset\`, and the minifier turns top/right/bottom/left: 0 into it.
+    const dialogRule = css.match(/\.tv-dialog \{[^}]*\}/)![0].replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(dialogRule).not.toMatch(/inset|right: 0|bottom: 0/);
+    expect(dialogRule).toMatch(/width: 100%; height: 100%/);
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/tv',");
     expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/tv"');
   });
@@ -146,5 +150,10 @@ describe('/tv page', () => {
       expect(html).toContain(o.title.replace(/&/g, '&amp;'));
       expect(html).toContain(o.price);
     }
+  });
+
+  it('/tv links terms, privacy, status and contact (plain links, no JavaScript needed)', async () => {
+    const html = renderToString(await TvPage());
+    for (const href of ['/terms/', 'https://bookchaowalit.com/privacy', 'https://monitor.bookchaowalit.com/', 'mailto:']) expect(html).toContain(`href="${href}`);
   });
 });

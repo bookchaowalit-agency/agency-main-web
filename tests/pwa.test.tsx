@@ -209,3 +209,47 @@ describe('public/sw.js offline keys', () => {
     expect(await res.text()).toBe('terms');
   });
 });
+
+describe('stale prices after a pause', () => {
+  function host() {
+    const listeners: Record<string, ((e?: { persisted?: boolean }) => void)[]> = {};
+    const on = (t: string, f: (e?: { persisted?: boolean }) => void) => { (listeners[t] ??= []).push(f); };
+    const off = (t: string, f: (e?: { persisted?: boolean }) => void) => { listeners[t] = (listeners[t] ?? []).filter((x) => x !== f); };
+    const win = { addEventListener: on, removeEventListener: off, document: { visibilityState: 'visible', addEventListener: on, removeEventListener: off } };
+    const fire = (t: string, e?: { persisted?: boolean }) => (listeners[t] ?? []).forEach((f) => f(e));
+    return { win: win as unknown as Parameters<typeof import("@/lib/pwa").reloadWhenStale>[0] & { document: { visibilityState: string } }, fire, listeners };
+  }
+
+  it('reloads a page restored from the back/forward cache, not a normal show', async () => {
+    const { reloadWhenStale } = await import('@/lib/pwa');
+    const { win, fire } = host();
+    let reloads = 0;
+    reloadWhenStale(win, { now: () => 0, reload: () => { reloads += 1; }, standalone: () => false });
+    fire('pageshow', { persisted: false });
+    fire('pageshow', { persisted: true });
+    expect(reloads).toBe(1);
+  });
+
+  it('in the installed app, reloads after 10+ minutes hidden; short switches and browser tabs do not', async () => {
+    const { reloadWhenStale, STALE_AFTER_MS } = await import('@/lib/pwa');
+    let t = 0;
+    let reloads = 0;
+    const { win, fire, listeners } = host();
+    let standalone = true;
+    const stop = reloadWhenStale(win, { now: () => t, reload: () => { reloads += 1; }, standalone: () => standalone });
+    const hide = () => { win.document.visibilityState = 'hidden'; fire('visibilitychange'); };
+    const show = () => { win.document.visibilityState = 'visible'; fire('visibilitychange'); };
+    hide(); t += 60_000; show();
+    expect(reloads).toBe(0);
+    hide(); t += STALE_AFTER_MS; show();
+    expect(reloads).toBe(1);
+    standalone = false;
+    hide(); t += STALE_AFTER_MS * 3; show();
+    expect(reloads).toBe(1);
+    show(); // visible without a hide first: nothing
+    expect(reloads).toBe(1);
+    stop();
+    expect(listeners.pageshow).toHaveLength(0);
+    expect(listeners.visibilitychange).toHaveLength(0);
+  });
+});

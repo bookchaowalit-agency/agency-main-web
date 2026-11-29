@@ -59,7 +59,7 @@ describe('VR showroom panels', () => {
     seoPlans.forEach((plan, i) => {
       const panel = panels[buildOffers.length + i];
       expect(panel.actions.map((a) => a.url)).toEqual([plan.thbUrl, plan.usdUrl]);
-      expect(panel.note).toBe(plan.monthly ? 'ตัดผ่านบัตรทุกเดือน ยกเลิกได้' : 'บัตรหรือ PromptPay');
+      expect(panel.note).toBe(plan.monthly ? 'ตัดผ่านบัตรทุกเดือน ยกเลิกได้' : 'บัตร · PromptPay เฉพาะเงินบาท');
     });
   });
 

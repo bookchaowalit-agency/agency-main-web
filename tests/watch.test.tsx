@@ -44,4 +44,9 @@ describe('/watch', () => {
     }
     expect(css).toMatch(/\.watch-page \{[^}]*background: #000/);
   });
+
+  it('/watch links terms, privacy, status and contact (plain links, no JavaScript needed)', async () => {
+    const html = renderToString(await WatchPage());
+    for (const href of ['/terms/', 'https://bookchaowalit.com/privacy', 'https://monitor.bookchaowalit.com/', 'mailto:']) expect(html).toContain(`href="${href}`);
+  });
 });
