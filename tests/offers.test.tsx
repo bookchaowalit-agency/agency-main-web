@@ -90,22 +90,24 @@ describe('public/offers.json (read by the LINE and Telegram sales bots)', () => 
 // The LINE and Telegram bots (platform-webhooks-worker src/line.ts isOffersDoc) reject the whole feed
 // and fall back to a /pricing link when it breaks these limits; keep them in step with that check.
 describe('offers feed stays within the sales bots limits', () => {
+  // Same rules as isOffersDoc in the worker (shortText / amount / STRIPE_LINK there).
+  const shortText = (v: unknown, max: number) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+  const amount = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 10_000_000;
+  const link = /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]{1,200}$/;
+
   it('fits the LINE carousel, Telegram buttons and the bot validator', () => {
-    const link = /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]{1,200}$/;
     expect(buildOffers.length).toBeGreaterThan(0);
     expect(seoPlans.length).toBeLessThanOrEqual(3);
     expect(buildOffers.length + (seoPlans.length ? 1 : 0)).toBeLessThanOrEqual(12);
     for (const o of buildOffers) {
-      expect(o.id).toMatch(/^[a-z0-9-]{1,40}$/);
+      expect(shortText(o.id, 40) && /^[a-z0-9-]+$/.test(o.id), o.id).toBe(true);
       expect(new TextEncoder().encode(`quote:${o.id}`).byteLength).toBeLessThanOrEqual(64);
-      expect(o.name.length).toBeLessThanOrEqual(60);
-      expect(o.thaiName.length).toBeLessThanOrEqual(80);
-      expect(o.summary.length).toBeLessThanOrEqual(300);
+      expect(shortText(o.name, 60) && shortText(o.thaiName, 80) && shortText(o.summary, 300), o.id).toBe(true);
+      expect([o.fromThb, o.toThb, o.depositThb, o.maintenanceThb].every(amount), o.id).toBe(true);
       expect(o.depositUrl).toMatch(link);
-      for (const n of [o.fromThb, o.toThb, o.depositThb, o.maintenanceThb]) expect(Number.isInteger(n) && n > 0).toBe(true);
     }
     for (const p of seoPlans) {
-      expect(p.name.length).toBeLessThanOrEqual(30);
+      expect(shortText(p.name, 30) && amount(p.thb) && typeof p.monthly === 'boolean', p.id).toBe(true);
       expect(p.thbUrl).toMatch(link);
     }
   });
