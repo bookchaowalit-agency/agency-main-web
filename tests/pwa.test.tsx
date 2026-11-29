@@ -224,8 +224,12 @@ describe('stale prices after a pause', () => {
     const { reloadWhenStale } = await import('@/lib/pwa');
     const { win, fire } = host();
     let reloads = 0;
-    reloadWhenStale(win, { now: () => 0, reload: () => { reloads += 1; }, standalone: () => false });
+    let online = true;
+    reloadWhenStale(win, { now: () => 0, reload: () => { reloads += 1; }, standalone: () => false, online: () => online });
     fire('pageshow', { persisted: false });
+    fire('pageshow', { persisted: true });
+    expect(reloads).toBe(1);
+    online = false; // offline: keep the restored page rather than reload into the offline notice
     fire('pageshow', { persisted: true });
     expect(reloads).toBe(1);
   });
@@ -236,13 +240,18 @@ describe('stale prices after a pause', () => {
     let reloads = 0;
     const { win, fire, listeners } = host();
     let standalone = true;
-    const stop = reloadWhenStale(win, { now: () => t, reload: () => { reloads += 1; }, standalone: () => standalone });
+    let online = true;
+    const stop = reloadWhenStale(win, { now: () => t, reload: () => { reloads += 1; }, standalone: () => standalone, online: () => online });
     const hide = () => { win.document.visibilityState = 'hidden'; fire('visibilitychange'); };
     const show = () => { win.document.visibilityState = 'visible'; fire('visibilitychange'); };
     hide(); t += 60_000; show();
     expect(reloads).toBe(0);
     hide(); t += STALE_AFTER_MS; show();
     expect(reloads).toBe(1);
+    online = false;
+    hide(); t += STALE_AFTER_MS; show();
+    expect(reloads).toBe(1);
+    online = true;
     standalone = false;
     hide(); t += STALE_AFTER_MS * 3; show();
     expect(reloads).toBe(1);

@@ -292,7 +292,7 @@ a { color: inherit; }
 .tv-page .site-links, .watch-page .site-links { color: #a1a1a6; }
 .tv-page .site-links a:hover, .watch-page .site-links a:hover, .tv-page .site-links a:focus, .watch-page .site-links a:focus { color: #f5f5f7; }
 .watch-page .site-links { justify-content: center; gap: 0 12px; font-size: 13px; }
-.tv-page a, .watch-page a { color: inherit; }
+.tv-footer a, .watch-hint a { color: inherit; } /* text links only: .tv-close and .watch-action keep their own colours */
 .tv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5vw; margin: 3vh 0 0; padding: 0; list-style: none; }
 .tv-card { box-sizing: border-box; text-decoration: none; display: flex; flex-direction: column; gap: 0.3em; width: 100%; height: 100%; padding: 0.9em 1em; border: 0.2em solid transparent; border-radius: 1em; background: #1d1d1f; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform 120ms ease, border-color 120ms ease; }
 .tv-card:focus, .tv-card:hover { outline: none; border-color: #f5f5f7; transform: scale(1.04); background: #2c2c2e; }

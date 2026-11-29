@@ -66,11 +66,12 @@ type StaleHost = {
  * suspended for hours), when it is shown again after STALE_AFTER_MS hidden. The reload goes through the
  * service worker, which fetches the page fresh while online. Returns the cleanup.
  */
-export function reloadWhenStale(win: StaleHost, opts: { now: () => number; reload: () => void; standalone: () => boolean; staleMs?: number }) {
+export function reloadWhenStale(win: StaleHost, opts: { now: () => number; reload: () => void; standalone: () => boolean; online: () => boolean; staleMs?: number }) {
   const staleMs = opts.staleMs ?? STALE_AFTER_MS;
   let hiddenAt: number | null = null;
   const onPageShow = (event: { persisted?: boolean }) => {
-    if (event.persisted) opts.reload();
+    // Offline, a reload would swap the restored page for the offline fallback: keep what is on screen.
+    if (event.persisted && opts.online()) opts.reload();
   };
   const onVisibility = () => {
     if (win.document.visibilityState === 'hidden') {
@@ -78,7 +79,7 @@ export function reloadWhenStale(win: StaleHost, opts: { now: () => number; reloa
     } else if (hiddenAt !== null) {
       const away = opts.now() - hiddenAt;
       hiddenAt = null;
-      if (away >= staleMs && opts.standalone()) opts.reload();
+      if (away >= staleMs && opts.standalone() && opts.online()) opts.reload();
     }
   };
   win.addEventListener('pageshow', onPageShow);

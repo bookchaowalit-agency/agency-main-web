@@ -52,6 +52,19 @@ describe('remote key handling', () => {
     expect(tvKeyAction(grid, { key: 'Enter' })).toBeNull();
   });
 
+  it('down from the last row reaches the footer links; left/right walk them; up returns to the card', () => {
+    const withFooter = { ...grid, footerCount: 6, footerIndex: -1, lastCard: 6 };
+    expect(tvKeyAction({ ...withFooter, focusIndex: 6 }, { key: 'ArrowDown' })).toEqual({ type: 'footer', index: 0 });
+    expect(tvKeyAction({ ...withFooter, focusIndex: 2 }, { key: 'ArrowDown' })).toEqual({ type: 'focus', index: 6 });
+    expect(tvKeyAction({ ...grid, focusIndex: 6 }, { key: 'ArrowDown' })).toEqual({ type: 'focus', index: 6 }); // no footer
+    const inFooter = { ...withFooter, focusIndex: -1, footerIndex: 2 };
+    expect(tvKeyAction(inFooter, { key: 'ArrowRight' })).toEqual({ type: 'footer', index: 3 });
+    expect(tvKeyAction({ ...inFooter, footerIndex: 0 }, { key: 'ArrowLeft' })).toEqual({ type: 'footer', index: 0 });
+    expect(tvKeyAction({ ...inFooter, footerIndex: 5 }, { key: 'ArrowRight' })).toEqual({ type: 'footer', index: 5 });
+    expect(tvKeyAction(inFooter, { key: 'ArrowUp' })).toEqual({ type: 'focus', index: 6 });
+    expect(tvKeyAction(inFooter, { key: 'ArrowDown' })).toBeNull();
+  });
+
   it('on a QR screen: Back closes, arrows do nothing, Tab wraps at the edges only', () => {
     const open = { ...grid, open: true };
     expect(tvKeyAction(open, { key: 'Unidentified', keyCode: 10009 })).toEqual({ type: 'close' });

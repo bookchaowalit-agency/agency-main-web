@@ -93,7 +93,7 @@ Known gap (Codex review 2026-11-29): a pricing page opened from the offline cach
 the phone comes back online until the page is reloaded. Paying is still safe: the Stripe Payment Link shows
 its own current price before the customer confirms.
 Offline, a page that was never cached (for example `/thank-you/` right after paying) shows a short offline
-notice with no payment buttons, not `/pricing/`. A page restored from the back/forward cache reloads, and so does the installed app when it has been hidden 10+ minutes (`reloadWhenStale` in `lib/pwa.ts`), so prices and Stripe links are never the ones from when it was suspended. Online, pages are always fresh: Vercel serves the HTML with `cache-control: public, max-age=0,
+notice with no payment buttons, not `/pricing/`. A page restored from the back/forward cache reloads, and so does the installed app when it has been hidden 10+ minutes (`reloadWhenStale` in `lib/pwa.ts`), so prices and Stripe links are never the ones from when it was suspended (only while online; offline it keeps what is on screen). Online, pages are always fresh: Vercel serves the HTML with `cache-control: public, max-age=0,
 must-revalidate` (checked 2026-11-29), so the worker's network fetch revalidates every time.
 
 ## VR showroom
@@ -164,7 +164,7 @@ Android TV / Google TV) and needs no app store listing:
 
 Checked 2026-11-29 in headless Chromium at 1920×1080 and 1280×720: arrows moved focus, Enter opened two QR
 codes, Escape closed them. `tests/tv-dom.test.tsx` (happy-dom) drives the remote and the webOS Back key.
-The QR screen avoids CSS `inset`, which Tizen 6.5 lacks, because the minifier would turn `top/right/bottom/left: 0` into it. It uses `top/left: 0` with `width/height: 100%` instead. The page footer has the shared site links (terms, privacy, status, contact). Known gap: no run on a real TV yet.
+The QR screen avoids CSS `inset`, which Tizen 6.5 lacks, because the minifier would turn `top/right/bottom/left: 0` into it. It uses `top/left: 0` with `width/height: 100%` instead. The page footer has the shared site links (terms, privacy, status, contact); Down from the last row of cards reaches them, Left/Right walk them and Up returns to the card. Known gap: no run on a real TV yet.
 
 ## Smart watch
 

@@ -32,14 +32,24 @@ export function closeQr(openedFromGrid: boolean, nav: { back(): void; replace(ha
   else nav.replace(`#${CARDS_ID}`);
 }
 
-export type TvKeyAction = { type: 'focus'; index: number } | { type: 'close' } | { type: 'wrap'; to: 'first' | 'last' } | null;
+export type TvKeyAction = { type: 'focus'; index: number } | { type: 'footer'; index: number } | { type: 'close' } | { type: 'wrap'; to: 'first' | 'last' } | null;
 
 /**
  * What a key does. On the grid, arrows move between cards (columns as laid out on screen). On a QR screen,
  * Back closes it and Tab wraps inside it, so focus never reaches the cards hidden behind.
  */
 export function tvKeyAction(
-  state: { open: boolean; focusIndex: number; count: number; columns: number; focusAtEdge?: 'first' | 'last' | null },
+  state: {
+    open: boolean;
+    focusIndex: number;
+    count: number;
+    columns: number;
+    focusAtEdge?: 'first' | 'last' | null;
+    /** The footer links (terms, privacy, status, contact) under the grid: which one has focus (-1: none). */
+    footerIndex?: number;
+    footerCount?: number;
+    lastCard?: number;
+  },
   event: { key: string; keyCode?: number; shiftKey?: boolean },
 ): TvKeyAction {
   if (state.open) {
@@ -47,8 +57,24 @@ export function tvKeyAction(
     if (event.key === 'Tab' && state.focusAtEdge === (event.shiftKey ? 'first' : 'last')) return { type: 'wrap', to: event.shiftKey ? 'last' : 'first' };
     return null;
   }
-  if (isRemoteArrow(event.key)) return { type: 'focus', index: moveFocus(Math.max(state.focusIndex, 0), event.key, state.count, state.columns) };
-  return null;
+  if (!isRemoteArrow(event.key)) return null;
+  const footerCount = state.footerCount ?? 0;
+  const footerIndex = state.footerIndex ?? -1;
+  if (footerIndex >= 0) {
+    // In the footer row: left/right walk the links, up goes back to the card it came from.
+    if (event.key === 'ArrowUp') return { type: 'focus', index: state.lastCard ?? 0 };
+    if (event.key === 'ArrowDown') return null;
+    const next = Math.min(footerCount - 1, Math.max(0, footerIndex + (event.key === 'ArrowRight' ? 1 : -1)));
+    return { type: 'footer', index: next };
+  }
+  const current = Math.max(state.focusIndex, 0);
+  const next = moveFocus(current, event.key, state.count, state.columns);
+  // Down from the last row continues to the footer links, so the remote can reach them too.
+  const lastRow = Math.floor((state.count - 1) / state.columns);
+  if (event.key === 'ArrowDown' && state.focusIndex >= 0 && next === current && Math.floor(current / state.columns) === lastRow && footerCount > 0) {
+    return { type: 'footer', index: 0 };
+  }
+  return { type: 'focus', index: next };
 }
 
 /** One offer's QR screen (hidden until its #qr-<id> is the URL hash). */
@@ -114,6 +140,7 @@ export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
     const onKey = (event: KeyboardEvent) => {
       const dialog = openDialog();
       const list = cards();
+      const footer = [...document.querySelectorAll<HTMLAnchorElement>('.tv-footer a, .tv-page .site-links a')];
       const focusables = dialog ? [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)] : [];
       const active = document.activeElement;
       const action = tvKeyAction(
@@ -124,6 +151,9 @@ export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
           // Arrows follow the grid as drawn: 4 columns on a TV, fewer on a narrow screen.
           columns: list.filter((c) => c.offsetTop === list[0]?.offsetTop).length || TV_COLUMNS,
           focusAtEdge: active === focusables[0] ? 'first' : active === focusables.at(-1) ? 'last' : null,
+          footerIndex: footer.indexOf(active as HTMLAnchorElement),
+          footerCount: footer.length,
+          lastCard: lastCard.current,
         },
         event,
       );
@@ -132,6 +162,8 @@ export function TvShowroom({ offers }: { offers: readonly TvOffer[] }) {
       if (action.type === 'focus') {
         lastCard.current = action.index;
         list[action.index]?.focus();
+      } else if (action.type === 'footer') {
+        footer[action.index]?.focus();
       } else if (action.type === 'close') {
         closeQr(openedFromGrid.current, nav);
       } else {
