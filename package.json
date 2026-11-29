@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run && node --test tests/*.test.mjs",
     "check": "npm run test && npm run typecheck && npm run build",
-    "offers:json": "node scripts/write-offers-json.mts"
+    "offers:json": "node --experimental-strip-types --no-warnings scripts/write-offers-json.mts"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.8.0",
