@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { PublicHeader } from '@/components/public-header';
 import { SiteFooter } from '@/components/site-footer';
 import { CONTACT_EMAIL, mailtoFor } from '@/lib/offers';
@@ -54,7 +53,7 @@ export default function TermsPage() {
         <section className="detail-hero" aria-labelledby="terms-title">
           <p className="eyebrow">TERMS · REFUNDS</p>
           <h1 id="terms-title">เงื่อนไขการให้บริการและการคืนเงิน</h1>
-          <p className="lede">ใช้กับทุกบริการที่ชำระผ่านหน้า <Link href="/pricing">ราคาและการชำระเงิน</Link> · ปรับปรุงล่าสุด 28 พฤศจิกายน 2569</p>
+          <p className="lede">ใช้กับทุกบริการที่ชำระผ่านหน้า <a href="/pricing/">ราคาและการชำระเงิน</a> · ปรับปรุงล่าสุด 28 พฤศจิกายน 2569</p>
         </section>
         {sections.map((section) => (
           <section className="terms-section" key={section.title} aria-label={section.title}>

@@ -262,3 +262,12 @@ describe('stale prices after a pause', () => {
     expect(listeners.visibilitychange).toHaveLength(0);
   });
 });
+
+describe('links to /pricing load the page fresh', () => {
+  it('no next/link to /pricing anywhere (a stale client prefetch could show old prices)', () => {
+    for (const file of ['components/public-header.tsx', 'app/page.tsx', 'app/terms/page.tsx', 'app/app/page.tsx', 'app/vr/page.tsx']) {
+      const source = readFileSync(file, 'utf8');
+      expect(source, file).not.toMatch(/<Link[^>]*href="\/pricing/);
+    }
+  });
+});

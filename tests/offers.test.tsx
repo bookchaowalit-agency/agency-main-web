@@ -71,7 +71,7 @@ describe('pricing, terms and thank-you pages', () => {
 
   it('home and header link the pricing page; every footer links the terms', () => {
     const html = renderToString(<HomePage />);
-    expect(html.match(/href="\/pricing"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html.match(/href="\/pricing\/"/g)?.length).toBeGreaterThanOrEqual(2);
     expect(renderToString(<PricingPage />)).toContain('href="/terms"');
   });
 });

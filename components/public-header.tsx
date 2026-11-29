@@ -14,7 +14,8 @@ export function PublicHeader() {
         <Link href="/services">Services</Link>
         <Link href="/industries">Industries</Link>
         <Link href="/solutions">Problems</Link>
-        <Link href="/pricing">Pricing</Link>
+        {/* Plain link: prices live in the HTML, so a full load (through the service worker) beats a next/link prefetch. */}
+        <a href="/pricing/">Pricing</a>
       </NavScroller>
     </header>
   );
