@@ -93,7 +93,7 @@ Known gap (Codex review 2026-11-29): a pricing page opened from the offline cach
 the phone comes back online until the page is reloaded. Paying is still safe: the Stripe Payment Link shows
 its own current price before the customer confirms.
 Offline, a page that was never cached (for example `/thank-you/` right after paying) shows a short offline
-notice with no payment buttons, not `/pricing/`. A page restored from the back/forward cache reloads, and so does the installed app when it has been hidden 10+ minutes (`reloadWhenStale` in `lib/pwa.ts`), so prices and Stripe links are never the ones from when it was suspended (only while online; offline it keeps what is on screen). Online, pages are always fresh: Vercel serves the HTML with `cache-control: public, max-age=0,
+notice with no payment buttons, not `/pricing/`. Every page carries a build stamp of `/offers.json` (`<meta name="offers-version">`, FNV-1a in `lib/offers-version.ts`). A page restored from the back/forward cache, or the installed app shown again after 10+ minutes hidden, fetches `/offers.json` and reloads only if it differs (`reloadWhenStale` + `offersChanged` in `lib/pwa.ts`). An unchanged page keeps what the visitor had open, and offline nothing happens. Online, pages are always fresh: Vercel serves the HTML with `cache-control: public, max-age=0,
 must-revalidate` (checked 2026-11-29), so the worker's network fetch revalidates every time.
 
 ## VR showroom

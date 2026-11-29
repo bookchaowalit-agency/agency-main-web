@@ -61,17 +61,24 @@ type StaleHost = {
 };
 
 /**
- * Prices and Stripe links live in the page HTML, so a page that was not loaded again can show old ones:
- * reload it when it comes back from the back/forward cache, and, in the installed app (which a phone keeps
- * suspended for hours), when it is shown again after STALE_AFTER_MS hidden. The reload goes through the
- * service worker, which fetches the page fresh while online. Returns the cleanup.
+ * Prices and Stripe links live in the page HTML, so a page that was not loaded again can show old ones. When
+ * it comes back from the back/forward cache, or (installed app, which a phone keeps suspended for hours) is
+ * shown again after STALE_AFTER_MS hidden, ask `changed()` whether the offers differ from the ones the page
+ * was built with, and reload only then: an unchanged page keeps what the visitor had open (a <details>, a QR
+ * screen). Offline nothing happens. Returns the cleanup.
  */
-export function reloadWhenStale(win: StaleHost, opts: { now: () => number; reload: () => void; standalone: () => boolean; online: () => boolean; staleMs?: number }) {
+export function reloadWhenStale(
+  win: StaleHost,
+  opts: { now: () => number; reload: () => void; standalone: () => boolean; online: () => boolean; changed: () => Promise<boolean>; staleMs?: number },
+) {
   const staleMs = opts.staleMs ?? STALE_AFTER_MS;
   let hiddenAt: number | null = null;
+  const reloadIfChanged = () => {
+    void opts.changed().then((yes) => yes && opts.reload(), () => undefined);
+  };
   const onPageShow = (event: { persisted?: boolean }) => {
     // Offline, a reload would swap the restored page for the offline fallback: keep what is on screen.
-    if (event.persisted && opts.online()) opts.reload();
+    if (event.persisted && opts.online()) reloadIfChanged();
   };
   const onVisibility = () => {
     if (win.document.visibilityState === 'hidden') {
@@ -79,7 +86,7 @@ export function reloadWhenStale(win: StaleHost, opts: { now: () => number; reloa
     } else if (hiddenAt !== null) {
       const away = opts.now() - hiddenAt;
       hiddenAt = null;
-      if (away >= staleMs && opts.standalone() && opts.online()) opts.reload();
+      if (away >= staleMs && opts.standalone() && opts.online()) reloadIfChanged();
     }
   };
   win.addEventListener('pageshow', onPageShow);
@@ -88,4 +95,20 @@ export function reloadWhenStale(win: StaleHost, opts: { now: () => number; reloa
     win.removeEventListener('pageshow', onPageShow);
     win.document.removeEventListener('visibilitychange', onVisibility);
   };
+}
+
+/**
+ * changed() for reloadWhenStale: compares the live /offers.json with the page's build stamp. No stamp, or a
+ * failed fetch, counts as "unchanged" (the page stays as it is rather than reloading blind).
+ */
+export async function offersChanged(doc: { querySelector(s: string): { getAttribute(n: string): string | null } | null }, fetcher: typeof fetch, version: (text: string) => string): Promise<boolean> {
+  const built = doc.querySelector('meta[name="offers-version"]')?.getAttribute('content');
+  if (!built) return false;
+  try {
+    const res = await fetcher('/offers.json', { cache: 'no-cache' });
+    if (!res.ok) return false;
+    return version(await res.text()) !== built;
+  } catch {
+    return false;
+  }
 }

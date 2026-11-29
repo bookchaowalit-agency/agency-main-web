@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import { offersFeed } from '@/lib/offers-feed';
+import { offersJsonText, offersVersion } from '@/lib/offers-version';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import './globals.css';
@@ -41,6 +43,8 @@ export const metadata: Metadata = {
   ...card,
   // Installable app (PWA): see app/app/page.tsx.
   manifest: '/manifest.webmanifest',
+  // Build stamp of /offers.json: a page restored later reloads only if the offers changed (lib/pwa.ts).
+  other: { 'offers-version': offersVersion(offersJsonText(offersFeed())) },
   appleWebApp: { capable: true, title: 'Solo Empire', statusBarStyle: 'default' },
   icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
   openGraph: {

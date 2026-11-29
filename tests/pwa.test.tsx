@@ -220,18 +220,44 @@ describe('stale prices after a pause', () => {
     return { win: win as unknown as Parameters<typeof import("@/lib/pwa").reloadWhenStale>[0] & { document: { visibilityState: string } }, fire, listeners };
   }
 
-  it('reloads a page restored from the back/forward cache, not a normal show', async () => {
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+
+  it('a page restored from the back/forward cache reloads only when the offers changed', async () => {
     const { reloadWhenStale } = await import('@/lib/pwa');
     const { win, fire } = host();
     let reloads = 0;
     let online = true;
-    reloadWhenStale(win, { now: () => 0, reload: () => { reloads += 1; }, standalone: () => false, online: () => online });
+    let changed = false;
+    reloadWhenStale(win, { now: () => 0, reload: () => { reloads += 1; }, standalone: () => false, online: () => online, changed: async () => changed });
     fire('pageshow', { persisted: false });
+    fire('pageshow', { persisted: true }); // same offers: keep the open <details> / QR screen
+    await settle();
+    expect(reloads).toBe(0);
+    changed = true;
     fire('pageshow', { persisted: true });
+    await settle();
     expect(reloads).toBe(1);
     online = false; // offline: keep the restored page rather than reload into the offline notice
     fire('pageshow', { persisted: true });
+    await settle();
     expect(reloads).toBe(1);
+  });
+
+  it('offersChanged compares the live offers.json with the page stamp; missing stamp or errors = unchanged', async () => {
+    const { offersChanged } = await import('@/lib/pwa');
+    const { offersVersion, offersJsonText } = await import('@/lib/offers-version');
+    const { offersFeed } = await import('@/lib/offers-feed');
+    const live = readFileSync('public/offers.json', 'utf8');
+    // The stamp the layout computes equals the hash of the committed file.
+    expect(offersVersion(offersJsonText(offersFeed()))).toBe(offersVersion(live));
+    const docWith = (v: string | null) => ({ querySelector: () => (v === null ? null : { getAttribute: () => v }) });
+    const serve = (text: string, ok = true) => (async () => new Response(text, { status: ok ? 200 : 500 })) as unknown as typeof fetch;
+    expect(await offersChanged(docWith(offersVersion(live)), serve(live), offersVersion)).toBe(false);
+    expect(await offersChanged(docWith(offersVersion(live)), serve(live.replace('20000', '21000')), offersVersion)).toBe(true);
+    expect(await offersChanged(docWith(null), serve('x'), offersVersion)).toBe(false);
+    expect(await offersChanged(docWith('abc'), serve('x', false), offersVersion)).toBe(false);
+    expect(await offersChanged(docWith('abc'), (async () => { throw new Error('offline'); }) as unknown as typeof fetch, offersVersion)).toBe(false);
+    expect(readFileSync('app/layout.tsx', 'utf8')).toContain("other: { 'offers-version': offersVersion(offersJsonText(offersFeed())) }");
   });
 
   it('in the installed app, reloads after 10+ minutes hidden; short switches and browser tabs do not', async () => {
@@ -241,21 +267,26 @@ describe('stale prices after a pause', () => {
     const { win, fire, listeners } = host();
     let standalone = true;
     let online = true;
-    const stop = reloadWhenStale(win, { now: () => t, reload: () => { reloads += 1; }, standalone: () => standalone, online: () => online });
+    const stop = reloadWhenStale(win, { now: () => t, reload: () => { reloads += 1; }, standalone: () => standalone, online: () => online, changed: async () => true });
     const hide = () => { win.document.visibilityState = 'hidden'; fire('visibilitychange'); };
     const show = () => { win.document.visibilityState = 'visible'; fire('visibilitychange'); };
     hide(); t += 60_000; show();
+    await settle();
     expect(reloads).toBe(0);
     hide(); t += STALE_AFTER_MS; show();
+    await settle();
     expect(reloads).toBe(1);
     online = false;
     hide(); t += STALE_AFTER_MS; show();
+    await settle();
     expect(reloads).toBe(1);
     online = true;
     standalone = false;
     hide(); t += STALE_AFTER_MS * 3; show();
+    await settle();
     expect(reloads).toBe(1);
     show(); // visible without a hide first: nothing
+    await settle();
     expect(reloads).toBe(1);
     stop();
     expect(listeners.pageshow).toHaveLength(0);
