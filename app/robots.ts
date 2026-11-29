@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { aiTrainingCrawlers } from '@/lib/ai-crawlers';
 import { absoluteUrl, siteConfig } from '@/lib/site-config';
 
 export const dynamic = 'force-static';
@@ -9,7 +10,13 @@ const linkPreviewBots = ['Twitterbot', 'facebookexternalhit', 'LinkedInBot', 'Sl
 
 export default function robots(): MetadataRoute.Robots {
   return siteConfig.isIndexable
-    ? { rules: { userAgent: '*', allow: '/' }, sitemap: absoluteUrl('/sitemap.xml') }
+    ? {
+        rules: [
+          { userAgent: aiTrainingCrawlers, disallow: '/' },
+          { userAgent: '*', allow: '/' },
+        ],
+        sitemap: absoluteUrl('/sitemap.xml'),
+      }
     : siteConfig.publicUrl
       ? { rules: [{ userAgent: linkPreviewBots, allow: '/' }, { userAgent: '*', disallow: '/' }] }
       : { rules: { userAgent: '*', disallow: '/' } };

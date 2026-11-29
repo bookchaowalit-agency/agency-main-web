@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { agencies } from '@/lib/agency-portfolio';
+import { aiTrainingCrawlers } from '@/lib/ai-crawlers';
 
 // site-config reads NEXT_PUBLIC_* at import time, so every case re-imports it with fresh env.
 async function loadConfig(env: Record<string, string | undefined>) {
@@ -96,7 +97,15 @@ describe('robots and sitemap', () => {
 
   it('list every agency, directory and pilot page once when indexing is approved', async () => {
     const { robots, sitemap } = await loadRoutes({ NEXT_PUBLIC_SITE_URL: 'https://example.com', NEXT_PUBLIC_SITE_INDEXABLE: 'true' });
-    expect(robots).toEqual({ rules: { userAgent: '*', allow: '/' }, sitemap: 'https://example.com/sitemap.xml' });
+    expect(robots).toEqual({
+      rules: [
+        { userAgent: aiTrainingCrawlers, disallow: '/' },
+        { userAgent: '*', allow: '/' },
+      ],
+      sitemap: 'https://example.com/sitemap.xml',
+    });
+    expect(aiTrainingCrawlers).toEqual(expect.arrayContaining(['GPTBot', 'CCBot', 'Google-Extended', 'Amazonbot', 'AI2Bot', 'MistralAI-Training', 'Webzio-Extended', 'KimiBot']));
+    for (const bot of ['ChatGPT-User', 'OAI-SearchBot', 'Applebot', 'Amzn-SearchBot', 'Amzn-User', 'Diffbot']) expect(aiTrainingCrawlers).not.toContain(bot);
     const urls = sitemap.map((entry) => entry.url);
     expect(new Set(urls).size).toBe(urls.length);
     for (const agency of agencies) expect(urls).toContain(`https://example.com/agencies/${agency.slug}`);
