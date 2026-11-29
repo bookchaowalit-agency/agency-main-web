@@ -24,7 +24,6 @@ export function startShowroom(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.xr.enabled = true;
-  renderer.xr.setReferenceSpaceType('local-floor');
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#1d1d1f');
@@ -40,10 +39,14 @@ export function startShowroom(
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshBasicMaterial({ color: '#2c2c2e' }));
   floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
+  // Everything but the controllers sits in `world`, which drops 1.6 m when the headset only offers a
+  // 'local' (eye-level) reference space instead of 'local-floor'.
+  const world = new THREE.Group();
+  scene.add(world);
+  world.add(floor);
   const grid = new THREE.PolarGridHelper(6, 12, 6, 48, '#3a3a3c', '#3a3a3c');
   grid.position.y = 0.001;
-  scene.add(grid);
+  world.add(grid);
 
   const meshes: PanelMesh[] = showroomLayout(panels).map((place, i) => {
     const panel = panels[i];
@@ -59,7 +62,7 @@ export function startShowroom(
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PANEL_M.width, PANEL_M.height), new THREE.MeshBasicMaterial({ map: texture }));
     mesh.position.set(place.x, place.y, place.z);
     mesh.rotation.y = place.rotationY;
-    scene.add(mesh);
+    world.add(mesh);
     return { panel, mesh, ctx, texture, hovered: -1 };
   });
   const targets = meshes.map((m) => m.mesh);
@@ -104,6 +107,10 @@ export function startShowroom(
     return controller;
   });
   function aim(controller: THREE.Object3D) {
+    // 'select' fires after three.js has moved the controller but before the frame's world matrices are
+    // recomputed, so refresh them; a controller without a current pose (visible=false) aims at nothing.
+    if (!controller.visible) return null;
+    controller.updateMatrixWorld(true);
     rotation.identity().extractRotation(controller.matrixWorld);
     raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
     raycaster.ray.direction.set(0, 0, -1).applyMatrix4(rotation);
@@ -120,6 +127,7 @@ export function startShowroom(
     return hit();
   }
   const onDown = (event: PointerEvent) => {
+    if (event.button !== 0) return; // primary button or touch only
     drag = { x: event.clientX, y: event.clientY, yaw: camera.rotation.y, pitch: camera.rotation.x, moved: false };
     canvas.setPointerCapture(event.pointerId);
   };
@@ -138,7 +146,8 @@ export function startShowroom(
     canvas.style.cursor = value && value.action >= 0 ? 'pointer' : 'grab';
   };
   const onUp = (event: PointerEvent) => {
-    const wasDrag = drag?.moved;
+    if (!drag) return; // the press did not start here with the primary button
+    const wasDrag = drag.moved;
     drag = null;
     if (!wasDrag) press(aimPointer(event));
   };
@@ -175,15 +184,31 @@ export function startShowroom(
 
   return {
     async enterVr() {
-      const session = await navigator.xr!.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'hand-tracking'] });
+      // Prefer floor-level tracking; a headset that cannot give it gets eye-level 'local' with the room lowered.
+      let floor = true;
+      let session: XRSession;
+      try {
+        session = await navigator.xr!.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking'] });
+      } catch {
+        floor = false;
+        session = await navigator.xr!.requestSession('immersive-vr', { optionalFeatures: ['hand-tracking'] });
+      }
+      renderer.xr.setReferenceSpaceType(floor ? 'local-floor' : 'local');
+      world.position.y = floor ? 0 : -1.6;
       session.addEventListener('end', () => {
         hovers.delete('xr0');
         hovers.delete('xr1');
         setHover('mouse', null);
+        world.position.y = 0;
         resetPreview();
         resize();
       });
-      await renderer.xr.setSession(session);
+      try {
+        await renderer.xr.setSession(session);
+      } catch (error) {
+        await session.end().catch(() => {});
+        throw error;
+      }
     },
     async endVr() {
       await renderer.xr.getSession()?.end();

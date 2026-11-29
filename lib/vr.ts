@@ -76,13 +76,18 @@ export function actionAt(panel: VrPanel, uv: { x: number; y: number }): number {
   );
 }
 
-const segmenter = new Intl.Segmenter('th', { granularity: 'word' });
+// Intl.Segmenter is missing in some older browsers (Firefox before 125): fall back to spaces there.
+type Segments = Iterable<{ segment: string }>;
+function words(text: string): Segments {
+  if (typeof Intl.Segmenter === 'function') return new Intl.Segmenter('th', { granularity: 'word' }).segment(text);
+  return text.split(/(?<= )/).map((segment) => ({ segment }));
+}
 
 /** Wraps on Thai word boundaries (Thai has no spaces), at most maxLines lines, the last one with "…". */
 export function wrapText(text: string, maxWidth: number, measure: (s: string) => number, maxLines: number): string[] {
   const lines: string[] = [];
   let line = '';
-  for (const { segment } of segmenter.segment(text)) {
+  for (const { segment } of words(text)) {
     const next = line + segment;
     if (line && measure(next.trimEnd()) > maxWidth) {
       lines.push(line.trim());
@@ -182,7 +187,9 @@ export function showroomLayout(panels: readonly VrPanel[]): Placement[] {
   return [...arcLayout(build, SHOWROOM_RADIUS, 120, 1.95), ...arcLayout(panels.length - build, SHOWROOM_RADIUS, 60, 1.25)];
 }
 
-/** A random 32-hex reference for this visit; Stripe receives it as client_reference_id=vr_<ref>. */
+/** A random 32-hex reference for this visit; Stripe receives it as client_reference_id=vr_<ref>.
+ * The page's plain link list (server-rendered, no per-visit state) uses the fixed ref LIST_REF. */
+export const LIST_REF = 'list';
 export function vrReference(random: (bytes: Uint8Array) => Uint8Array = (b) => crypto.getRandomValues(b)): string {
   return Array.from(random(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }

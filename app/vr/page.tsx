@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { PublicHeader } from '@/components/public-header';
 import { SiteFooter } from '@/components/site-footer';
 import { VrShowroom } from '@/components/vr-showroom';
-import { vrPanels } from '@/lib/vr';
+import { LIST_REF, vrPanels, withVrReference } from '@/lib/vr';
 import { pageMetadata } from '@/lib/site-config';
 
 // The VR channel: a WebXR showroom of the same offers as /pricing (lib/vr.ts), opened in Meta Quest
@@ -43,7 +43,7 @@ export default function VrPage() {
               <li key={panel.id}>
                 {panel.title}: {panel.price} ({panel.note}){' '}
                 {panel.actions.map((action, i) => (
-                  <span key={action.url}>{i ? ' · ' : ''}<a href={action.url} rel="noopener">{action.label}</a></span>
+                  <span key={action.url}>{i ? ' · ' : ''}<a href={withVrReference(action.url, LIST_REF)} rel="noopener">{action.label}</a></span>
                 ))}
               </li>
             ))}

@@ -92,6 +92,8 @@ cache offline; it never touches other origins (Stripe checkout, LINE, Telegram).
 Known gap (Codex review 2026-11-29): a pricing page opened from the offline cache keeps its old buttons when
 the phone comes back online until the page is reloaded. Paying is still safe: the Stripe Payment Link shows
 its own current price before the customer confirms.
+Online, pages are always fresh: Vercel serves the HTML with `cache-control: public, max-age=0,
+must-revalidate` (checked 2026-11-29), so the worker's network fetch revalidates every time.
 
 ## VR showroom
 
@@ -100,8 +102,10 @@ on that page) of the same offers as `/pricing`, built from `lib/offers.ts` by `l
 Browser (or any WebXR browser) "เข้าสู่ VR" opens an immersive session; pointing a controller or pinching at a
 card button ends the session and opens the page in the same tab. Build offers stay quote-first (LINE OA
 first, deposit second); SEO plans pay directly. Stripe links get `client_reference_id=vr_<32 hex>` so
-payments from VR are told apart from the web (none) and the bots (`line_`, `tg_`). Other browsers get a
-drag-to-look preview, and the page also lists every offer as plain links.
+payments from VR are told apart from the web (none) and the bots (`line_`, `tg_`); the plain link list,
+which is static HTML, uses the fixed `vr_list`. Other browsers get a
+drag-to-look preview, and the page also lists every offer as plain links. A headset without `local-floor`
+gets eye-level `local` tracking with the room lowered 1.6 m; a refused VR request keeps the button for a retry.
 
 `lib/vr-scene.ts` needs WebGL/WebXR, so it is excluded from Vitest coverage. It was checked in headless
 Chromium with the IWER Quest 3 emulator (2026-11-29): enter VR, aim the right controller at a deposit

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Showroom } from '@/lib/vr-scene';
 import { vrReference, withVrReference, type VrPanel } from '@/lib/vr';
 
-type Support = 'checking' | 'supported' | 'unsupported';
+export type Support = 'checking' | 'supported' | 'unsupported';
 
 /** Whether this browser can open an immersive VR session (Meta Quest Browser, PC VR browsers). */
 export async function immersiveVrSupported(xr: XRSystem | undefined): Promise<boolean> {
@@ -16,12 +16,23 @@ export async function immersiveVrSupported(xr: XRSystem | undefined): Promise<bo
   }
 }
 
+/** The status line under the showroom. */
+export function vrStatus(state: { support: Support; failed: boolean; enterError: boolean }): string {
+  if (state.failed) return 'อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้ ดูแพ็กเกจและชำระเงินได้จากรายการด้านล่าง';
+  if (state.enterError) return 'เข้า VR ไม่สำเร็จ ตรวจว่าอนุญาตให้เว็บใช้ VR แล้วกด “เข้าสู่ VR” อีกครั้ง';
+  if (state.support === 'unsupported') return 'เบราว์เซอร์นี้ยังไม่รองรับ VR ลากภาพเพื่อหมุนมองได้ หรือเปิดหน้านี้ใน Meta Quest Browser เพื่อเข้า VR';
+  if (state.support === 'supported') return 'กด “เข้าสู่ VR” แล้วชี้คอนโทรลเลอร์หรือจีบนิ้วที่ปุ่มบนการ์ด';
+  return 'กำลังตรวจว่าเบราว์เซอร์รองรับ VR หรือไม่';
+}
+
 // A press opens the payment or LINE page in this tab, after leaving VR: nothing is paid inside the headset.
 export function VrShowroom({ panels }: { panels: readonly VrPanel[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const showroomRef = useRef<Showroom | null>(null);
   const [support, setSupport] = useState<Support>('checking');
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [enterError, setEnterError] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -39,6 +50,7 @@ export function VrShowroom({ panels }: { panels: readonly VrPanel[] }) {
             void (showroomRef.current?.endVr() ?? Promise.resolve()).finally(() => window.location.assign(target));
           },
         });
+        setReady(true);
       })
       .catch(() => !disposed && setFailed(true));
     return () => {
@@ -49,7 +61,9 @@ export function VrShowroom({ panels }: { panels: readonly VrPanel[] }) {
   }, [panels]);
 
   const enter = () => {
-    showroomRef.current?.enterVr().catch(() => setSupport('unsupported'));
+    // A refused permission or a busy headset is not "unsupported": keep the button so the visitor can retry.
+    setEnterError(false);
+    showroomRef.current?.enterVr().catch(() => setEnterError(true));
   };
 
   return (
@@ -61,17 +75,11 @@ export function VrShowroom({ panels }: { panels: readonly VrPanel[] }) {
         aria-label="โชว์รูม 3 มิติ แสดงแพ็กเกจและราคาเดียวกับรายการด้านล่าง ลากเพื่อหมุนมอง แตะปุ่มบนการ์ดเพื่อขอใบเสนอราคาหรือชำระเงิน"
       />
       <div className="vr-controls">
-        {support === 'supported' ? (
+        {support === 'supported' && ready ? (
           <button type="button" className="button button-dark" onClick={enter}>เข้าสู่ VR</button>
         ) : null}
         <p className="vr-status" role="status">
-          {failed
-            ? 'อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้ ดูแพ็กเกจและชำระเงินได้จากรายการด้านล่าง'
-            : support === 'unsupported'
-              ? 'เบราว์เซอร์นี้ยังไม่รองรับ VR ลากภาพเพื่อหมุนมองได้ หรือเปิดหน้านี้ใน Meta Quest Browser เพื่อเข้า VR'
-              : support === 'supported'
-                ? 'กด “เข้าสู่ VR” แล้วชี้คอนโทรลเลอร์หรือจีบนิ้วที่ปุ่มบนการ์ด'
-                : 'กำลังตรวจว่าเบราว์เซอร์รองรับ VR หรือไม่'}
+          {vrStatus({ support, failed, enterError })}
         </p>
       </div>
     </div>

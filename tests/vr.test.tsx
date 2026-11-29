@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import VrPage, { metadata } from '@/app/vr/page';
-import { immersiveVrSupported, VrShowroom } from '@/components/vr-showroom';
+import { immersiveVrSupported, VrShowroom, vrStatus } from '@/components/vr-showroom';
 import { LINE_OA_URL } from '@/lib/channels';
 import { buildOffers, formatThb, seoPlans } from '@/lib/offers';
 import {
   actionAt,
   arcLayout,
+  LIST_REF,
   buttonRects,
   drawPanel,
   PANEL_M,
@@ -99,6 +100,16 @@ describe('wrapText', () => {
     for (const line of lines) expect(measure(line)).toBeLessThanOrEqual(60);
   });
 
+  it('falls back to spaces when Intl.Segmenter is missing', () => {
+    const original = Object.getOwnPropertyDescriptor(Intl, 'Segmenter')!;
+    Reflect.deleteProperty(Intl, 'Segmenter'); // simulate an older browser
+    try {
+      expect(wrapText('one two three', 70, measure, 3)).toEqual(['one two', 'three']);
+    } finally {
+      Object.defineProperty(Intl, 'Segmenter', original);
+    }
+  });
+
   it('keeps short text on one line and ends cut text with an ellipsis', () => {
     expect(wrapText('สั้น', 100, measure, 2)).toEqual(['สั้น']);
     const cut = wrapText('one two three four five six seven', 90, measure, 2);
@@ -145,10 +156,20 @@ describe('/vr page', () => {
     expect(html).toContain('Meta Quest Browser');
     expect(html).toContain('class="vr-canvas"');
     expect(html).toContain('มัดจำหลังตกลงใบเสนอราคา');
-    for (const offer of buildOffers) expect(html).toContain(offer.depositUrl);
-    for (const plan of seoPlans) expect(html).toContain(plan.thbUrl);
+    for (const offer of buildOffers) expect(html).toContain(withVrReference(offer.depositUrl, LIST_REF).replace(/&/g, '&amp;'));
+    expect(html).toContain(`client_reference_id=vr_${LIST_REF}`);
+    for (const plan of seoPlans) expect(html).toContain(withVrReference(plan.thbUrl, LIST_REF));
     expect(String(metadata.title)).toContain('โชว์รูม VR');
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/vr',");
+  });
+
+  it('status line: failure and a refused VR request say what to do; retry keeps the button', () => {
+    const base = { support: 'supported' as const, failed: false, enterError: false };
+    expect(vrStatus(base)).toContain('เข้าสู่ VR');
+    expect(vrStatus({ ...base, enterError: true })).toContain('อีกครั้ง');
+    expect(vrStatus({ ...base, failed: true })).toContain('รายการด้านล่าง');
+    expect(vrStatus({ ...base, support: 'unsupported' })).toContain('Meta Quest Browser');
+    expect(vrStatus({ ...base, support: 'checking' })).toContain('กำลังตรวจ');
   });
 
   it('server render waits for the support check before offering the VR button', () => {
