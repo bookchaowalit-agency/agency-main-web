@@ -51,8 +51,8 @@ export async function runInstallPrompt(event: InstallPrompt): Promise<string> {
 export const STALE_AFTER_MS = 10 * 60 * 1000;
 
 type StaleHost = {
-  addEventListener(type: 'pageshow', f: (event: { persisted?: boolean }) => void): void;
-  removeEventListener(type: 'pageshow', f: (event: { persisted?: boolean }) => void): void;
+  addEventListener(type: 'pageshow' | 'online', f: (event: { persisted?: boolean }) => void): void;
+  removeEventListener(type: 'pageshow' | 'online', f: (event: { persisted?: boolean }) => void): void;
   document: {
     visibilityState: string;
     addEventListener(type: 'visibilitychange', f: () => void): void;
@@ -89,10 +89,15 @@ export function reloadWhenStale(
       if (away >= staleMs && opts.standalone() && opts.online()) reloadIfChanged();
     }
   };
+  // A page opened offline (from the cache) checks as soon as the connection comes back, so its buttons are
+  // never the old Stripe links once current ones can be had.
+  const onOnline = () => reloadIfChanged();
   win.addEventListener('pageshow', onPageShow);
+  win.addEventListener('online', onOnline);
   win.document.addEventListener('visibilitychange', onVisibility);
   return () => {
     win.removeEventListener('pageshow', onPageShow);
+    win.removeEventListener('online', onOnline);
     win.document.removeEventListener('visibilitychange', onVisibility);
   };
 }
