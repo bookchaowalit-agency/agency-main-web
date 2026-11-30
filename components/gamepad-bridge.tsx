@@ -1,0 +1,41 @@
+'use client';
+
+import { useEffect } from 'react';
+import { pressed, step, type PadAction, type PadState } from '@/lib/gamepad';
+
+/** What one pad action does on the page: arrows and Back as keys (the /tv grid handles them), A clicks. */
+export function perform(action: PadAction, win: Window) {
+  if (action === 'select') {
+    (win.document.activeElement as HTMLElement | null)?.click?.();
+    return;
+  }
+  const key = action === 'back' ? 'Escape' : action;
+  win.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+}
+
+/** Polls the first connected controller each animation frame; idle (no listener work) until one connects. */
+export function GamepadBridge() {
+  useEffect(() => {
+    if (typeof navigator.getGamepads !== 'function') return;
+    // Xbox Edge drives the page with a mouse cursor unless the page takes the controller itself.
+    const nav = navigator as Navigator & { gamepadInputEmulation?: string };
+    if ('gamepadInputEmulation' in nav) nav.gamepadInputEmulation = 'gamepad';
+    const state: PadState = { held: {} };
+    let frame = 0;
+    const loop = () => {
+      const pad = [...navigator.getGamepads()].find((p) => p?.connected);
+      if (pad) for (const action of step(state, pressed(pad.buttons, pad.axes), performance.now())) perform(action, window);
+      frame = requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (!frame) frame = requestAnimationFrame(loop);
+    };
+    window.addEventListener('gamepadconnected', start);
+    if ([...navigator.getGamepads()].some((p) => p?.connected)) start();
+    return () => {
+      window.removeEventListener('gamepadconnected', start);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return null;
+}

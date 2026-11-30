@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/car',
     '/speaker',
     '/glasses',
+    '/console',
     ...agencyPseoServicePaths,
     ...pseoPilotPaths,
   ];

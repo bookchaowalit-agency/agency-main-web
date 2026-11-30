@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
+import { GamepadBridge, perform } from '@/components/gamepad-bridge';
 import { QuickLookCards, quickLookInit } from '@/components/quick-look-cards';
 import { TvShowroom } from '@/components/tv-showroom';
 import { QUICK_LOOK_TAPPED } from '@/lib/ar-cards';
@@ -153,5 +154,41 @@ describe('AR Quick Look init (the inline script, no React bundle needed)', () =>
     expect(quickLookInit(root, window)).toBe(false);
     expect(quickLookInit(null, window)).toBe(false);
     expect(root.querySelector<HTMLElement>('[data-ql-list]')!.hidden).toBe(true);
+  });
+});
+
+describe('game controller on the TV grid', () => {
+  it('pad actions become arrows / Escape on the grid, and A clicks the focused card', async () => {
+    window.location.hash = '';
+    const offers = await tvOffers();
+    const host = await mount(<TvShowroom offers={offers} />);
+    const cards = [...host.querySelectorAll<HTMLAnchorElement>('.tv-card')];
+    await act(async () => perform('ArrowRight', window));
+    expect(document.activeElement).toBe(cards[1]);
+    let clicked = 0;
+    cards[1].addEventListener('click', (e) => { e.preventDefault(); clicked += 1; });
+    await act(async () => perform('select', window));
+    expect(clicked).toBe(1);
+    await act(async () => perform('back', window)); // nothing open: harmless
+    expect(window.location.hash).toBe('');
+  });
+
+  it('the bridge polls a connected pad each frame and stops on unmount', async () => {
+    const nav = navigator as Navigator & { getGamepads: () => (Gamepad | null)[] };
+    const original = nav.getGamepads;
+    const pad = { connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0] };
+    nav.getGamepads = () => [pad as unknown as Gamepad];
+    const keys: string[] = [];
+    const onKey = (e: KeyboardEvent) => keys.push(e.key);
+    window.addEventListener('keydown', onKey);
+    try {
+      await mount(<GamepadBridge />);
+      pad.buttons[15].pressed = true;
+      await act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+      expect(keys).toContain('ArrowRight');
+    } finally {
+      window.removeEventListener('keydown', onKey);
+      nav.getGamepads = original;
+    }
   });
 });

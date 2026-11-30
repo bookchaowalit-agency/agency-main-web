@@ -16,6 +16,7 @@ export default function SiteLinks() {
       <a href="/car">Car</a>
       <a href="/speaker">Speaker</a>
       <a href="/glasses">Glasses</a>
+      <a href="/console">Console</a>
     </nav>
   );
 }

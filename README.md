@@ -233,3 +233,25 @@ Known gaps:
 - Ray-Ban Meta and other camera / audio glasses have no third-party browser or apps, so they cannot sell.
   The LINE and Telegram bots cover messaging.
 - No run on real glasses yet.
+
+## Game consoles
+
+`/console` is the game console channel. It runs in the browser of the Xbox (Edge), Steam Deck, ROG Ally and
+Legion Go (Chrome, Firefox or Steam's browser), and PlayStation's built-in web view.
+- It is the `/tv` grid driven by a controller. `components/gamepad-bridge.tsx` polls the Gamepad API
+  (standard mapping) and turns it into the grid's keys:
+  - the D-pad or the left stick move, repeating while held;
+  - A / Cross clicks the focused card or link;
+  - B / Circle is Back.
+- On Xbox Edge it sets `navigator.gamepadInputEmulation = 'gamepad'`, so the pad drives the page instead of
+  a mouse cursor. A keyboard or the console's own cursor works too.
+- QR screens work without JavaScript, as on `/tv`. Links are tagged `client_reference_id=console_x`.
+
+Checked 2026-11-30 in headless Chromium with a simulated standard gamepad at 1280×800 and 1920×1080:
+- D-pad right then down focused the 6th card, and A opened its QR screen.
+- Right moved to the payment link, and B closed the screen and refocused the card.
+
+Known gaps:
+- Nintendo Switch has no browser.
+- PS5 has no browser the user can open directly, only the web view inside some apps.
+- No run on real consoles yet.

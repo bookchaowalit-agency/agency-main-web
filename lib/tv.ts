@@ -14,6 +14,8 @@ export const CAR_REF = 'c';
 export const SPEAKER_REF = 's';
 /** /glasses links: client_reference_id=glasses_g. */
 export const GLASSES_REF = 'g';
+/** /console (game console and handheld PC browsers) links: client_reference_id=console_x. */
+export const CONSOLE_REF = 'x';
 
 export type TvAction = { label: string; url: string; qrSvg: string };
 export type TvOffer = VrPanel & { qr: readonly TvAction[] };
