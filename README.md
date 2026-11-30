@@ -89,6 +89,12 @@ two independently edited copies.
 `lib/pwa.ts`). The service worker is network-first for pages and `offers.json` and only falls back to its
 cache offline; it never touches other origins (Stripe checkout, LINE, Telegram).
 
+Known gaps (Codex review 2026-11-30, recorded under the best-effort policy):
+- The offline copy of a page and its CSS/JS chunks are cached separately, so after a deploy an offline
+  page may pair new HTML with old chunks (or the reverse) until the next online visit.
+- If a reload still gets the old page from the cache (network still timing out), the next offers check waits
+  for the next return, focus or online event rather than retrying at once.
+
 Known gap (Codex review 2026-11-29): a pricing page opened from the offline cache keeps its old buttons when
 the phone comes back online until the page is reloaded. Paying is still safe: the Stripe Payment Link shows
 its own current price before the customer confirms.
