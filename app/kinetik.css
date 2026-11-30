@@ -3,7 +3,7 @@
 .k{container-type:inline-size;background:#f3f2ee;color:#121212;font-family:var(--font-sans-thai),system-ui,sans-serif;font-size:17px;line-height:1.65;overflow:clip}
 .k a{color:inherit}
 .k .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.k[data-motion="paused"] *,.k[data-motion="paused"] *::before,.k[data-motion="paused"] *::after{animation-play-state:paused!important}
+.k:not([data-motion-ready]) *,.k:not([data-motion-ready]) *::before,.k:not([data-motion-ready]) *::after,.k[data-motion="paused"] *,.k[data-motion="paused"] *::before,.k[data-motion="paused"] *::after{animation-play-state:paused!important}
 .k .motion-toggle{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid #121212;border-radius:999px;background:transparent;color:#121212;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .k .motion-toggle:focus-visible{outline:3px solid #ff6b2c;outline-offset:2px}
 .k .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
