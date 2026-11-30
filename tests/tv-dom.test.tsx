@@ -176,8 +176,10 @@ describe('game controller on the TV grid', () => {
   it('the bridge polls a connected pad each frame and stops on unmount', async () => {
     const nav = navigator as Navigator & { getGamepads: () => (Gamepad | null)[] };
     const original = nav.getGamepads;
-    const pad = { connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0] };
-    nav.getGamepads = () => [pad as unknown as Gamepad];
+    // A non-standard device listed first must not shadow the standard pad.
+    const odd = { connected: true, mapping: '', buttons: Array.from({ length: 17 }, () => ({ pressed: true })), axes: [1, 1] };
+    const pad = { connected: true, mapping: 'standard', buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0] };
+    nav.getGamepads = () => [odd as unknown as Gamepad, pad as unknown as Gamepad];
     const keys: string[] = [];
     const onKey = (e: KeyboardEvent) => keys.push(e.key);
     window.addEventListener('keydown', onKey);
@@ -185,7 +187,7 @@ describe('game controller on the TV grid', () => {
       await mount(<GamepadBridge />);
       pad.buttons[15].pressed = true;
       await act(async () => { await new Promise((r) => setTimeout(r, 60)); });
-      expect(keys).toContain('ArrowRight');
+      expect(keys).toEqual(['ArrowRight']); // only the standard pad's press, nothing from the odd device
     } finally {
       window.removeEventListener('keydown', onKey);
       nav.getGamepads = original;

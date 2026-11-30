@@ -110,7 +110,8 @@ export async function offersChanged(doc: { querySelector(s: string): { getAttrib
   const built = doc.querySelector('meta[name="offers-version"]')?.getAttribute('content');
   if (!built) return false;
   try {
-    const res = await fetcher('/offers.json', { cache: 'no-cache' });
+    // ?fresh tells the service worker to answer from the network only (public/sw.js).
+    const res = await fetcher('/offers.json?fresh=1', { cache: 'no-store' });
     if (!res.ok) return false;
     return version(await res.text()) !== built;
   } catch {

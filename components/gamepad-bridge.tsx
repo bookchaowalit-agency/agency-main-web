@@ -23,7 +23,8 @@ export function GamepadBridge() {
     const state: PadState = { held: {} };
     let frame = 0;
     const loop = () => {
-      const pad = [...navigator.getGamepads()].find((p) => p?.connected);
+      // Only pads with the standard layout: button and axis numbers mean something else on other devices.
+      const pad = [...navigator.getGamepads()].find((p) => p?.connected && p.mapping === 'standard');
       if (pad) for (const action of step(state, pressed(pad.buttons, pad.axes), performance.now())) perform(action, window);
       frame = requestAnimationFrame(loop);
     };
@@ -31,7 +32,7 @@ export function GamepadBridge() {
       if (!frame) frame = requestAnimationFrame(loop);
     };
     window.addEventListener('gamepadconnected', start);
-    if ([...navigator.getGamepads()].some((p) => p?.connected)) start();
+    if ([...navigator.getGamepads()].some((p) => p?.connected && p.mapping === 'standard')) start();
     return () => {
       window.removeEventListener('gamepadconnected', start);
       cancelAnimationFrame(frame);

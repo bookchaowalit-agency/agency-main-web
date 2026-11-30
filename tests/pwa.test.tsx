@@ -160,18 +160,35 @@ describe('public/sw.js', () => {
     await activated;
   });
 
+  it('the freshness check (?fresh) never gets a cached answer: offline it fails instead of returning the cache', async () => {
+    let offline = false;
+    const { handlers, store } = loadWorker(async (url) => { if (offline) throw new TypeError('offline'); return online(url); });
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await done;
+    const ok = await (await dispatchFetch(handlers, { url: 'https://agency.test/offers.json?fresh=1' }))!;
+    expect(ok.ok).toBe(true);
+    offline = true;
+    const res = await (await dispatchFetch(handlers, { url: 'https://agency.test/offers.json?fresh=1' }))!;
+    expect(res.type).toBe('error');
+    const plain = await (await dispatchFetch(handlers, { url: 'https://agency.test/offers.json' }))!;
+    expect(plain.ok).toBe(true); // the ordinary request still falls back to the cache offline
+    expect(store.has('/offers.json')).toBe(true);
+    expect(readFileSync('lib/pwa.ts', 'utf8')).toContain("fetcher('/offers.json?fresh=1'");
+  });
+
   it('the cache name carries the build stamp, so each deploy re-caches the offline pages and drops the old cache', async () => {
     const opened: string[] = [];
     const deleted: string[] = [];
     const { handlers, imported } = loadWorker(online);
     expect(imported).toEqual(['/sw-version.js']);
-    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v6-${self.SW_BUILD || 'dev'}`;");
+    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v7-${self.SW_BUILD || 'dev'}`;");
     // Re-run activate with spies on the cache list: anything not named for this build is deleted.
     const src = readFileSync('public/sw.js', 'utf8');
     const listeners: Record<string, (e: unknown) => void> = {};
     const box = {
       self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
-      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v6-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
+      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v7-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
       importScripts: () => { (box.self as Record<string, unknown>).SW_BUILD = 'b456'; },
       URL, Request, Response, Set, Promise,
     };
