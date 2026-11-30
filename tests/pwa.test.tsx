@@ -63,12 +63,14 @@ function fakeWindow(standalone = false) {
 describe('lib/pwa', () => {
   it('registers the worker only in production and only where supported', () => {
     const calls: string[] = [];
-    const nav = { serviceWorker: { register: async (u: string) => { calls.push(u); } } };
+    const opts: unknown[] = [];
+    const nav = { serviceWorker: { register: async (u: string, o?: unknown) => { calls.push(u); opts.push(o); } } };
     expect(registerServiceWorker(nav, 'development')).toBe(false);
     expect(registerServiceWorker(undefined, 'production')).toBe(false);
     expect(registerServiceWorker({}, 'production')).toBe(false);
     expect(registerServiceWorker(nav, 'production')).toBe(true);
     expect(calls).toEqual(['/sw.js']);
+    expect(opts).toEqual([{ updateViaCache: 'none' }]); // the per-build sw-version.js is checked past the HTTP cache
     expect(registerServiceWorker({ serviceWorker: { register: () => Promise.reject(new Error('blocked')) } }, 'production')).toBe(true);
   });
 

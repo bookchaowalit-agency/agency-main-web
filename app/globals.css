@@ -303,7 +303,7 @@ a { color: inherit; }
 .tv-price { margin-top: auto; font-size: 1.4em; font-weight: 700; }
 .tv-note { color: #a1a1a6; font-size: 0.75em; }
 .tv-card .tv-note { display: none; } /* shown on the QR screen; keeps both rows on one TV screen */
-.tv-dialog { position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; /* no inset (the minifier would turn top/right/bottom/left into it): Tizen 6.5 / Chromium 85 lacks it */ display: none; align-items: center; gap: 4vw; padding: 5vh 5vw; background: #000; }
+.tv-dialog { position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; /* no inset (the minifier would turn top/right/bottom/left into it): Tizen 6.5 / Chromium 85 lacks it */ display: none; align-items: safe center; overflow-y: auto; /* portrait or short screens: scroll to every QR */ gap: 4vw; padding: 5vh 5vw; background: #000; }
 .tv-dialog:target { display: flex; }
 /* No-JS focus guard: the grid, footer and site links follow the QR screens in the DOM; hidden = not focusable. */
 .tv-dialog:target ~ * { visibility: hidden; }

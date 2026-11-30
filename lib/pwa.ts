@@ -1,11 +1,12 @@
 // Browser-only helpers for the installable app, kept free of React so they can be tested in Node.
 
-export type ServiceWorkerHost = { serviceWorker?: { register(url: string): Promise<unknown> } };
+export type ServiceWorkerHost = { serviceWorker?: { register(url: string, options?: { updateViaCache?: 'none' | 'imports' | 'all' }): Promise<unknown> } };
 
 /** Registers /sw.js in production builds only; a dev server must never sit behind a service worker. */
 export function registerServiceWorker(nav: ServiceWorkerHost | undefined, mode: string | undefined): boolean {
   if (mode !== 'production' || !nav?.serviceWorker) return false;
-  nav.serviceWorker.register('/sw.js').catch(() => undefined);
+  // updateViaCache 'none': the update check also skips the HTTP cache for sw-version.js, the per-build stamp.
+  nav.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => undefined);
   return true;
 }
 

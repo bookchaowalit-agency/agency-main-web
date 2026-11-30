@@ -154,6 +154,7 @@ describe('/tv page', () => {
     const css = readFileSync('app/globals.css', 'utf8');
     expect(css).toMatch(/\.tv-dialog \{[^}]*display: none/);
     expect(css).toContain('.tv-dialog:target { display: flex; }');
+    expect(css).toMatch(/\.tv-dialog \{[^}]*overflow-y: auto/); // portrait / short screens can scroll to every QR
     // Without JavaScript the cards and links behind an open QR screen leave the focus order.
     expect(css).toContain('.tv-dialog:target ~ * { visibility: hidden; }');
     expect(css).toContain('body:has(.tv-dialog:target) .skip-link { visibility: hidden; }');
