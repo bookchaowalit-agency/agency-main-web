@@ -199,8 +199,40 @@ describe('public/sw.js', () => {
     expect(guardedReload(storage, 1_000_000 + RELOAD_GUARD_MS, () => { reloads += 1; })).toBe(true);
     expect(reloads).toBe(2);
     const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => undefined };
-    expect(guardedReload(blocked, 0, () => { reloads += 1; })).toBe(true);
-    expect(guardedReload(null, 0, () => { reloads += 1; })).toBe(true);
+    // No usable storage: a reload could not remember itself, so none happens (no loop).
+    expect(guardedReload(blocked, 0, () => { reloads += 1; })).toBe(false);
+    expect(guardedReload(null, 0, () => { reloads += 1; })).toBe(false);
+    expect(reloads).toBe(2);
+  });
+
+  it('build files are served from the cache first; a page that arrives after the timeout still refreshes the cache', async () => {
+    let slow = false;
+    let release: (() => void) | undefined;
+    const { handlers, store, fetched } = loadWorker(async (url) => {
+      if (slow && url.endsWith('/pricing/')) {
+        await new Promise<void>((r) => { release = r; });
+        return new Response('fresh page', { status: 200 });
+      }
+      return online(url);
+    });
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await done;
+    const before = fetched.length;
+    const css = await (await dispatchFetch(handlers, { url: 'https://agency.test/_next/static/css/a.css' }))!;
+    expect(await css.text()).toBe('ok');
+    slow = true;
+    timeoutCap.ms = 20;
+    try {
+      const res = await (await dispatchFetch(handlers, { url: 'https://agency.test/pricing/', mode: 'navigate' }))!;
+      expect(await res.text()).toBe(html); // the cached page, served after the timeout
+      release!();
+      await new Promise((r) => setTimeout(r, 30));
+      expect(await store.get('/pricing/')!.clone().text()).toBe('fresh page'); // the late answer refreshed the cache
+    } finally {
+      timeoutCap.ms = 60_000;
+    }
+    expect(fetched.slice(before, before + 1).some((f) => f.url.endsWith('/a.css'))).toBe(true); // still revalidated in the background
   });
 
   it('a hanging network falls back to the cached page after the timeout', async () => {
@@ -242,13 +274,13 @@ describe('public/sw.js', () => {
     const deleted: string[] = [];
     const { handlers, imported } = loadWorker(online);
     expect(imported).toEqual(['/sw-version.js']);
-    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v10-${self.SW_BUILD || 'dev'}`;");
+    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v11-${self.SW_BUILD || 'dev'}`;");
     // Re-run activate with spies on the cache list: anything not named for this build is deleted.
     const src = readFileSync('public/sw.js', 'utf8');
     const listeners: Record<string, (e: unknown) => void> = {};
     const box = {
       self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
-      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v10-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
+      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v11-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
       importScripts: () => { (box.self as Record<string, unknown>).SW_BUILD = 'b456'; },
       URL, Request, Response, Set, Promise,
     };
@@ -260,9 +292,10 @@ describe('public/sw.js', () => {
     expect(handlers.fetch).toBeTypeOf('function');
     // The stamp is written by next.config.ts on every build, from the commit the host builds.
     const { buildStamp, swVersionSource } = await import('@/lib/sw-stamp');
-    expect(buildStamp({ VERCEL_GIT_COMMIT_SHA: 'a346cfd0fe13f0ab' })).toBe('a346cfd0fe13');
+    expect(buildStamp({ VERCEL_DEPLOYMENT_ID: 'dpl_AbC123xyz', VERCEL_GIT_COMMIT_SHA: 'a346cfd0fe13f0ab' })).toBe('AbC123xyz'); // per deploy
+    expect(buildStamp({ VERCEL_GIT_COMMIT_SHA: 'a346cfd0fe13f0ab' })).toBe('a346cfd0fe13f0ab');
     expect(buildStamp({ GITHUB_SHA: 'abc123' })).toBe('abc123');
-    expect(buildStamp({}, () => '18f1f1e19b1d39b5\n')).toBe('18f1f1e19b1d');
+    expect(buildStamp({}, () => '18f1f1e19b1d39b5aa\n')).toBe('18f1f1e19b1d39b5');
     // Without git or a commit env, the build time still makes every build a new stamp.
     expect(buildStamp({}, () => { throw new Error('no git'); }, () => 1_000_000)).toBe(`t${(1_000_000).toString(36)}`);
     expect(buildStamp({}, () => { throw new Error('no git'); }, () => 2_000_000)).not.toBe(buildStamp({}, () => { throw new Error('no git'); }, () => 1_000_000));

@@ -12,7 +12,8 @@ export function buildStamp(
 ): string {
   // No commit to go on (a source tarball without .git): stamp the build time, so every build still renews the cache.
   const fallback = `t${now().toString(36)}`;
-  const fromEnv = env.VERCEL_GIT_COMMIT_SHA || env.GITHUB_SHA;
+  // A deployment id changes on every deploy (a redeploy of the same commit included); a commit is next best.
+  const fromEnv = env.VERCEL_DEPLOYMENT_ID || env.VERCEL_GIT_COMMIT_SHA || env.GITHUB_SHA;
   let stamp = fromEnv;
   if (!stamp) {
     try {
@@ -21,7 +22,7 @@ export function buildStamp(
       return fallback;
     }
   }
-  stamp = stamp.trim().slice(0, 12);
+  stamp = stamp.trim().replace(/^dpl_/, '').slice(0, 16);
   return /^[\w-]+$/.test(stamp) ? stamp : fallback;
 }
 

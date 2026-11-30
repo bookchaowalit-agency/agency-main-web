@@ -139,12 +139,14 @@ export const RELOAD_GUARD_MS = 60_000;
  * hitting the service worker's timeout), its check would say "changed" again; the guard stops a reload loop.
  */
 export function guardedReload(storage: Pick<Storage, 'getItem' | 'setItem'> | null, now: number, reload: () => void): boolean {
+  // Without working storage a reloaded page cannot know it just reloaded, so never reload automatically.
+  if (!storage) return false;
   try {
-    const last = storage?.getItem(RELOAD_GUARD_KEY);
+    const last = storage.getItem(RELOAD_GUARD_KEY);
     if (last && now - Number(last) < RELOAD_GUARD_MS) return false;
-    storage?.setItem(RELOAD_GUARD_KEY, String(now));
+    storage.setItem(RELOAD_GUARD_KEY, String(now));
   } catch {
-    /* storage blocked: still reload once */
+    return false;
   }
   reload();
   return true;

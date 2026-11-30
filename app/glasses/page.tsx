@@ -27,6 +27,7 @@ export default function GlassesPage() {
         {panels.map((panel) => (
           <li key={panel.id} className="glasses-offer">
             <h2>{panel.title}</h2>
+            <p className="glasses-summary">{panel.summary}</p>
             <p className="glasses-price">{panel.price}</p>
             <p className="glasses-note">{panel.note}</p>
             <div className="glasses-actions">

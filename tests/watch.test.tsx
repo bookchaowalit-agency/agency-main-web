@@ -24,7 +24,8 @@ describe('/watch', () => {
     for (const offer of buildOffers) expect(html).toContain(`${offer.depositUrl}?client_reference_id=watch_${WATCH_REF}`);
     for (const plan of seoPlans) expect(html).toContain(`${plan.thbUrl}?client_reference_id=watch_${WATCH_REF}`);
     expect(html).toContain(`href="${LINE_OA_URL}"`);
-    expect(html.match(/<img[^>]+src="data:image\/svg\+xml/g)).toHaveLength(vrPanels().length);
+    // A QR per action: the LINE quote and the deposit (or THB and USD) can both be scanned.
+    expect(html.match(/<img[^>]+src="data:image\/svg\+xml/g)).toHaveLength(vrPanels().reduce((n, p) => n + p.actions.length, 0));
     // The price shows once per offer: SEO buttons say "ชำระ", deposits keep their own (different) amount.
     expect(html).toContain('>ชำระ</a>');
     expect(html).toContain(`>จ่ายมัดจำ ฿10,000</a>`);

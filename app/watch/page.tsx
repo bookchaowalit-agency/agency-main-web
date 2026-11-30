@@ -44,9 +44,15 @@ export default async function WatchPage() {
                 <a key={action.url} className="watch-action" href={action.url} rel="noopener">{watchLabel(action.label, offer.price)}</a>
               ))}
               <details className="watch-qr">
-                <summary>QR ให้มือถือสแกน: {watchLabel(offer.qr[0].label, offer.price)}</summary>
-                {/* eslint-disable-next-line @next/next/no-img-element -- build-time SVG data URL, nothing to optimize */}
-                <img src={svgDataUrl(offer.qr[0].qrSvg)} alt={`QR: ${offer.qr[0].label}`} width={160} height={160} />
+                <summary>QR ให้มือถือสแกน</summary>
+                {offer.qr.map((action) => (
+                  <figure key={action.url} className="watch-qr-item">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- build-time SVG data URL, nothing to optimize */}
+                    <img src={svgDataUrl(action.qrSvg)} alt={`QR: ${action.label}`} width={160} height={160} />
+                    {/* The amount is already on the button above; the caption only says which QR this is. */}
+                    <figcaption>{action.label.replace(/\s*[฿$][\d,]+\)?$/, '').replace(/\s*\($/, '')}</figcaption>
+                  </figure>
+                ))}
               </details>
             </details>
           </li>
