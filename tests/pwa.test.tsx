@@ -112,6 +112,8 @@ describe('lib/pwa', () => {
 
 // --- public/sw.js, run in a sandbox with fake caches and fetch ------------------------------------
 
+const timeoutCap = { ms: 60_000 };
+
 function loadWorker(network: (url: string, init?: RequestInit) => Promise<Response>) {
   const store = new Map<string, Response>();
   const handlers: Record<string, (e: unknown) => void> = {};
@@ -132,7 +134,8 @@ function loadWorker(network: (url: string, init?: RequestInit) => Promise<Respon
       fetched.push({ url, cache: init?.cache, asRequest: typeof input !== 'string' });
       return network(url, init);
     },
-    URL, Request, Response, Set, Promise,
+    URL, Request, Response, Set, Promise, Error,
+    setTimeout: (f: () => void, ms: number) => setTimeout(f, Math.min(ms, timeoutCap.ms)),
     importScripts: (url: string) => { imported.push(url); (sandbox.self as Record<string, unknown>).SW_BUILD = 'b123'; },
   };
   runInNewContext(readFileSync('public/sw.js', 'utf8'), sandbox);
@@ -162,6 +165,30 @@ describe('public/sw.js', () => {
     await activated;
   });
 
+  it('install fails (old worker stays) if a CSS/JS chunk of /pricing/ cannot be cached', async () => {
+    const { handlers } = loadWorker(async (url) => (url.endsWith('/_next/static/chunks/b.js') ? Promise.reject(new TypeError('404')) : online(url)));
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await expect(done).rejects.toBeTruthy();
+  });
+
+  it('a hanging network falls back to the cached page after the timeout', async () => {
+    let hang = false;
+    const { handlers } = loadWorker(async (url) => (hang ? new Promise<Response>(() => {}) : online(url)));
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await done;
+    hang = true;
+    timeoutCap.ms = 20; // the real wait is NAV_TIMEOUT_MS
+    try {
+      const res = await (await dispatchFetch(handlers, { url: 'https://agency.test/pricing/', mode: 'navigate' }))!;
+      expect(await res.text()).toBe(html);
+    } finally {
+      timeoutCap.ms = 60_000;
+    }
+    expect(readFileSync('public/sw.js', 'utf8')).toContain('const NAV_TIMEOUT_MS = 6000;');
+  });
+
   it('the freshness check (?fresh) never gets a cached answer: offline it fails instead of returning the cache', async () => {
     let offline = false;
     const { handlers, store } = loadWorker(async (url) => { if (offline) throw new TypeError('offline'); return online(url); });
@@ -184,13 +211,13 @@ describe('public/sw.js', () => {
     const deleted: string[] = [];
     const { handlers, imported } = loadWorker(online);
     expect(imported).toEqual(['/sw-version.js']);
-    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v8-${self.SW_BUILD || 'dev'}`;");
+    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v9-${self.SW_BUILD || 'dev'}`;");
     // Re-run activate with spies on the cache list: anything not named for this build is deleted.
     const src = readFileSync('public/sw.js', 'utf8');
     const listeners: Record<string, (e: unknown) => void> = {};
     const box = {
       self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
-      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v8-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
+      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v9-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
       importScripts: () => { (box.self as Record<string, unknown>).SW_BUILD = 'b456'; },
       URL, Request, Response, Set, Promise,
     };
@@ -248,10 +275,12 @@ describe('public/sw.js', () => {
     const notice = await thanks.text();
     expect(notice).toContain('ไม่ต้องจ่ายซ้ำ');
     expect(notice).not.toContain('buy.stripe.com');
-    expect(notice).toContain('href="/thank-you/"'); // retry the same page
+    expect(notice).toContain('href="https://agency.test/thank-you/"'); // retry the same page (absolute, same origin)
     expect(notice).toContain('addEventListener("online"'); // and retry by itself once back online
     const odd = await (await dispatchFetch(handlers, { url: 'https://agency.test/x/?q=%22%3E%3Cscript%3E', mode: 'navigate' }))!;
     expect(await odd.text()).not.toContain('"><script>'); // the URL is escaped
+    const slashes = await (await dispatchFetch(handlers, { url: 'https://agency.test//evil.example/x', mode: 'navigate' }))!;
+    expect(await slashes.text()).toContain('href="https://agency.test//evil.example/x"'); // never a protocol-relative //evil link
     expect(notice).not.toBe(html);
     const missing = await (await dispatchFetch(handlers, { url: 'https://agency.test/_next/static/none.js' }))!;
     expect(missing.type).toBe('error');
@@ -290,6 +319,8 @@ describe('stale prices after a pause', () => {
     let online = true;
     let changed = false;
     reloadWhenStale(win, { reload: () => { reloads += 1; }, online: () => online, changed: async () => changed });
+    await settle(); // the start check found no change
+    expect(reloads).toBe(0);
     fire('pageshow', { persisted: false });
     fire('pageshow', { persisted: true }); // same offers: keep the open <details> / QR screen
     await settle();
@@ -324,6 +355,9 @@ describe('stale prices after a pause', () => {
     const serve = (text: string, ok = true) => (async () => new Response(text, { status: ok ? 200 : 500 })) as unknown as typeof fetch;
     expect(await offersChanged(docWith(offersVersion(live)), serve(live), offersVersion)).toBe(false);
     expect(await offersChanged(docWith(offersVersion(live)), serve(live.replace('20000', '21000')), offersVersion)).toBe(true);
+    // A captive portal or error page answering 200 is not a price change.
+    expect(await offersChanged(docWith(offersVersion(live)), serve('<html>Login to Wi-Fi</html>'), offersVersion)).toBe(false);
+    expect(await offersChanged(docWith(offersVersion(live)), serve('{"version":1,"build_offers":[],"seo_plans":[]}'), offersVersion)).toBe(false);
     expect(await offersChanged(docWith(null), serve('x'), offersVersion)).toBe(false);
     expect(await offersChanged(docWith('abc'), serve('x', false), offersVersion)).toBe(false);
     expect(await offersChanged(docWith('abc'), (async () => { throw new Error('offline'); }) as unknown as typeof fetch, offersVersion)).toBe(false);
@@ -338,6 +372,9 @@ describe('stale prices after a pause', () => {
     const { win, fire, listeners } = host();
     let online = true;
     const stop = reloadWhenStale(win, { reload: () => { reloads += 1; }, online: () => online, changed: async () => { checks += 1; return changed; } });
+    await settle();
+    expect(checks).toBe(1); // checked once at start (the page may have come from the cache)
+    checks = 0;
     const hide = () => { win.document.visibilityState = 'hidden'; fire('visibilitychange'); };
     const show = () => { win.document.visibilityState = 'visible'; fire('visibilitychange'); };
     hide(); show(); // a quick switch back still checks

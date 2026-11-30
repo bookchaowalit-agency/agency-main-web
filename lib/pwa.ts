@@ -89,6 +89,8 @@ export function reloadWhenStale(
   // A page opened offline (from the cache) checks as soon as the connection comes back, so its buttons are
   // never the old Stripe links once current ones can be had.
   const onOnline = () => reloadIfChanged();
+  // Also once at start: a page served from the cache (a slow or dead network) while the device is online.
+  if (opts.online()) reloadIfChanged();
   win.addEventListener('pageshow', onPageShow);
   win.addEventListener('online', onOnline);
   win.document.addEventListener('visibilitychange', onVisibility);
@@ -110,7 +112,20 @@ export async function offersChanged(doc: { querySelector(s: string): { getAttrib
     // ?fresh tells the service worker to answer from the network only (public/sw.js).
     const res = await fetcher('/offers.json?fresh=1', { cache: 'no-store' });
     if (!res.ok) return false;
-    return version(await res.text()) !== built;
+    const text = await res.text();
+    // Only a real offers feed counts (a captive portal or error page answering 200 is not a price change).
+    if (!isOffersFeed(text)) return false;
+    return version(text) !== built;
+  } catch {
+    return false;
+  }
+}
+
+/** A parsed /offers.json with the shape the site writes (lib/offers-feed.ts). */
+export function isOffersFeed(text: string): boolean {
+  try {
+    const feed = JSON.parse(text) as { version?: unknown; build_offers?: unknown; seo_plans?: unknown };
+    return feed.version === 1 && Array.isArray(feed.build_offers) && feed.build_offers.length > 0 && Array.isArray(feed.seo_plans);
   } catch {
     return false;
   }
