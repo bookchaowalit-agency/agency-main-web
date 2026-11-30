@@ -53,8 +53,8 @@ export default function PrivacyPage() {
           </section>
         ))}
         <section className="terms-section" aria-label="ติดต่อ">
-          <h2>ติดต่อเรื่องข้อมูลส่วนบุคคล</h2>
-          <p><a href={mailtoFor('คำขอเรื่องข้อมูลส่วนบุคคล')}>{CONTACT_EMAIL}</a></p>
+          <h2>ผู้ควบคุมข้อมูลและการติดต่อ</h2>
+          <p>เว็บไซต์นี้ดำเนินการโดยบุคคลธรรมดาในประเทศไทย ซึ่งเป็นผู้ควบคุมข้อมูลส่วนบุคคลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 ขอดู แก้ไข ลบ หรือคัดค้านการใช้ข้อมูลของคุณได้ทางอีเมล <a href={mailtoFor('คำขอเรื่องข้อมูลส่วนบุคคล')}>{CONTACT_EMAIL}</a> เราตอบภายใน 30 วัน</p>
         </section>
         <SiteFooter label="privacy" />
       </main>
