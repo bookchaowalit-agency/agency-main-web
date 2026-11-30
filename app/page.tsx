@@ -46,8 +46,10 @@ function ServiceArt({ index }: Readonly<{ index: number }>) {
 const steps = [
   { n: '01', title: 'คุย 20 นาที', copy: 'เล่างานที่กินเวลาทีมที่สุด เราบอกว่าควรเริ่มจากระบบไหน และไม่ควรทำอะไร', style: { background: '#121212', color: '#f3f2ee' }, num: { color: '#ff6b2c' }, muted: '#b8b6ae' },
   { n: '02', title: 'ตกลงขอบเขต + มัดจำ', copy: 'ราคาเป็นลายลักษณ์อักษร จ่ายมัดจำ 50% ของราคาเริ่มต้นผ่าน Stripe ได้ใบเสร็จทันที', style: { background: '#ff6b2c', top: 48 }, num: {}, muted: '#121212' },
-  { n: '03', title: 'ส่งมอบ + ดูแล', copy: 'ทดสอบกับงานจริงก่อนส่งมอบ หลังส่งมอบเลือกสมัครดูแลเดือนละ 3,000 บาทได้ ไม่บังคับ', style: { background: '#fff', top: 72 }, num: { WebkitTextStroke: '2px #121212', color: 'transparent' }, muted: '#3f3e3a' },
+  { n: '03', title: 'ส่งมอบ + ดูแล', copy: 'ทดสอบกับงานจริงก่อนส่งมอบ หลังส่งมอบเลือกสมัครดูแลรายเดือนได้ ไม่บังคับ', style: { background: '#fff', top: 72 }, num: { WebkitTextStroke: '2px #121212', color: 'transparent' }, muted: '#3f3e3a' },
 ] as const;
+
+const careThb = buildOffers[0].maintenanceThb;
 
 const shortNames: Record<string, string> = {
   'line-chatbot-sme-v1': 'แชตบอท LINE OA',
@@ -82,7 +84,7 @@ export default function HomePage() {
               <a href="#start" className="btn btn-ink">เริ่มโปรเจกต์ <span aria-hidden="true">→</span></a>
               <a href="/pricing/" className="btn btn-line">ดูราคา</a>
             </div>
-            <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน ฿3,000 (ไม่บังคับ)</p>
+            <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน {formatThb(careThb)} (ไม่บังคับ)</p>
             <MotionToggle />
           </div>
           {/* Static, build-time SVG layers (no user input): parallax on scroll + idle drift. */}
