@@ -186,10 +186,12 @@ describe('public/sw.js', () => {
     expect(buildStamp({ VERCEL_GIT_COMMIT_SHA: 'a346cfd0fe13f0ab' })).toBe('a346cfd0fe13');
     expect(buildStamp({ GITHUB_SHA: 'abc123' })).toBe('abc123');
     expect(buildStamp({}, () => '18f1f1e19b1d39b5\n')).toBe('18f1f1e19b1d');
-    expect(buildStamp({}, () => { throw new Error('no git'); })).toBe('dev');
-    expect(buildStamp({ VERCEL_GIT_COMMIT_SHA: "x'; alert(1)//" })).toBe('dev');
+    // Without git or a commit env, the build time still makes every build a new stamp.
+    expect(buildStamp({}, () => { throw new Error('no git'); }, () => 1_000_000)).toBe(`t${(1_000_000).toString(36)}`);
+    expect(buildStamp({}, () => { throw new Error('no git'); }, () => 2_000_000)).not.toBe(buildStamp({}, () => { throw new Error('no git'); }, () => 1_000_000));
+    expect(buildStamp({ VERCEL_GIT_COMMIT_SHA: "x'; alert(1)//" }, undefined, () => 5)).toBe('t5');
     expect(swVersionSource('abc')).toContain("self.SW_BUILD = 'abc';");
-    expect(readFileSync('next.config.ts', 'utf8')).toContain("writeSwVersion(new URL('./public/sw-version.js', import.meta.url).pathname)");
+    expect(readFileSync('next.config.ts', 'utf8')).toContain("writeSwVersion(fileURLToPath(new URL('./public/sw-version.js', import.meta.url)))");
   });
 
   it('leaves Stripe and POST alone; prices are fetched fresh (no-cache) while online', async () => {
