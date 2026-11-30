@@ -172,6 +172,37 @@ describe('public/sw.js', () => {
     await expect(done).rejects.toBeTruthy();
   });
 
+  it('a page whose body stalls after the headers also falls back to the cache', async () => {
+    let stall = false;
+    const stalled = () => new Response(new ReadableStream({ start() { /* never enqueues or closes */ } }), { status: 200 });
+    const { handlers } = loadWorker(async (url) => (stall && url.endsWith('/pricing/') ? stalled() : online(url)));
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => { done = p; } });
+    await done;
+    stall = true;
+    timeoutCap.ms = 20;
+    try {
+      const res = await (await dispatchFetch(handlers, { url: 'https://agency.test/pricing/', mode: 'navigate' }))!;
+      expect(await res.text()).toBe(html);
+    } finally {
+      timeoutCap.ms = 60_000;
+    }
+  });
+
+  it('reloads are rate-limited per tab so a cache-served page cannot loop', async () => {
+    const { guardedReload, RELOAD_GUARD_MS } = await import('@/lib/pwa');
+    const store = new Map<string, string>();
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } };
+    let reloads = 0;
+    expect(guardedReload(storage, 1_000_000, () => { reloads += 1; })).toBe(true);
+    expect(guardedReload(storage, 1_000_000 + 5_000, () => { reloads += 1; })).toBe(false);
+    expect(guardedReload(storage, 1_000_000 + RELOAD_GUARD_MS, () => { reloads += 1; })).toBe(true);
+    expect(reloads).toBe(2);
+    const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => undefined };
+    expect(guardedReload(blocked, 0, () => { reloads += 1; })).toBe(true);
+    expect(guardedReload(null, 0, () => { reloads += 1; })).toBe(true);
+  });
+
   it('a hanging network falls back to the cached page after the timeout', async () => {
     let hang = false;
     const { handlers } = loadWorker(async (url) => (hang ? new Promise<Response>(() => {}) : online(url)));
@@ -211,13 +242,13 @@ describe('public/sw.js', () => {
     const deleted: string[] = [];
     const { handlers, imported } = loadWorker(online);
     expect(imported).toEqual(['/sw-version.js']);
-    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v9-${self.SW_BUILD || 'dev'}`;");
+    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v10-${self.SW_BUILD || 'dev'}`;");
     // Re-run activate with spies on the cache list: anything not named for this build is deleted.
     const src = readFileSync('public/sw.js', 'utf8');
     const listeners: Record<string, (e: unknown) => void> = {};
     const box = {
       self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
-      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v9-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
+      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v10-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
       importScripts: () => { (box.self as Record<string, unknown>).SW_BUILD = 'b456'; },
       URL, Request, Response, Set, Promise,
     };

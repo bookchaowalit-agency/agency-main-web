@@ -130,3 +130,22 @@ export function isOffersFeed(text: string): boolean {
     return false;
   }
 }
+
+export const RELOAD_GUARD_KEY = 'offers-reload-at';
+export const RELOAD_GUARD_MS = 60_000;
+
+/**
+ * Reload at most once a minute per tab. If the reloaded page still comes from the cache (a slow network
+ * hitting the service worker's timeout), its check would say "changed" again; the guard stops a reload loop.
+ */
+export function guardedReload(storage: Pick<Storage, 'getItem' | 'setItem'> | null, now: number, reload: () => void): boolean {
+  try {
+    const last = storage?.getItem(RELOAD_GUARD_KEY);
+    if (last && now - Number(last) < RELOAD_GUARD_MS) return false;
+    storage?.setItem(RELOAD_GUARD_KEY, String(now));
+  } catch {
+    /* storage blocked: still reload once */
+  }
+  reload();
+  return true;
+}
