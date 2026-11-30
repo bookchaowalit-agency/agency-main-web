@@ -49,8 +49,6 @@ export async function runInstallPrompt(event: InstallPrompt): Promise<string> {
   return (await event.userChoice).outcome;
 }
 
-export const STALE_AFTER_MS = 10 * 60 * 1000;
-
 type StaleHost = {
   addEventListener(type: 'pageshow' | 'online', f: (event: { persisted?: boolean }) => void): void;
   removeEventListener(type: 'pageshow' | 'online', f: (event: { persisted?: boolean }) => void): void;
@@ -62,18 +60,16 @@ type StaleHost = {
 };
 
 /**
- * Prices and Stripe links live in the page HTML, so a page that was not loaded again can show old ones. When
- * it comes back from the back/forward cache, or (installed app, which a phone keeps suspended for hours) is
- * shown again after STALE_AFTER_MS hidden, ask `changed()` whether the offers differ from the ones the page
- * was built with, and reload only then: an unchanged page keeps what the visitor had open (a <details>, a QR
- * screen). Offline nothing happens. Returns the cleanup.
+ * Prices and Stripe links live in the page HTML, so a page that was not loaded again can show old ones. Each
+ * time it comes back (back/forward cache, the app or tab shown again, the connection back), ask `changed()`
+ * whether the offers differ from the ones the page was built with, and reload only then: an unchanged page
+ * keeps what the visitor had open (a <details>, a QR screen). Offline nothing happens. Returns the cleanup.
  */
 export function reloadWhenStale(
   win: StaleHost,
-  opts: { now: () => number; reload: () => void; standalone: () => boolean; online: () => boolean; changed: () => Promise<boolean>; staleMs?: number },
+  opts: { reload: () => void; online: () => boolean; changed: () => Promise<boolean> },
 ) {
-  const staleMs = opts.staleMs ?? STALE_AFTER_MS;
-  let hiddenAt: number | null = null;
+  let wasHidden = false;
   const reloadIfChanged = () => {
     void opts.changed().then((yes) => yes && opts.reload(), () => undefined);
   };
@@ -82,12 +78,12 @@ export function reloadWhenStale(
     if (event.persisted && opts.online()) reloadIfChanged();
   };
   const onVisibility = () => {
+    // The check is one small no-cache fetch and reloads only on a real change, so it runs on every return.
     if (win.document.visibilityState === 'hidden') {
-      hiddenAt = opts.now();
-    } else if (hiddenAt !== null) {
-      const away = opts.now() - hiddenAt;
-      hiddenAt = null;
-      if (away >= staleMs && opts.standalone() && opts.online()) reloadIfChanged();
+      wasHidden = true;
+    } else if (wasHidden) {
+      wasHidden = false;
+      if (opts.online()) reloadIfChanged();
     }
   };
   // A page opened offline (from the cache) checks as soon as the connection comes back, so its buttons are

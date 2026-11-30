@@ -184,13 +184,13 @@ describe('public/sw.js', () => {
     const deleted: string[] = [];
     const { handlers, imported } = loadWorker(online);
     expect(imported).toEqual(['/sw-version.js']);
-    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v7-${self.SW_BUILD || 'dev'}`;");
+    expect(readFileSync('public/sw.js', 'utf8')).toContain("const CACHE = `agency-app-v8-${self.SW_BUILD || 'dev'}`;");
     // Re-run activate with spies on the cache list: anything not named for this build is deleted.
     const src = readFileSync('public/sw.js', 'utf8');
     const listeners: Record<string, (e: unknown) => void> = {};
     const box = {
       self: { location: { origin: 'https://agency.test' }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } },
-      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v7-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
+      caches: { open: async (n: string) => { opened.push(n); return { addAll: async () => undefined, match: async () => undefined, add: async () => undefined }; }, keys: async () => ['agency-app-v6-old', 'agency-app-v8-b456'], delete: async (k: string) => { deleted.push(k); return true; } },
       importScripts: () => { (box.self as Record<string, unknown>).SW_BUILD = 'b456'; },
       URL, Request, Response, Set, Promise,
     };
@@ -248,6 +248,10 @@ describe('public/sw.js', () => {
     const notice = await thanks.text();
     expect(notice).toContain('ไม่ต้องจ่ายซ้ำ');
     expect(notice).not.toContain('buy.stripe.com');
+    expect(notice).toContain('href="/thank-you/"'); // retry the same page
+    expect(notice).toContain('addEventListener("online"'); // and retry by itself once back online
+    const odd = await (await dispatchFetch(handlers, { url: 'https://agency.test/x/?q=%22%3E%3Cscript%3E', mode: 'navigate' }))!;
+    expect(await odd.text()).not.toContain('"><script>'); // the URL is escaped
     expect(notice).not.toBe(html);
     const missing = await (await dispatchFetch(handlers, { url: 'https://agency.test/_next/static/none.js' }))!;
     expect(missing.type).toBe('error');
@@ -285,7 +289,7 @@ describe('stale prices after a pause', () => {
     let reloads = 0;
     let online = true;
     let changed = false;
-    reloadWhenStale(win, { now: () => 0, reload: () => { reloads += 1; }, standalone: () => false, online: () => online, changed: async () => changed });
+    reloadWhenStale(win, { reload: () => { reloads += 1; }, online: () => online, changed: async () => changed });
     fire('pageshow', { persisted: false });
     fire('pageshow', { persisted: true }); // same offers: keep the open <details> / QR screen
     await settle();
@@ -326,34 +330,31 @@ describe('stale prices after a pause', () => {
     expect(readFileSync('app/layout.tsx', 'utf8')).toContain("other: { 'offers-version': offersVersion(offersJsonText(offersFeed())) }");
   });
 
-  it('in the installed app, reloads after 10+ minutes hidden; short switches and browser tabs do not', async () => {
-    const { reloadWhenStale, STALE_AFTER_MS } = await import('@/lib/pwa');
-    let t = 0;
+  it('every return to the app or tab checks the offers; reloads only on a change and only online', async () => {
+    const { reloadWhenStale } = await import('@/lib/pwa');
     let reloads = 0;
+    let checks = 0;
+    let changed = false;
     const { win, fire, listeners } = host();
-    let standalone = true;
     let online = true;
-    const stop = reloadWhenStale(win, { now: () => t, reload: () => { reloads += 1; }, standalone: () => standalone, online: () => online, changed: async () => true });
+    const stop = reloadWhenStale(win, { reload: () => { reloads += 1; }, online: () => online, changed: async () => { checks += 1; return changed; } });
     const hide = () => { win.document.visibilityState = 'hidden'; fire('visibilitychange'); };
     const show = () => { win.document.visibilityState = 'visible'; fire('visibilitychange'); };
-    hide(); t += 60_000; show();
+    hide(); show(); // a quick switch back still checks
     await settle();
-    expect(reloads).toBe(0);
-    hide(); t += STALE_AFTER_MS; show();
+    expect([checks, reloads]).toEqual([1, 0]);
+    changed = true;
+    hide(); show();
     await settle();
-    expect(reloads).toBe(1);
+    expect([checks, reloads]).toEqual([2, 1]);
     online = false;
-    hide(); t += STALE_AFTER_MS; show();
+    hide(); show();
     await settle();
-    expect(reloads).toBe(1);
+    expect([checks, reloads]).toEqual([2, 1]);
     online = true;
-    standalone = false;
-    hide(); t += STALE_AFTER_MS * 3; show();
-    await settle();
-    expect(reloads).toBe(1);
     show(); // visible without a hide first: nothing
     await settle();
-    expect(reloads).toBe(1);
+    expect(checks).toBe(2);
     stop();
     expect(listeners.pageshow).toHaveLength(0);
     expect(listeners.online).toHaveLength(0);
