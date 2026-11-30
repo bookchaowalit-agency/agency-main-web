@@ -9,9 +9,8 @@ export function PublicHeader() {
         <span><strong>Kinetik</strong><small>Automation studio · Bangkok</small></span>
       </Link>
       <NavScroller label="Public website">
-        <Link href="/services">Services</Link>
-        <Link href="/industries">Industries</Link>
-        <Link href="/solutions">Problems</Link>
+        <Link href="/#work">บริการ</Link>
+        <Link href="/#how">ขั้นตอน</Link>
         {/* Plain link: prices live in the HTML, so a full load (through the service worker) beats a next/link prefetch. */}
         <a href="/pricing/">Pricing</a>
       </NavScroller>
