@@ -9,7 +9,7 @@ import { tvOffers } from '@/lib/tv-qr';
 // phone. QR codes are made at build time from lib/offers.ts (lib/tv-qr.ts), tagged client_reference_id=tv_qr.
 export const metadata: Metadata = pageMetadata(
   'แพ็กเกจบนสมาร์ททีวี',
-  'ดูแพ็กเกจและราคาของ Solo Empire Group บนจอทีวี ใช้รีโมตเลือกแพ็กเกจ แล้วสแกน QR ด้วยมือถือเพื่อขอใบเสนอราคาหรือชำระเงินผ่าน Stripe',
+  'ดูแพ็กเกจและราคาของ Kinetik บนจอทีวี ใช้รีโมตเลือกแพ็กเกจ แล้วสแกน QR ด้วยมือถือเพื่อขอใบเสนอราคาหรือชำระเงินผ่าน Stripe',
   '/tv',
 );
 
@@ -18,7 +18,7 @@ export default async function TvPage() {
   return (
     <main id="main-content" className="tv-page">
       <header className="tv-header">
-        <p className="tv-brand">Solo Empire Group</p>
+        <p className="tv-brand">Kinetik</p>
         <h1>เลือกแพ็กเกจ แล้วสแกน QR ด้วยมือถือ</h1>
         <p className="tv-hint">ใช้ปุ่มลูกศรบนรีโมตเลือก · กด OK เพื่อดู QR · กด Back เพื่อกลับ · งานระบบขอใบเสนอราคาก่อน แล้วจ่ายมัดจำเมื่อตกลงกัน</p>
       </header>

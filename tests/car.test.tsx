@@ -20,7 +20,7 @@ describe('/car', () => {
     }
     for (const offer of buildOffers) expect(html).toContain(`${offer.depositUrl}?client_reference_id=car_${CAR_REF}`);
     expect(html).not.toContain('client_reference_id=tv_');
-    for (const href of ['/terms/', 'https://bookchaowalit.com/privacy', 'mailto:']) expect(html).toContain(`href="${href}`);
+    for (const href of ['/terms/', '/privacy', 'mailto:']) expect(html).toContain(`href="${href}`);
   });
 
   it('is in the sitemap and footer, with car-size tap targets', () => {

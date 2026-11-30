@@ -63,7 +63,7 @@ export default function TermsPage() {
         ))}
         <section className="terms-section" aria-label="ติดต่อ">
           <h2>ติดต่อ</h2>
-          <p>คำถาม การยกเลิก และการขอคืนเงิน: <a href={mailtoFor('ยกเลิก / ขอคืนเงิน')}>{CONTACT_EMAIL}</a> · นโยบายความเป็นส่วนตัว: <a href="https://bookchaowalit.com/privacy">bookchaowalit.com/privacy</a></p>
+          <p>คำถาม การยกเลิก และการขอคืนเงิน: <a href={mailtoFor('ยกเลิก / ขอคืนเงิน')}>{CONTACT_EMAIL}</a> · นโยบายความเป็นส่วนตัว: <a href="/privacy">ความเป็นส่วนตัว</a></p>
         </section>
         <SiteFooter label="terms" />
       </main>

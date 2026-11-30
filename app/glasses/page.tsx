@@ -12,7 +12,7 @@ import { vrPanels, withVrReference } from '@/lib/vr';
 // Glasses with WebXR AR can also open the floating card showroom at /ar.
 export const metadata: Metadata = pageMetadata(
   'แพ็กเกจบนแว่นอัจฉริยะ',
-  'ดูแพ็กเกจและราคาของ Solo Empire Group บนแว่นอัจฉริยะ อ่านง่ายบนจอโปร่งแสง ขอใบเสนอราคาทาง LINE หรือชำระเงินผ่าน Stripe ได้จากแว่น',
+  'ดูแพ็กเกจและราคาของ Kinetik บนแว่นอัจฉริยะ อ่านง่ายบนจอโปร่งแสง ขอใบเสนอราคาทาง LINE หรือชำระเงินผ่าน Stripe ได้จากแว่น',
   '/glasses',
 );
 

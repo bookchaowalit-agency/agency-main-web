@@ -13,7 +13,7 @@ import { qrOffers } from '@/lib/tv-qr';
 // too). Paying happens on the phone that scans the QR, or by the links. Links: client_reference_id=console_x.
 export const metadata: Metadata = pageMetadata(
   'แพ็กเกจบนเครื่องเกม',
-  'ดูแพ็กเกจและราคาของ Solo Empire Group บนเบราว์เซอร์ของเครื่องเกม เช่น Xbox และ Steam Deck ใช้จอยเลือกแพ็กเกจ แล้วสแกน QR ด้วยมือถือเพื่อขอใบเสนอราคาหรือชำระเงินผ่าน Stripe',
+  'ดูแพ็กเกจและราคาของ Kinetik บนเบราว์เซอร์ของเครื่องเกม เช่น Xbox และ Steam Deck ใช้จอยเลือกแพ็กเกจ แล้วสแกน QR ด้วยมือถือเพื่อขอใบเสนอราคาหรือชำระเงินผ่าน Stripe',
   '/console',
 );
 
@@ -22,7 +22,7 @@ export default async function ConsolePage() {
   return (
     <main id="main-content" className="tv-page console-page">
       <header className="tv-header">
-        <p className="tv-brand">Solo Empire Group</p>
+        <p className="tv-brand">Kinetik</p>
         <h1>เลือกแพ็กเกจ แล้วสแกน QR ด้วยมือถือ</h1>
         <p className="tv-hint">ใช้จอย: D-pad หรือสติ๊กซ้ายเลือก · A (✕) เปิด QR · B (○) กลับ · งานระบบขอใบเสนอราคาก่อน แล้วจ่ายมัดจำเมื่อตกลงกัน</p>
       </header>

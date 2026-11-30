@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/site-config';
 // on /pricing, pays through the same live Stripe links, and needs no App Store or Play Store listing.
 export const metadata: Metadata = pageMetadata(
   'แอปบนมือถือ',
-  'ติดตั้งแอป Solo Empire Group บนมือถือ ดูแพ็กเกจ ราคา และชำระเงินได้จากหน้าจอโฮม หรือคุยกับเราทาง LINE และ Telegram',
+  'ติดตั้งแอป Kinetik บนมือถือ ดูแพ็กเกจ ราคา และชำระเงินได้จากหน้าจอโฮม หรือคุยกับเราทาง LINE และ Telegram',
   '/app',
 );
 

@@ -1,43 +1,171 @@
-import Link from 'next/link';
-import { PublicHeader } from '@/components/public-header';
-import { SiteFooter } from '@/components/site-footer';
-import SiteLinks from '@/components/site-links';
-import { agencies } from '@/lib/agency-portfolio';
+import type { CSSProperties } from 'react';
+import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
+import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
+import { MotionToggle } from '@/components/kinetik/motion-toggle';
+import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
+import './kinetik.css';
 
-// Three real verticals on the first screen, so a buyer sees the work before clicking through.
-const featuredSlugs = ['talent', 'cyber-security', 'governance-risk'];
-const featured = featuredSlugs.flatMap((slug) => agencies.filter((agency) => agency.slug === slug));
-const formatAgencyNumber = (number: number) => String(number).padStart(2, '0');
+// Kinetik brand home: approved design "Kinetik-Home" on the brand canvas (2026-11-30).
+// Prices come from lib/offers.ts (the live Stripe Payment Links live on /pricing/).
+
+const services = [
+  { num: '01 — LINE OA', title: 'แชตบอท LINE OA', copy: 'ตอบคำถามซ้ำ รับออเดอร์ ส่งต่อคนเมื่อจำเป็น', tone: '' },
+  { num: '02 — Booking', title: 'ระบบจองคิว', copy: 'ลูกค้าจองเอง ร้านเห็นคิวที่เดียว เตือนก่อนนัด', tone: 'dark' },
+  { num: '03 — Dashboard', title: 'แดชบอร์ดยอดขาย', copy: 'ทุกช่องทางในหน้าเดียว สรุปเข้า LINE ทุกเช้า', tone: 'orange' },
+  { num: '04 — Web', title: 'เว็บไซต์ + อัตโนมัติ', copy: 'เร็วบนมือถือ ค้นเจอบน Google ต่อกับงานหลังบ้าน', tone: '' },
+  { num: '05 — Custom', title: 'งานอัตโนมัติเฉพาะธุรกิจ', copy: 'ใบเสนอราคา รายงาน หรือเชื่อมหลายระบบ', tone: 'dark' },
+] as const;
+
+const marquee = ['แชตบอท LINE OA', 'ระบบจองคิว', 'เว็บไซต์ธุรกิจ', 'แดชบอร์ดยอดขาย', 'งานอัตโนมัติเฉพาะธุรกิจ'];
+
+function ServiceArt({ index }: Readonly<{ index: number }>) {
+  if (index === 0) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} aria-hidden="true">
+        <span className="bub">มีสีอื่นไหมคะ</span>
+        <span className="bub me">มี 3 สีค่ะ ส่งรูปให้นะคะ</span>
+        <span className="bub">เอาสีดำ 1 ตัวค่ะ</span>
+      </div>
+    );
+  }
+  if (index === 1) {
+    const on = new Set([1, 6, 12]);
+    return <div className="cal" aria-hidden="true">{Array.from({ length: 15 }, (_, i) => <i key={i} className={on.has(i) ? 'on' : undefined} />)}</div>;
+  }
+  if (index === 2) {
+    return <div className="bars" aria-hidden="true">{[40, 65, 50, 85, 100].map((h) => <i key={h} style={{ height: `${h}%` }} />)}</div>;
+  }
+  const steps = index === 3 ? ['เว็บ', 'ฟอร์ม', 'ทีม'] : ['เอกสาร', 'ระบบ', 'รายงาน'];
+  return (
+    <div className="flow" aria-hidden="true">
+      <b>{steps[0]}</b><em /><b>{steps[1]}</b><em /><b>{steps[2]}</b>
+    </div>
+  );
+}
+
+const steps = [
+  { n: '01', title: 'คุย 20 นาที', copy: 'เล่างานที่กินเวลาทีมที่สุด เราบอกว่าควรเริ่มจากระบบไหน และไม่ควรทำอะไร', style: { background: '#121212', color: '#f3f2ee' }, num: { color: '#ff6b2c' }, muted: '#b8b6ae' },
+  { n: '02', title: 'ตกลงขอบเขต + มัดจำ', copy: 'ราคาเป็นลายลักษณ์อักษร จ่ายมัดจำ 50% ของราคาเริ่มต้นผ่าน Stripe ได้ใบเสร็จทันที', style: { background: '#ff6b2c', top: 48 }, num: {}, muted: '#121212' },
+  { n: '03', title: 'ส่งมอบ + ดูแล', copy: 'ทดสอบกับงานจริงก่อนส่งมอบ หลังส่งมอบเลือกสมัครดูแลรายเดือนได้ ไม่บังคับ', style: { background: '#fff', top: 72 }, num: { WebkitTextStroke: '2px #121212', color: 'transparent' }, muted: '#3f3e3a' },
+] as const;
+
+const careThb = buildOffers[0].maintenanceThb;
+
+const shortNames: Record<string, string> = {
+  'line-chatbot-sme-v1': 'แชตบอท LINE OA',
+  'appointment-booking-line-v1': 'ระบบจองคิว',
+  'business-website-v1': 'เว็บไซต์ + อัตโนมัติ',
+  'sales-dashboard-line-v1': 'แดชบอร์ดยอดขาย',
+  'custom-automation-v1': 'อัตโนมัติเฉพาะธุรกิจ',
+};
+
+// Short form only when it is exact (e.g. 20000 -> 20k); otherwise the full figure, so it always matches /pricing/.
+const kOrFull = (n: number) => (n % 1000 === 0 ? `${n / 1000}k` : n.toLocaleString('en-US'));
 
 export default function HomePage() {
+  const lowest = Math.min(...buildOffers.map((offer) => offer.fromThb));
   return (
-    <div className="site-shell">
-      <PublicHeader />
-      <main id="main-content" className="public-page public-home">
-        <span className="home-mark" aria-hidden="true">SE</span>
-        <p className="eyebrow" lang="en">Solo Empire Group · Public portfolio</p>
-        <h1 lang="en">Specialist work <em>with a shared core.</em></h1>
-        <p className="home-lede">14 กลุ่มงานเฉพาะทาง สำหรับผู้ซื้อที่มีโจทย์เฉพาะด้าน แต่ใช้ระบบคิด การปฏิบัติการ และความสามารถกลางชุดเดียวกัน</p>
-        <Link className="button button-dark" href="/agencies">ดูพอร์ตโฟลิโอทั้ง 14 กลุ่มงาน <span aria-hidden="true">→</span></Link>
-        <div className="home-directories" aria-label="pSEO pilot directories">
-          <Link href="/services">Services <span aria-hidden="true">›</span></Link>
-          <Link href="/industries">Industries <span aria-hidden="true">›</span></Link>
-          <Link href="/solutions">Problems <span aria-hidden="true">›</span></Link>
-          <a href="/pricing/">Pricing <span aria-hidden="true">›</span></a>
-        </div>
-        <p className="home-note">หน้านี้เป็น portfolio preview สถานะของแต่ละ vertical จะแสดงตามความพร้อมจริง และยังไม่มี lead form หรือการรับข้อมูลลูกค้า</p>
-        <SiteLinks />
-        <section className="home-featured" aria-label="ตัวอย่างกลุ่มงาน">
-          {featured.map((agency) => (
-            <Link className="agency-card" href={`/agencies/${agency.slug}`} key={agency.slug}>
-              <div className="card-top"><span>#{formatAgencyNumber(agency.number)}</span><span className={`status status-${agency.status}`}>{agency.stage}</span></div>
-              <div><h2 className="card-title">{agency.name}</h2><p className="card-thai">{agency.thaiName}</p><p className="card-copy">{agency.promise}</p></div>
-              <div className="card-footer"><span>{agency.buyer}</span><span aria-hidden="true">↗</span></div>
-            </Link>
-          ))}
+    <div className="k">
+      <KinetikHeader />
+      <main id="main-content">
+        <section id="top" className="wrap hero">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 26, position: 'relative', zIndex: 1 }}>
+            <p className="mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase' }}>● Automation studio — Bangkok</p>
+            <h1>
+              ให้ระบบ<br />
+              <span className="sr-only">ตอบแชต จองคิว สรุปยอด และทำเอกสาร</span>
+              <span className="slot" aria-hidden="true">
+                <span><b>ตอบแชต</b><b>จองคิว</b><b>สรุปยอด</b><b>ทำเอกสาร</b><b>ตอบแชต</b></span>
+              </span>
+              <br />แทนทีมคุณ
+            </h1>
+            <p style={{ margin: 0, fontSize: 'clamp(17px,1.6cqi,21px)', color: '#3f3e3a', maxWidth: 520 }}>แชตบอท LINE ระบบจองคิว เว็บไซต์ และงานอัตโนมัติสำหรับธุรกิจไทย บอกราคาก่อนเริ่ม จ่ายมัดจำออนไลน์ ได้ระบบที่ทีมใช้จริง</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <a href="#start" className="btn btn-ink">เริ่มโปรเจกต์ <span aria-hidden="true">→</span></a>
+              <a href="/pricing/" className="btn btn-line">ดูราคา</a>
+            </div>
+            <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน {formatThb(careThb)} (ไม่บังคับ)</p>
+            <MotionToggle />
+          </div>
+          {/* Static, build-time SVG layers (no user input): parallax on scroll + idle drift. */}
+          <div className="stage" aria-hidden="true" dangerouslySetInnerHTML={{ __html: kinetikSceneMarkup }} />
         </section>
-        <SiteFooter label="portfolio preview" links={false} />
+
+        <div className="marquee" aria-hidden="true">
+          <div>{[...marquee, ...marquee].map((item, i) => <span key={`${item}-${i}`}>{item}</span>)}</div>
+        </div>
+
+        <section id="work" className="wrap" style={{ paddingTop: 96, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 36 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
+            <h2>ห้าระบบ<br />ที่ธุรกิจขอบ่อยที่สุด</h2>
+            <p style={{ margin: 0, color: '#3f3e3a', maxWidth: 380 }}>เลือกหนึ่งอย่างที่กินเวลาทีมมากที่สุด เริ่มจากตรงนั้น แล้วค่อยต่อยอด</p>
+          </div>
+          <div className="bento">
+            {services.map((service, i) => (
+              <article className={`card ${service.tone}`} key={service.title}>
+                <span className="num" style={service.tone === 'dark' ? { color: '#ff6b2c' } : undefined}>{service.num}</span>
+                <ServiceArt index={i} />
+                <div><h3>{service.title}</h3><p>{service.copy}</p></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="how" className="wrap" style={{ paddingTop: 24, paddingBottom: 72 }}>
+          <h2 style={{ marginBottom: 32 }}>สามขั้น จบ</h2>
+          <div>
+            {steps.map((step) => (
+              <div className="step" style={step.style as CSSProperties} key={step.n}>
+                <span className="big" style={step.num as CSSProperties}>{step.n}</span>
+                <div>
+                  <h3 style={{ margin: '0 0 8px', fontSize: 30 }}>{step.title}</h3>
+                  <p style={{ margin: 0, fontSize: 18, color: step.muted }}>{step.copy}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="pricing" className="wrap" style={{ paddingTop: 24, paddingBottom: 96, display: 'flex', flexDirection: 'column', gap: 28 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
+            <h2>ราคาเปิดเผย</h2>
+            <p style={{ margin: 0, color: '#3f3e3a', maxWidth: 420 }}>ราคาสุดท้ายตามขอบเขต ตกลงก่อนเริ่ม มัดจำเป็นยอดคงที่ 50% ของราคาเริ่มต้น จ่ายผ่าน Stripe</p>
+          </div>
+          <div className="price">
+            {buildOffers.map((offer, i) => {
+              const last = i === buildOffers.length - 1;
+              return (
+                <a className="pc" href="/pricing/" key={offer.id} style={{ textDecoration: 'none', ...(last ? { background: '#121212', color: '#f3f2ee' } : {}) }}>
+                  <span>{shortNames[offer.id] ?? offer.thaiName}</span>
+                  <strong style={last ? { color: '#ff6b2c' } : undefined}>{`฿${kOrFull(offer.fromThb)}–${kOrFull(offer.toThb)}`}</strong>
+                  <span style={{ fontSize: 14, color: last ? '#b8b6ae' : '#57564f' }}>มัดจำ {formatThb(offer.depositThb)}</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+
+        <section id="start" style={{ background: '#ff6b2c' }}>
+          <div className="wrap" style={{ paddingTop: 96, paddingBottom: 96, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 40 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 760 }}>
+              <h2 style={{ fontSize: 'clamp(40px,6cqi,84px)' }}>งานไหนที่อยากให้หายไปจากตารางพรุ่งนี้?</h2>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('เริ่มโปรเจกต์กับ Kinetik')}`} className="btn btn-ink">เริ่มโปรเจกต์</a>
+                <a href="/pricing/" className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>ดูแพ็กเกจและจ่ายมัดจำ →</a>
+              </div>
+            </div>
+            <div className="badge" aria-hidden="true">
+              <svg viewBox="0 0 160 160">
+                <defs><path id="kc" d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0" /></defs>
+                <circle cx="80" cy="80" r="79" fill="#121212" />
+                <text fill="#f3f2ee" fontFamily="var(--font-grotesk)" fontSize="14" fontWeight="700" letterSpacing="2.4"><textPath href="#kc">START A PROJECT • START A PROJECT • </textPath></text>
+              </svg>
+              <span>→</span>
+            </div>
+          </div>
+        </section>
       </main>
+      <KinetikFooter />
     </div>
   );
 }

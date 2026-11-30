@@ -12,7 +12,7 @@ import { qrOffers } from '@/lib/tv-qr';
 export const metadata: Metadata = {
   ...pageMetadata(
     'แพ็กเกจบนสมาร์ทวอทช์',
-    'ดูแพ็กเกจและราคาของ Solo Empire Group บนนาฬิกา แตะเพื่อดูราคา ขอใบเสนอราคาทาง LINE หรือเปิด QR ให้มือถือสแกนเพื่อชำระเงินผ่าน Stripe',
+    'ดูแพ็กเกจและราคาของ Kinetik บนนาฬิกา แตะเพื่อดูราคา ขอใบเสนอราคาทาง LINE หรือเปิด QR ให้มือถือสแกนเพื่อชำระเงินผ่าน Stripe',
     '/watch',
   ),
   // Apple Watch shrinks ordinary web pages to a desktop-like layout unless the page opts out.

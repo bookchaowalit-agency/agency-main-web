@@ -48,7 +48,7 @@ const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0
 const offlinePage = (url) =>
   new Response(
     '<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-      + '<title>ออฟไลน์อยู่ · Solo Empire Group</title>'
+      + '<title>ออฟไลน์อยู่ · Kinetik</title>'
       + '<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 20px;line-height:1.7;color:#1d1d1f">'
       + '<h1 style="font-size:1.6rem">ตอนนี้ออฟไลน์อยู่</h1>'
       + '<p>หน้านี้ยังเปิดไม่ได้จนกว่าจะต่ออินเทอร์เน็ต ถ้าเพิ่งชำระเงินบน Stripe และเห็นหน้ายืนยันแล้ว การชำระเงินสำเร็จแล้ว ไม่ต้องจ่ายซ้ำ ใบเสร็จจะส่งไปทางอีเมล</p>'

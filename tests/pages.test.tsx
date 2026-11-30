@@ -16,21 +16,27 @@ import { agencyPseoServices } from '@/lib/agency-pseo';
 const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 describe('portfolio pages', () => {
-  it('home says there is no lead form and links the directories', () => {
+  it('home is the Kinetik brand page: no form, links pricing, its services, terms and privacy', () => {
     const html = renderToString(<HomePage />);
-    expect(html).toContain('ยังไม่มี lead form หรือการรับข้อมูลลูกค้า');
-    for (const href of ['/agencies', '/services', '/industries', '/solutions']) expect(html).toContain(`href="${href}"`);
+    expect(html).toContain('Kinetik');
+    for (const href of ['/pricing/', '/#work', '/terms', '/privacy']) expect(html).toContain(`href="${href}"`);
     expect(html).not.toMatch(/<form/);
   });
 
-  it('home shows three real verticals and the shared footer, without a sitewide link to bookchaowalit.com', () => {
+  it('home stays a standalone brand: no other agency brands, hub or personal-site links', () => {
     const html = renderToString(<HomePage />);
-    for (const slug of ['talent', 'cyber-security', 'governance-risk']) expect(html).toContain(`href="/agencies/${slug}"`);
-    expect(html).toContain('class="site-footer"');
-    expect(html).not.toContain('href="https://bookchaowalit.com"');
-    expect(html).toMatch(/<h1 lang="en"/);
-    // The header brand returns to the home page from every page.
-    expect(html).toMatch(/class="site-brand" href="\/"/);
+    expect(html).not.toMatch(/Solo Empire|bookchaowalit\.com|href="\/agencies/);
+    // Every live offer shows its price range on the home page.
+    expect(html).toContain('฿20k–50k');
+    expect(html).toContain('฿50k–200k');
+  });
+
+  it('home lets visitors pause looping motion and says monthly care is optional', () => {
+    const html = renderToString(<HomePage />);
+    expect(html).toMatch(/<button[^>]*class="motion-toggle"[^>]*aria-pressed="false"/);
+    expect(html).toContain('หยุดภาพเคลื่อนไหว');
+    expect(html).toContain('ไม่บังคับ');
+    expect(html).toContain('50% ของราคาเริ่มต้น');
   });
 
   it('agency directory lists all fourteen verticals', () => {
@@ -93,18 +99,14 @@ describe('Wave 1 internal links', () => {
   });
 });
 
-describe('pSEO link plan (Phase 3a): one portfolio <-> hub link, on the services page only', () => {
-  const hub = /href="https:\/\/bookchaowalit\.com\/?"/g;
-  it('the services page links bookchaowalit.com once, in its content, not in the footer', () => {
-    const html = renderToString(<ServicesPage />);
-    expect(html.match(hub)).toHaveLength(1);
-    expect(html.slice(html.lastIndexOf('<footer'))).not.toMatch(hub);
-  });
+describe('house of brands: no page links the personal site', () => {
+  const hub = /href="https:\/\/(?:[a-z]+\.)?bookchaowalit\.com/g;
 
-  it('no other page links bookchaowalit.com; every footer keeps Privacy and Status', async () => {
+  it('no page links bookchaowalit.com; every footer keeps Privacy', async () => {
     const service = agencyPseoServices[0];
     const pages = [
       renderToString(<HomePage />),
+      renderToString(<ServicesPage />),
       renderToString(<AgenciesPage />),
       renderToString(await AgencyPage({ params: Promise.resolve({ slug: agencies[0].slug }) })),
       renderToString(await ServicePage({ params: Promise.resolve({ slug: service.slug }) })),
@@ -113,8 +115,7 @@ describe('pSEO link plan (Phase 3a): one portfolio <-> hub link, on the services
     ];
     for (const html of pages) {
       expect(html).not.toMatch(hub);
-      expect(html).toContain('href="https://bookchaowalit.com/privacy"');
-      expect(html).toContain('href="https://monitor.bookchaowalit.com/"');
+      expect(html).toContain('href="/privacy"');
     }
   });
 });

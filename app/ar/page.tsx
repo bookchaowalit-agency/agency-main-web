@@ -13,7 +13,7 @@ import { pageMetadata } from '@/lib/site-config';
 // Stripe links are tagged client_reference_id=ar_<ref>.
 export const metadata: Metadata = pageMetadata(
   'ดูแพ็กเกจแบบ AR',
-  'วางการ์ดแพ็กเกจและราคาของ Solo Empire Group ไว้ในห้องของคุณผ่านกล้องมือถือ ใช้ได้บน iPhone, Android และ Meta Quest 3 แล้วขอใบเสนอราคาหรือชำระเงินผ่าน Stripe ได้ทันที',
+  'วางการ์ดแพ็กเกจและราคาของ Kinetik ไว้ในห้องของคุณผ่านกล้องมือถือ ใช้ได้บน iPhone, Android และ Meta Quest 3 แล้วขอใบเสนอราคาหรือชำระเงินผ่าน Stripe ได้ทันที',
   '/ar',
 );
 
