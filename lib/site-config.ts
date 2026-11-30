@@ -21,8 +21,8 @@ function parsePublicUrl(value: string | undefined) {
 const publicUrl = parsePublicUrl(configuredUrl);
 
 export const siteConfig = {
-  name: 'Solo Empire Group',
-  description: 'Specialist agency work with a shared core.',
+  name: 'Kinetik',
+  description: 'Automation studio for Thai businesses.',
   publicUrl,
   metadataUrl: publicUrl ?? 'http://localhost:3010',
   isIndexable: Boolean(publicUrl) && process.env.NEXT_PUBLIC_SITE_INDEXABLE === 'true',
@@ -38,7 +38,7 @@ export function canonicalUrl(path: string) {
 }
 
 // Shared 1200x630 social card (public/og.png, made with content-production `art template card --brand agency`).
-export const ogImage = { url: '/og.png', width: 1200, height: 630, alt: 'Solo Empire Group — Specialist Agencies' } as const;
+export const ogImage = { url: '/og.png', width: 1200, height: 630, alt: 'Kinetik — Automation studio' } as const;
 
 // Only announce the card when the build has a public origin: without one metadataBase is localhost and
 // crawlers would be sent to an image they cannot fetch.

@@ -51,3 +51,10 @@ To update, choose a new official commit, download both TTFs and their OFL files,
 verify licenses, repeat the lossless conversion and round-trip checks, update
 these checksums, and run the static build without a Google Fonts response. The
 showcase generator and migration copy this four-file package to each new site.
+
+## Space Grotesk (Kinetik brand, added 2026-11-30)
+
+`SpaceGrotesk-Latin-Variable.woff2` is the Latin variable (weight 300–700) file from
+`@fontsource-variable/space-grotesk@5.3.0`, unchanged. Licence: SIL Open Font License 1.1;
+the copyright notice and full licence text ship beside it in `OFL-SpaceGrotesk.txt`. Loaded through `next/font/local` as `--font-grotesk` (declared in the root layout with `preload: false`, used by the home page only); Thai text keeps
+Noto Sans Thai.

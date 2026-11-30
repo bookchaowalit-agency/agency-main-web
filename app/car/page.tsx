@@ -12,7 +12,7 @@ import { qrOffers } from '@/lib/tv-qr';
 // Works without JavaScript (cards link to #qr-<id> screens shown by :target). Links: client_reference_id=car_c.
 export const metadata: Metadata = pageMetadata(
   'แพ็กเกจบนจอรถยนต์',
-  'ดูแพ็กเกจและราคาของ Solo Empire Group บนจอกลางรถยนต์ขณะจอดรถ แตะแพ็กเกจแล้วสแกน QR ด้วยมือถือเพื่อขอใบเสนอราคาหรือชำระเงินผ่าน Stripe',
+  'ดูแพ็กเกจและราคาของ Kinetik บนจอกลางรถยนต์ขณะจอดรถ แตะแพ็กเกจแล้วสแกน QR ด้วยมือถือเพื่อขอใบเสนอราคาหรือชำระเงินผ่าน Stripe',
   '/car',
 );
 

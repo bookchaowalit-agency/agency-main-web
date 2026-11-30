@@ -10,7 +10,7 @@ import { pageMetadata } from '@/lib/site-config';
 // client_reference_id=vr_<ref>) or the LINE OA for a quote. Other browsers get a drag-to-look preview.
 export const metadata: Metadata = pageMetadata(
   'โชว์รูม VR',
-  'ดูแพ็กเกจและราคาของ Solo Empire Group ในโชว์รูม VR บน Meta Quest หรือเบราว์เซอร์ที่รองรับ WebXR ขอใบเสนอราคาและชำระเงินผ่าน Stripe ได้จากในโชว์รูม',
+  'ดูแพ็กเกจและราคาของ Kinetik ในโชว์รูม VR บน Meta Quest หรือเบราว์เซอร์ที่รองรับ WebXR ขอใบเสนอราคาและชำระเงินผ่าน Stripe ได้จากในโชว์รูม',
   '/vr',
 );
 

@@ -11,7 +11,7 @@ import { qrOffers } from '@/lib/tv-qr';
 // client_reference_id=speaker_s. The voice half is the Alexa skill in platform-webhooks-worker (/alexa).
 export const metadata: Metadata = pageMetadata(
   'แพ็กเกจบนลำโพงอัจฉริยะแบบมีจอ',
-  'ดูแพ็กเกจและราคาของ Solo Empire Group บนจอของลำโพงอัจฉริยะ เช่น Echo Show แตะแพ็กเกจแล้วสแกน QR ด้วยมือถือเพื่อขอใบเสนอราคาหรือชำระเงินผ่าน Stripe',
+  'ดูแพ็กเกจและราคาของ Kinetik บนจอของลำโพงอัจฉริยะ เช่น Echo Show แตะแพ็กเกจแล้วสแกน QR ด้วยมือถือเพื่อขอใบเสนอราคาหรือชำระเงินผ่าน Stripe',
   '/speaker',
 );
 
@@ -20,7 +20,7 @@ export default async function SpeakerPage() {
   return (
     <main id="main-content" className="tv-page car-page speaker-page">
       <header className="tv-header">
-        <p className="tv-brand">Solo Empire Group</p>
+        <p className="tv-brand">Kinetik</p>
         <h1>เลือกแพ็กเกจ แล้วสแกน QR ด้วยมือถือ</h1>
         <p className="tv-hint">แตะแพ็กเกจเพื่อดู QR · งานระบบขอใบเสนอราคาก่อน แล้วจ่ายมัดจำเมื่อตกลงกัน</p>
       </header>

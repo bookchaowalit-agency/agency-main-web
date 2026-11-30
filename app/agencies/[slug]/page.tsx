@@ -53,7 +53,7 @@ export default async function AgencyPage({ params }: { params: Promise<{ slug: s
 
       <section className="ownership-row" aria-label={`${agency.name} future ownership path`}><div><p className="eyebrow">OWNERSHIP PATH</p><h2>สิ่งที่ต้องสะสม</h2></div><p>{agency.asset}</p></section>
 
-      <footer className="site-footer"><span>Solo Empire Group · {agency.name}</span><span><Link href="/agencies">ทุกแบรนด์</Link><i>·</i><a href="#engagement">เริ่มดู engagement</a></span><SiteLinks /></footer>
+      <footer className="site-footer"><span>Kinetik · {agency.name}</span><span><Link href="/agencies">ทุกแบรนด์</Link><i>·</i><a href="#engagement">เริ่มดู engagement</a></span><SiteLinks /></footer>
     </main>
   );
 }

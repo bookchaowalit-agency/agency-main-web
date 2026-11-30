@@ -53,7 +53,7 @@ export function PseoLandingPage({
       serviceType: eyebrow,
       inLanguage: 'th',
       ...(canonical ? { url: canonical } : {}),
-      provider: { '@type': 'Organization', name: 'Solo Empire Group' },
+      provider: { '@type': 'Organization', name: 'Kinetik' },
     },
     {
       '@context': 'https://schema.org',
@@ -113,7 +113,7 @@ export function PseoLandingPage({
           <div className="pseo-related-grid">{relatedLinks.map((link) => <Link className="pseo-related-link" key={link.href} href={link.href}>{link.label}<span aria-hidden="true">↗</span></Link>)}</div>
         </section>
 
-        <footer className="site-footer"><span>Solo Empire Group · pSEO pilot</span><span>{agency?.name ?? 'Technology'} · {agencyReadiness?.label ?? 'validation'}</span><SiteLinks /></footer>
+        <footer className="site-footer"><span>Kinetik · pSEO pilot</span><span>{agency?.name ?? 'Technology'} · {agencyReadiness?.label ?? 'validation'}</span><SiteLinks /></footer>
       </main>
     </div>
   );
