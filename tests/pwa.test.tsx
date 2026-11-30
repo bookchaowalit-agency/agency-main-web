@@ -181,9 +181,15 @@ describe('public/sw.js', () => {
     await done;
     expect(deleted).toEqual(['agency-app-v6-old']);
     expect(handlers.fetch).toBeTypeOf('function');
-    const stamp = readFileSync('public/sw-version.js', 'utf8');
-    expect(stamp).toContain("self.SW_BUILD = 'dev';");
-    expect(readFileSync('package.json', 'utf8')).toContain('"postbuild": "node scripts/write-sw-version.mjs"');
+    // The stamp is written by next.config.ts on every build, from the commit the host builds.
+    const { buildStamp, swVersionSource } = await import('@/lib/sw-stamp');
+    expect(buildStamp({ VERCEL_GIT_COMMIT_SHA: 'a346cfd0fe13f0ab' })).toBe('a346cfd0fe13');
+    expect(buildStamp({ GITHUB_SHA: 'abc123' })).toBe('abc123');
+    expect(buildStamp({}, () => '18f1f1e19b1d39b5\n')).toBe('18f1f1e19b1d');
+    expect(buildStamp({}, () => { throw new Error('no git'); })).toBe('dev');
+    expect(buildStamp({ VERCEL_GIT_COMMIT_SHA: "x'; alert(1)//" })).toBe('dev');
+    expect(swVersionSource('abc')).toContain("self.SW_BUILD = 'abc';");
+    expect(readFileSync('next.config.ts', 'utf8')).toContain("writeSwVersion(new URL('./public/sw-version.js', import.meta.url).pathname)");
   });
 
   it('leaves Stripe and POST alone; prices are fetched fresh (no-cache) while online', async () => {

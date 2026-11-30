@@ -7,7 +7,6 @@
     "dev": "next dev -p 3010",
     "prebuild": "npm run offers:json",
     "build": "next build",
-    "postbuild": "node scripts/write-sw-version.mjs",
     "start": "next start -p 3010",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
