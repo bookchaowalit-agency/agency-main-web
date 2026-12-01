@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
 import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
+import { PointerParallax } from '@/components/pointer-parallax';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
 import './kinetik.css';
 
@@ -86,6 +87,7 @@ export default function HomePage() {
             </div>
             <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน {formatThb(careThb)} (ไม่บังคับ)</p>
             <MotionToggle />
+            <PointerParallax root=".k" />
           </div>
           {/* Static, build-time SVG layers (no user input): parallax on scroll + idle drift. */}
           <div className="stage" aria-hidden="true" dangerouslySetInnerHTML={{ __html: kinetikSceneMarkup }} />
