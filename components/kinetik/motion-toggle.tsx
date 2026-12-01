@@ -17,7 +17,6 @@ export function MotionToggle() {
       ref={ref}
       type="button"
       className="motion-toggle"
-      aria-pressed={paused}
       onClick={(event) => {
         const next = !paused;
         setPaused(next);
