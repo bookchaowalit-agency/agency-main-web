@@ -33,7 +33,9 @@ describe('portfolio pages', () => {
 
   it('home lets visitors pause looping motion and says monthly care is optional', () => {
     const html = renderToString(<HomePage />);
-    expect(html).toMatch(/<button[^>]*class="motion-toggle"[^>]*aria-pressed="false"/);
+    expect(html).toMatch(/<button type="button" class="motion-toggle">/);
+    // The label names the action (pause or play), so the button must not also report a pressed state.
+    expect(html).not.toContain('aria-pressed');
     expect(html).toContain('หยุดภาพเคลื่อนไหว');
     expect(html).toContain('ไม่บังคับ');
     expect(html).toContain('50% ของราคาเริ่มต้น');
