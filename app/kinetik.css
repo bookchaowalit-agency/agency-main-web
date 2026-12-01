@@ -102,3 +102,8 @@
 @keyframes k-out{0%{transform:translate(0,0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate(81px,47px);opacity:0}}
 .k .bar{transform-box:fill-box;transform-origin:bottom;animation:k-grow 4s cubic-bezier(.2,.8,.2,1) infinite;animation-delay:calc(var(--i)*.12s)}
 @media (prefers-reduced-motion:reduce){.k *{animation:none!important;transition:none!important}}
+/* Pointer parallax: components/pointer-parallax.tsx sets --mx/--my (-1..1) on the root. `translate` is a
+   separate property from `transform`, so the existing drift and scroll animations keep running. */
+.k .stage .lyr{translate:calc(var(--mx,0)*var(--depth,0px)*-1) calc(var(--my,0)*var(--depth,0px)*-1)}
+.k .l-back{--depth:8px}.k .l-mid{--depth:16px}.k .l-front{--depth:30px}
+@media (prefers-reduced-motion:reduce){.k .stage .lyr{translate:none}}
