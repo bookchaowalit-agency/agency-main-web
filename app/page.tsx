@@ -1,9 +1,14 @@
 import type { CSSProperties } from 'react';
+import Image from 'next/image';
 import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
 import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
 import { PointerParallax } from '@/components/pointer-parallax';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
+import { Bot, Headset, ShoppingCart, Users, Zap } from '@lucide/icons';
+import { siLine } from 'simple-icons';
+import { FlowDiagram, type FlowSpec } from '@bookchaowalit/ui-flow-diagram';
+import '@bookchaowalit/ui-flow-diagram/styles.css';
 import './kinetik.css';
 
 // Kinetik brand home: approved design "Kinetik-Home" on the brand canvas (2026-11-30).
@@ -16,6 +21,25 @@ const services = [
   { num: '04 — Web', title: 'เว็บไซต์ + อัตโนมัติ', copy: 'เร็วบนมือถือ ค้นเจอบน Google ต่อกับงานหลังบ้าน', tone: '' },
   { num: '05 — Custom', title: 'งานอัตโนมัติเฉพาะธุรกิจ', copy: 'ใบเสนอราคา รายงาน หรือเชื่อมหลายระบบ', tone: 'dark' },
 ] as const;
+
+// How the LINE OA chatbot handles one message; wording follows the service card above.
+const chatbotFlow: FlowSpec = {
+  nodes: [
+    { id: 'customer', name: 'ลูกค้า', col: 0, row: 1, icon: Users },
+    { id: 'line', name: 'LINE OA', col: 1, row: 1, icon: siLine.path, iconColor: `#${siLine.hex}` },
+    { id: 'bot', name: 'แชตบอท', col: 2, row: 1, icon: Bot },
+    { id: 'answer', name: 'ตอบทันที', col: 3, row: 0, icon: Zap },
+    { id: 'order', name: 'รับออเดอร์', col: 3, row: 1, icon: ShoppingCart },
+    { id: 'staff', name: 'ทีมของคุณ', col: 3, row: 2, icon: Headset },
+  ],
+  steps: [
+    { edges: [['customer', 'line']], text: 'ลูกค้าทักเข้า LINE OA ของร้าน เวลาไหนก็ได้' },
+    { edges: [['line', 'bot']], text: 'แชตบอทอ่านข้อความ แล้วดูว่าเป็นเรื่องอะไร' },
+    { edges: [['bot', 'answer']], text: 'คำถามซ้ำ ๆ เช่น ราคา สี เวลาเปิด บอทตอบเองทันที' },
+    { edges: [['bot', 'order']], text: 'ลูกค้าจะสั่งของ บอทรับออเดอร์ให้ครบในแชต' },
+    { edges: [['bot', 'staff']], text: 'เรื่องที่ต้องใช้คน บอทส่งต่อให้ทีมของคุณ' },
+  ],
+};
 
 const marquee = ['แชตบอท LINE OA', 'ระบบจองคิว', 'เว็บไซต์ธุรกิจ', 'แดชบอร์ดยอดขาย', 'งานอัตโนมัติเฉพาะธุรกิจ'];
 
@@ -111,6 +135,35 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section id="flow" className="wrap" style={{ paddingTop: 24, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
+            <h2>แชตบอท<br />ทำงานยังไง</h2>
+            <p style={{ margin: 0, color: '#3f3e3a', maxWidth: 380 }}>ข้อความหนึ่งข้อความ เดินทางผ่านระบบแบบนี้</p>
+          </div>
+          <FlowDiagram spec={chatbotFlow} ariaLabel="ลูกค้าทักเข้า LINE OA แชตบอทอ่านข้อความ แล้วตอบเอง รับออเดอร์ หรือส่งต่อให้ทีม" />
+        </section>
+
+        <section id="work-demo" className="wrap demo-feature" aria-labelledby="demo-title">
+          <div className="demo-copy">
+            <h2 id="demo-title">ลองสรุปยอดขาย</h2>
+            <p>รวม CSV หน้าร้านและออนไลน์ สลับวันเพื่อตรวจยอดสุทธิ ดูแถวที่ไม่นับยอด และคัดลอกข้อความสรุปสำหรับ LINE</p>
+            <p className="demo-note">ใช้ข้อมูลสังเคราะห์ ข้อความตัวอย่างอยู่ในเบราว์เซอร์</p>
+            <div className="demo-actions">
+              <a href="/demos/sales-summary.html" className="btn btn-ink">เปิดเดโมสรุปยอดขาย</a>
+              <a href="/pricing/#sales-dashboard-line-v1-name" className="demo-link">ดูแพ็กเกจแดชบอร์ด</a>
+            </div>
+          </div>
+          <figure className="demo-preview">
+            <Image
+              src="/demos/sales-summary-preview.jpg"
+              width={861}
+              height={653}
+              alt="หน้ารายงานตัวอย่าง แสดงยอดสุทธิและยอดแยกตามช่องทาง พร้อมจำนวนแถวที่ไม่นับ"
+              unoptimized
+            />
+          </figure>
         </section>
 
         <section id="how" className="wrap" style={{ paddingTop: 24, paddingBottom: 72 }}>

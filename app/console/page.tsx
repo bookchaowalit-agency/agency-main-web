@@ -29,7 +29,7 @@ export default async function ConsolePage() {
       <TvShowroom offers={offers} backLabel="กลับ (ปุ่ม B)" />
       <GamepadBridge />
       <p className="tv-footer">ชำระเงินบนหน้าของ Stripe ในมือถือ · เครื่องเกมไม่เก็บข้อมูลบัตร · <a href="/terms/">เงื่อนไขและการคืนเงิน</a></p>
-      <SiteLinks />
+      <SiteLinks showPricing />
     </main>
   );
 }

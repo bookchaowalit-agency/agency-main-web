@@ -41,7 +41,7 @@ export default function GlassesPage() {
         ))}
       </ul>
       <p className="glasses-hint">ชำระเงินบนหน้าของ Stripe · <a href="/terms/">เงื่อนไขและการคืนเงิน</a></p>
-      <SiteLinks />
+      <SiteLinks showPricing />
     </main>
   );
 }

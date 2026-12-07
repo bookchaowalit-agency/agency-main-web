@@ -1,9 +1,11 @@
 # pSEO Pilot
 
-สถานะของชุดนี้คือ `pilot` และ `verified-local` เว็บสร้างจาก structured content
-เพื่อทดสอบ search intent และ message ของทั้ง 14 agency โดยยังไม่มี custom domain,
-lead form, CRM หรือการส่งข้อมูลออกจาก static site; production showcase aliases ยัง
-คง `noindex`/`Disallow: /`
+เว็บหลัก [Kinetik](https://agency.bookchaowalit.com/) ใช้ structured content ของทั้ง
+14 agency และเปิด indexing เฉพาะหน้า pSEO ที่อยู่ใน Wave ที่อนุมัติ เว็บ showcase
+ของแต่ละสายใช้ readiness gate ของตัวเอง ส่วนที่เว็บหลักสังเกตได้คือเส้นทางอ่านข้อเสนอ
+และลิงก์ติดต่อ ขั้นรับข้อมูลและวัด conversion ต้องยืนยันระบบปลายทางก่อนใช้งาน
+
+[ขั้นตรวจรับรุ่นและทวน baseline](verification/kinetik-measurement-release.md)
 
 ## Page contract
 
