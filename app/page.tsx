@@ -3,6 +3,8 @@ import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
 import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
+import { FlowDiagram, type FlowSpec } from '@bookchaowalit/ui-flow-diagram';
+import '@bookchaowalit/ui-flow-diagram/styles.css';
 import './kinetik.css';
 
 // Kinetik brand home: approved design "Kinetik-Home" on the brand canvas (2026-11-30).
@@ -15,6 +17,25 @@ const services = [
   { num: '04 — Web', title: 'เว็บไซต์ + อัตโนมัติ', copy: 'เร็วบนมือถือ ค้นเจอบน Google ต่อกับงานหลังบ้าน', tone: '' },
   { num: '05 — Custom', title: 'งานอัตโนมัติเฉพาะธุรกิจ', copy: 'ใบเสนอราคา รายงาน หรือเชื่อมหลายระบบ', tone: 'dark' },
 ] as const;
+
+// How the LINE OA chatbot handles one message; wording follows the service card above.
+const chatbotFlow: FlowSpec = {
+  nodes: [
+    { id: 'customer', name: 'ลูกค้า', col: 0, row: 1 },
+    { id: 'line', name: 'LINE OA', col: 1, row: 1 },
+    { id: 'bot', name: 'แชตบอท', col: 2, row: 1 },
+    { id: 'answer', name: 'ตอบทันที', col: 3, row: 0 },
+    { id: 'order', name: 'รับออเดอร์', col: 3, row: 1 },
+    { id: 'staff', name: 'ทีมของคุณ', col: 3, row: 2 },
+  ],
+  steps: [
+    { edges: [['customer', 'line']], text: 'ลูกค้าทักเข้า LINE OA ของร้าน เวลาไหนก็ได้' },
+    { edges: [['line', 'bot']], text: 'แชตบอทอ่านข้อความ แล้วดูว่าเป็นเรื่องอะไร' },
+    { edges: [['bot', 'answer']], text: 'คำถามซ้ำ ๆ เช่น ราคา สี เวลาเปิด บอทตอบเองทันที' },
+    { edges: [['bot', 'order']], text: 'ลูกค้าจะสั่งของ บอทรับออเดอร์ให้ครบในแชต' },
+    { edges: [['bot', 'staff']], text: 'เรื่องที่ต้องใช้คน บอทส่งต่อให้ทีมของคุณ' },
+  ],
+};
 
 const marquee = ['แชตบอท LINE OA', 'ระบบจองคิว', 'เว็บไซต์ธุรกิจ', 'แดชบอร์ดยอดขาย', 'งานอัตโนมัติเฉพาะธุรกิจ'];
 
@@ -109,6 +130,14 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section id="flow" className="wrap" style={{ paddingTop: 24, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
+            <h2>แชตบอท<br />ทำงานยังไง</h2>
+            <p style={{ margin: 0, color: '#3f3e3a', maxWidth: 380 }}>ข้อความหนึ่งข้อความ เดินทางผ่านระบบแบบนี้</p>
+          </div>
+          <FlowDiagram spec={chatbotFlow} ariaLabel="ลูกค้าทักเข้า LINE OA แชตบอทอ่านข้อความ แล้วตอบเอง รับออเดอร์ หรือส่งต่อให้ทีม" />
         </section>
 
         <section id="how" className="wrap" style={{ paddingTop: 24, paddingBottom: 72 }}>

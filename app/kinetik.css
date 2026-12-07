@@ -102,3 +102,6 @@
 @keyframes k-out{0%{transform:translate(0,0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate(81px,47px);opacity:0}}
 .k .bar{transform-box:fill-box;transform-origin:bottom;animation:k-grow 4s cubic-bezier(.2,.8,.2,1) infinite;animation-delay:calc(var(--i)*.12s)}
 @media (prefers-reduced-motion:reduce){.k *{animation:none!important;transition:none!important}}
+/* FlowDiagram (@bookchaowalit/ui-flow-diagram) in Kinetik colours; the page is light-only, so this also overrides its dark-mode values */
+.k .fd{--fd-ink:#121212;--fd-mute:#8a887f;--fd-line:#d6d4cc;--fd-acc:#ff6b2c;--fd-box:#ffffff}
+.k .fd .fd-node.on rect{stroke-width:2}
