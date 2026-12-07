@@ -25,7 +25,7 @@ const chatbotFlow: FlowSpec = {
   nodes: [
     { id: 'customer', name: 'ลูกค้า', col: 0, row: 1, icon: Users },
     { id: 'line', name: 'LINE OA', col: 1, row: 1, icon: siLine.path, iconColor: `#${siLine.hex}` },
-    { id: 'bot', name: 'แชตบอท', col: 2, row: 1, icon: Bot },
+    { id: 'bot', name: 'แชตบอท', col: 2, row: 1, icon: Bot, shape: 'decision' },
     { id: 'answer', name: 'ตอบทันที', col: 3, row: 0, icon: Zap },
     { id: 'order', name: 'รับออเดอร์', col: 3, row: 1, icon: ShoppingCart },
     { id: 'staff', name: 'ทีมของคุณ', col: 3, row: 2, icon: Headset },
@@ -43,6 +43,8 @@ const chatbotFlow: FlowSpec = {
     { from: 'bot', to: 'order', text: 'สั่งซื้อ' },
     { from: 'bot', to: 'staff', text: 'ส่งต่อคน' },
   ],
+  // What the bot handles by itself, without your team
+  groups: [{ label: 'บอททำเอง', nodes: ['bot', 'answer', 'order'] }],
 };
 
 const marquee = ['แชตบอท LINE OA', 'ระบบจองคิว', 'เว็บไซต์ธุรกิจ', 'แดชบอร์ดยอดขาย', 'งานอัตโนมัติเฉพาะธุรกิจ'];
