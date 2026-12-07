@@ -20,7 +20,8 @@ export function KinetikHeader() {
         <span className="mono" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-.02em' }}>Kinetik</span>
       </Link>
       <nav aria-label="หลัก" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 24px', fontSize: 15, fontWeight: 500 }}>
-        <Link href="/#work" style={{ textDecoration: 'none', padding: '12px 0' }}>งานที่สร้าง</Link>
+        <Link href="/#work" style={{ textDecoration: 'none', padding: '12px 0' }}>บริการ</Link>
+        <Link href="/#work-demo" style={{ textDecoration: 'none', padding: '12px 0' }}>เดโม</Link>
         <Link href="/#how" style={{ textDecoration: 'none', padding: '12px 0' }}>ขั้นตอน</Link>
         <a href="/pricing/" style={{ textDecoration: 'none', padding: '12px 0' }}>ราคา</a>
         <Link href="/#start" className="btn btn-ink">เริ่มโปรเจกต์</Link>

@@ -27,7 +27,7 @@ export default async function CarPage() {
       </header>
       <TvShowroom offers={offers} focusOnLoad={false} backLabel="กลับ" />
       <p className="tv-footer">ชำระเงินบนหน้าของ Stripe · จอรถไม่เก็บข้อมูลบัตร · <a href="/terms/">เงื่อนไขและการคืนเงิน</a></p>
-      <SiteLinks />
+      <SiteLinks showPricing />
     </main>
   );
 }
