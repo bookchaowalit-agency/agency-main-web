@@ -3,7 +3,7 @@ import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
 import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
-import { Bot, Headset, ShoppingCart, Users, Zap } from '@lucide/icons';
+import { Bot, Headset, MessageCircle, Receipt, Reply, ShoppingCart, Users, Zap } from '@lucide/icons';
 import { siLine } from 'simple-icons';
 import { FlowDiagram, type FlowSpec } from '@bookchaowalit/ui-flow-diagram';
 import '@bookchaowalit/ui-flow-diagram/styles.css';
@@ -31,11 +31,17 @@ const chatbotFlow: FlowSpec = {
     { id: 'staff', name: 'ทีมของคุณ', col: 3, row: 2, icon: Headset },
   ],
   steps: [
-    { edges: [['customer', 'line']], text: 'ลูกค้าทักเข้า LINE OA ของร้าน เวลาไหนก็ได้' },
-    { edges: [['line', 'bot']], text: 'แชตบอทอ่านข้อความ แล้วดูว่าเป็นเรื่องอะไร' },
-    { edges: [['bot', 'answer']], text: 'คำถามซ้ำ ๆ เช่น ราคา สี เวลาเปิด บอทตอบเองทันที' },
-    { edges: [['bot', 'order']], text: 'ลูกค้าจะสั่งของ บอทรับออเดอร์ให้ครบในแชต' },
-    { edges: [['bot', 'staff']], text: 'เรื่องที่ต้องใช้คน บอทส่งต่อให้ทีมของคุณ' },
+    { edges: [['customer', 'line']], text: 'ลูกค้าทักเข้า LINE OA ของร้าน เวลาไหนก็ได้', carry: { icon: MessageCircle } },
+    { edges: [['line', 'bot']], text: 'แชตบอทอ่านข้อความ แล้วดูว่าเป็นเรื่องอะไร', carry: { icon: MessageCircle } },
+    { edges: [['bot', 'answer']], text: 'คำถามซ้ำ ๆ เช่น ราคา สี เวลาเปิด บอทตอบเองทันที', carry: { icon: Reply } },
+    { edges: [['bot', 'order']], text: 'ลูกค้าจะสั่งของ บอทรับออเดอร์ให้ครบในแชต', carry: { icon: Receipt } },
+    { edges: [['bot', 'staff']], text: 'เรื่องที่ต้องใช้คน บอทส่งต่อให้ทีมของคุณ', carry: { icon: Headset } },
+  ],
+  // Words on the three lines out of the chatbot, near their arrowheads
+  edgeLabels: [
+    { from: 'bot', to: 'answer', text: 'คำถามซ้ำ' },
+    { from: 'bot', to: 'order', text: 'สั่งซื้อ' },
+    { from: 'bot', to: 'staff', text: 'ส่งต่อคน' },
   ],
 };
 
