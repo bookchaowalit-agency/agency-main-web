@@ -3,6 +3,8 @@ import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
 import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
+import { Bot, Headset, ShoppingCart, Users, Zap } from '@lucide/icons';
+import { siLine } from 'simple-icons';
 import { FlowDiagram, type FlowSpec } from '@bookchaowalit/ui-flow-diagram';
 import '@bookchaowalit/ui-flow-diagram/styles.css';
 import './kinetik.css';
@@ -21,12 +23,12 @@ const services = [
 // How the LINE OA chatbot handles one message; wording follows the service card above.
 const chatbotFlow: FlowSpec = {
   nodes: [
-    { id: 'customer', name: 'ลูกค้า', col: 0, row: 1 },
-    { id: 'line', name: 'LINE OA', col: 1, row: 1 },
-    { id: 'bot', name: 'แชตบอท', col: 2, row: 1 },
-    { id: 'answer', name: 'ตอบทันที', col: 3, row: 0 },
-    { id: 'order', name: 'รับออเดอร์', col: 3, row: 1 },
-    { id: 'staff', name: 'ทีมของคุณ', col: 3, row: 2 },
+    { id: 'customer', name: 'ลูกค้า', col: 0, row: 1, icon: Users },
+    { id: 'line', name: 'LINE OA', col: 1, row: 1, icon: siLine.path, iconColor: `#${siLine.hex}` },
+    { id: 'bot', name: 'แชตบอท', col: 2, row: 1, icon: Bot },
+    { id: 'answer', name: 'ตอบทันที', col: 3, row: 0, icon: Zap },
+    { id: 'order', name: 'รับออเดอร์', col: 3, row: 1, icon: ShoppingCart },
+    { id: 'staff', name: 'ทีมของคุณ', col: 3, row: 2, icon: Headset },
   ],
   steps: [
     { edges: [['customer', 'line']], text: 'ลูกค้าทักเข้า LINE OA ของร้าน เวลาไหนก็ได้' },
