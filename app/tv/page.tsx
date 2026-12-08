@@ -24,7 +24,7 @@ export default async function TvPage() {
       </header>
       <TvShowroom offers={offers} />
       <p className="tv-footer">ชำระเงินบนหน้าของ Stripe ในมือถือ ทีวีไม่เก็บข้อมูลบัตร · <a href="/terms/">เงื่อนไขและการคืนเงิน</a></p>
-      <SiteLinks />
+      <SiteLinks showPricing />
     </main>
   );
 }

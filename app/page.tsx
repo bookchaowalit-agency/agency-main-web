@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react';
+import Image from 'next/image';
 import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
 import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
+import { PointerParallax } from '@/components/pointer-parallax';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
 import { Bot, Headset, MessageCircle, Receipt, Reply, ShoppingCart, Users, Zap } from '@lucide/icons';
 import { siLine } from 'simple-icons';
@@ -117,6 +119,7 @@ export default function HomePage() {
             </div>
             <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน {formatThb(careThb)} (ไม่บังคับ)</p>
             <MotionToggle />
+            <PointerParallax root=".k" />
           </div>
           {/* Static, build-time SVG layers (no user input): parallax on scroll + idle drift. */}
           <div className="stage" aria-hidden="true" dangerouslySetInnerHTML={{ __html: kinetikSceneMarkup }} />
@@ -148,6 +151,27 @@ export default function HomePage() {
             <p style={{ margin: 0, color: '#3f3e3a', maxWidth: 380 }}>ข้อความหนึ่งข้อความ เดินทางผ่านระบบแบบนี้</p>
           </div>
           <FlowDiagram spec={chatbotFlow} ariaLabel="ลูกค้าทักเข้า LINE OA แชตบอทอ่านข้อความ แล้วตอบเอง รับออเดอร์ หรือส่งต่อให้ทีม" />
+        </section>
+
+        <section id="work-demo" className="wrap demo-feature" aria-labelledby="demo-title">
+          <div className="demo-copy">
+            <h2 id="demo-title">ลองสรุปยอดขาย</h2>
+            <p>รวม CSV หน้าร้านและออนไลน์ สลับวันเพื่อตรวจยอดสุทธิ ดูแถวที่ไม่นับยอด และคัดลอกข้อความสรุปสำหรับ LINE</p>
+            <p className="demo-note">ใช้ข้อมูลสังเคราะห์ ข้อความตัวอย่างอยู่ในเบราว์เซอร์</p>
+            <div className="demo-actions">
+              <a href="/demos/sales-summary.html" className="btn btn-ink">เปิดเดโมสรุปยอดขาย</a>
+              <a href="/pricing/#sales-dashboard-line-v1-name" className="demo-link">ดูแพ็กเกจแดชบอร์ด</a>
+            </div>
+          </div>
+          <figure className="demo-preview">
+            <Image
+              src="/demos/sales-summary-preview.jpg"
+              width={861}
+              height={653}
+              alt="หน้ารายงานตัวอย่าง แสดงยอดสุทธิและยอดแยกตามช่องทาง พร้อมจำนวนแถวที่ไม่นับ"
+              unoptimized
+            />
+          </figure>
         </section>
 
         <section id="how" className="wrap" style={{ paddingTop: 24, paddingBottom: 72 }}>

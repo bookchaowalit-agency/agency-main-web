@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import HomePage from '@/app/page';
@@ -10,6 +11,7 @@ import IndustryServicePage, { generateStaticParams as industryParams } from '@/a
 import SolutionsPage from '@/app/solutions/page';
 import ProblemServicePage, { generateStaticParams as problemParams } from '@/app/solutions/[problem]/[service]/page';
 import NotFound from '@/app/not-found';
+import PricingPage from '@/app/pricing/page';
 import { agencies, statusCopy } from '@/lib/agency-portfolio';
 import { agencyPseoServices } from '@/lib/agency-pseo';
 
@@ -29,6 +31,24 @@ describe('portfolio pages', () => {
     // Every live offer shows its price range on the home page.
     expect(html).toContain('฿20k–50k');
     expect(html).toContain('฿50k–200k');
+  });
+
+  it('connects the sales dashboard offer to a synthetic demo from home and pricing', () => {
+    const path = '/demos/sales-summary.html';
+    const offer = '/pricing/#sales-dashboard-line-v1-name';
+    const home = renderToString(<HomePage />);
+    const pricing = renderToString(<PricingPage />);
+    const demo = readFileSync(new URL('../public/demos/sales-summary.html', import.meta.url), 'utf8');
+
+    expect(home).toContain('href="/#work-demo"');
+    expect(home).toContain('id="work-demo"');
+    expect(home).toContain(`href="${path}"`);
+    expect(pricing).toContain(`href="${path}"`);
+    expect(pricing).toContain('id="sales-dashboard-line-v1-name"');
+    expect(demo).toContain(`href="${offer}"`);
+    expect(demo).toContain('href="/#work-demo"');
+    expect(demo).toContain('เดโมข้อมูลสังเคราะห์');
+    expect(demo).toContain('content="noindex,nofollow"');
   });
 
   it('home lets visitors pause looping motion and says monthly care is optional', () => {

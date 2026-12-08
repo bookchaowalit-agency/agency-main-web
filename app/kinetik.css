@@ -43,6 +43,18 @@
 .k .card.orange{background:#ff6b2c}
 .k .card h3{margin:0;font-size:24px;line-height:1.3}
 .k .card p{margin:0;font-size:15px;opacity:.85}
+.k .demo-feature{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(24px,5cqi,72px);padding-block:clamp(32px,6cqi,96px);border-block-start:1px solid #d0ccc2;scroll-margin-top:24px}
+.k .demo-copy{display:grid;gap:16px;min-width:0}
+.k .demo-copy h2{text-wrap:balance;font-size:clamp(32px,4.2cqi,56px)}
+.k .demo-copy p{margin:0;max-width:53ch}
+.k .demo-note{color:#57564f;font-size:14px}
+.k .demo-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
+.k .demo-actions .btn{padding-block:8px}
+.k .demo-link{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.k .demo-preview{min-width:0;margin:0;padding:clamp(8px,1.5cqi,20px);background:#f7dfd1;border:1px solid #d0ccc2;border-radius:clamp(12px,2cqi,24px)}
+.k .demo-preview img{display:block;width:100%;height:auto;border-radius:clamp(8px,1cqi,16px)}
+.k .demo-actions a:focus-visible{outline:3px solid #a43c1a;outline-offset:4px}
+@container (max-width:720px){.k .demo-feature{grid-template-columns:minmax(0,1fr)}}
 .k .num{font-family:var(--font-grotesk),sans-serif;font-weight:700;font-size:15px}
 .k .bub{align-self:flex-start;background:#f3f2ee;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;animation:k-pop 6s ease infinite}
 .k .bub.me{align-self:flex-end;background:#ff6b2c;color:#121212;border-radius:16px 16px 4px 16px}
@@ -105,3 +117,8 @@
 /* FlowDiagram (@bookchaowalit/ui-flow-diagram) in Kinetik colours; the page is light-only, so this also overrides its dark-mode values */
 .k .fd{--fd-ink:#121212;--fd-mute:#8a887f;--fd-line:#d6d4cc;--fd-acc:#ff6b2c;--fd-box:#ffffff}
 .k .fd .fd-node.on rect{stroke-width:2}
+/* Pointer parallax: components/pointer-parallax.tsx sets --mx/--my (-1..1) on the root. `translate` is a
+   separate property from `transform`, so the existing drift and scroll animations keep running. */
+.k .stage .lyr{translate:calc(var(--mx,0)*var(--depth,0px)*-1) calc(var(--my,0)*var(--depth,0px)*-1)}
+.k .l-back{--depth:8px}.k .l-mid{--depth:16px}.k .l-front{--depth:30px}
+@media (prefers-reduced-motion:reduce){.k .stage .lyr{translate:none}}
