@@ -117,3 +117,8 @@
 /* FlowDiagram (@bookchaowalit/ui-flow-diagram) in Kinetik colours; the page is light-only, so this also overrides its dark-mode values */
 .k .fd{--fd-ink:#121212;--fd-mute:#8a887f;--fd-line:#d6d4cc;--fd-acc:#ff6b2c;--fd-box:#ffffff}
 .k .fd .fd-node.on rect{stroke-width:2}
+/* Pointer parallax: components/pointer-parallax.tsx sets --mx/--my (-1..1) on the root. `translate` is a
+   separate property from `transform`, so the existing drift and scroll animations keep running. */
+.k .stage .lyr{translate:calc(var(--mx,0)*var(--depth,0px)*-1) calc(var(--my,0)*var(--depth,0px)*-1)}
+.k .l-back{--depth:8px}.k .l-mid{--depth:16px}.k .l-front{--depth:30px}
+@media (prefers-reduced-motion:reduce){.k .stage .lyr{translate:none}}
