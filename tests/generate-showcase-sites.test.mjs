@@ -34,6 +34,41 @@ function checkFonts(site) {
   assert.deepEqual([...referenced].sort(), ['./fonts/NotoSansThai-Variable.woff2', './fonts/NotoSerifThai-Variable.woff2']);
 }
 
+const floorTokenNames = ['--color-bg', '--color-surface', '--color-fg', '--color-fg-muted', '--color-accent', '--color-accent-fg', '--color-border', '--color-focus', '--font-sans', '--font-serif', '--font-mono'];
+const layoutImports = (site) => readFileSync(join(site, 'app', 'layout.tsx'), 'utf8').match(/^import '\.\/[^']+';$/gm);
+
+// ADR-0007 design floor: the palette under the floor's token names, mapped in globals.css, loaded by the layout,
+// documented in DESIGN.md, checked by design-floor.json and the CI job.
+function checkDesignFloor(site, serviceSlug) {
+  const theme = readFileSync(join(site, 'app', 'app-theme.css'), 'utf8');
+  const values = Object.fromEntries([...theme.matchAll(/^\s*(--[\w-]+): ([^;]+);/gm)].map(([, name, value]) => [name, value]));
+  for (const name of floorTokenNames) assert.ok(values[name], `app-theme.css must set ${name}`);
+  assert.match(values['--font-mono'], /monospace, var\(--font-sans-thai\)$/, 'Thai glyphs in mono labels fall through to Noto after the system monospace');
+  assert.deepEqual(layoutImports(site), ["import './design-floor/tokens.css';", "import './app-theme.css';", "import './globals.css';", "import './ux-floor.css';"]);
+
+  const globals = readFileSync(join(site, 'app', 'globals.css'), 'utf8');
+  const root = globals.slice(globals.indexOf(':root {'), globals.indexOf('}', globals.indexOf(':root {')));
+  for (const [local, token] of [['bg', 'color-bg'], ['ink', 'color-fg'], ['muted', 'color-fg-muted'], ['line', 'color-border'], ['panel', 'color-surface'], ['accent', 'color-accent'], ['sans', 'font-sans'], ['serif', 'font-serif'], ['mono', 'font-mono']]) {
+    assert.match(root, new RegExp(`--${local}: var\\(--${token}\\);`), `globals.css maps --${local} to --${token}`);
+  }
+  assert.match(globals, /^body \{[^}]*line-height: var\(--leading-thai\);/m, 'Thai body leading from the floor tokens');
+  assert.match(readFileSync(join(site, 'app', 'ux-floor.css'), 'utf8'), /\.readiness-section h2, \.flow-section h2, [^{]*\{ letter-spacing: normal; line-height: var\(--leading-thai-heading/);
+
+  const floor = JSON.parse(readFileSync(join(site, 'design-floor.json'), 'utf8'));
+  assert.equal(floor.floor, '1.0.0');
+  assert.deepEqual(floor.target, { static: 'out' });
+  assert.deepEqual(floor.routes, ['/', '/services/', `/services/${serviceSlug}/`, { path: '/no-such-page/', status: 404 }]);
+  assert.deepEqual(floor.widths, [320, 375, 390, 768, 1440]);
+  assert.deepEqual(floor.waivers, []);
+  assert.match(readFileSync(join(site, '.github', 'workflows', 'ci.yml'), 'utf8'), /design-floor:\n\s+uses: bookchaowalit\/platform-ci-workflows\/\.github\/workflows\/design-floor\.yml@[0-9a-f]{40}/);
+
+  const design = readFileSync(join(site, 'DESIGN.md'), 'utf8');
+  assert.match(design, /ADR-0007/);
+  assert.match(design, /^## Tokens$/m);
+  for (const name of floorTokenNames.slice(0, 8)) assert.ok(design.includes(`| \`${name}\` | \`${values[name]}\` |`), `DESIGN.md documents ${name} = ${values[name]}`);
+  assert.match(design, /Waivers: ไม่มี/);
+}
+
 function listFiles(directory, root = directory, result = []) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const file = join(directory, entry.name);
@@ -134,6 +169,12 @@ test('showcase tools package local fonts and preserve existing targets', () => {
     assert.equal(sites.length, 14);
     for (const name of sites) checkFonts(join(fixture, name));
     for (const name of sites) checkSiteTemplate(join(fixture, name));
+    for (const name of sites) {
+      const pseo = readFileSync(join(fixture, name, 'lib', 'pseo.ts'), 'utf8');
+      checkDesignFloor(join(fixture, name), pseo.match(/"slug": "([^"]+)"/)[1]);
+    }
+    // Each site gets its own world's palette, not one shared theme.
+    assert.notEqual(readFileSync(join(fixture, 'agency-legal-web', 'app', 'app-theme.css'), 'utf8'), readFileSync(join(fixture, 'agency-energy-web', 'app', 'app-theme.css'), 'utf8'));
     checkOsvExceptions(join(fixture, 'agency-legal-web'));
     checkCleanInstall(join(fixture, 'agency-legal-web'), fixture);
     checkSiteToolchain(join(fixture, 'agency-legal-web'), run);
@@ -149,6 +190,8 @@ test('showcase tools package local fonts and preserve existing targets', () => {
     // Simulate a site from the older base, before the shared UX floor: the migration must bring these back.
     const floorFiles = ['app/ux-floor.css', 'app/design-floor/tokens.css', 'components/site-links.tsx', 'components/lang-text.tsx', 'lib/og-card.ts', 'scripts/og.mjs', 'public/og.png'];
     for (const file of floorFiles) rmSync(join(cyber, file));
+    // Before the design floor the palette sat in globals.css: the migrated layout must not import a missing theme.
+    rmSync(join(cyber, 'app', 'app-theme.css'));
     // Files as a site from the base before og.png had them (templates/site at 3e72174): the extensionless
     // opengraph-image module, tests that import it or expect localhost and a closed robots.txt, and no productionUrl.
     const legacy = join(sourceRoot, 'tests', 'fixtures', 'legacy-site');
@@ -161,6 +204,7 @@ test('showcase tools package local fonts and preserve existing targets', () => {
     assert.equal(migrated.status, 0, migrated.stdout + migrated.stderr);
     checkFonts(cyber);
     for (const file of floorFiles) assert.ok(existsSync(join(cyber, file)), `migration restores ${file}`);
+    assert.ok(!layoutImports(cyber).includes("import './app-theme.css';"), 'no theme file, no theme import');
     assert.ok(!existsSync(join(cyber, 'app', 'opengraph-image.tsx')), 'migration removes the old opengraph-image file');
     assert.match(readFileSync(sitePath, 'utf8'), /"productionUrl": "https:\/\/solo-agency-cyber-security\.vercel\.app",/);
     assert.doesNotMatch(readFileSync(join(cyber, 'tests', 'opengraph.test.tsx'), 'utf8'), /opengraph-image/);
@@ -186,6 +230,7 @@ test('showcase tools package local fonts and preserve existing targets', () => {
     assert.ok(existsSync(join(talent, 'lib', 'og-manifest.json')), 'migration writes the og manifest');
     assert.ok(!existsSync(join(talent, 'app', 'og.png')), 'migration removes the app/og.png route handler');
     assert.ok(existsSync(join(talent, 'public', 'og.png')), 'migration writes the static public/og.png');
+    assert.ok(layoutImports(talent).includes("import './app-theme.css';"), 'migration keeps the theme import of a design-floor site');
     assert.doesNotMatch(readFileSync(join(talent, 'tests', 'opengraph.test.tsx'), 'utf8'), /@\/app\/og\.png\/route/);
     checkSiteToolchain(talent, run);
   } finally {

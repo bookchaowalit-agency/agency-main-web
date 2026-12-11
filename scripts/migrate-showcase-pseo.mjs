@@ -80,7 +80,7 @@ const pseoCss = `
 .pseo-card-dark li { color: var(--inverse-ink); border-color: color-mix(in srgb, var(--inverse-ink) 35%, var(--inverse)); }
 .pseo-card li::before { margin-right: 10px; color: var(--accent); content: '↳'; }
 .pseo-readiness { display: grid; grid-template-columns: minmax(190px, .52fr) minmax(0, 1fr); gap: clamp(28px, 7vw, 118px); align-items: end; padding: 21px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.pseo-readiness > p { max-width: 720px; margin: 0; color: var(--muted); font-family: var(--display); font-size: clamp(20px, 2.5vw, 32px); line-height: 1.4; overflow-wrap: anywhere; }
+.pseo-readiness > p { max-width: 720px; margin: 0; color: var(--muted); font-family: var(--display); font-size: clamp(20px, 2.5vw, 32px); line-height: var(--leading-thai); overflow-wrap: anywhere; }
 .pseo-index-hero { padding: clamp(60px, 9vw, 120px) 0 70px; border-bottom: 1px solid var(--line); }
 .pseo-index-hero h1 { max-width: 770px; margin: 17px 0 0; font-family: var(--display); font-size: clamp(48px, 8vw, 110px); font-weight: 600; letter-spacing: -.07em; line-height: .95; }
 .pseo-index-hero > p { max-width: 680px; margin: 27px 0 0; color: var(--muted); font-size: 17px; line-height: 1.75; }
@@ -113,7 +113,7 @@ function writeText(path, content) {
   writeFileSync(path, content, 'utf8');
 }
 
-async function readSourceModules() {
+export async function readSourceModules() {
   const tempDir = mkdtempSync(join(tmpdir(), 'solo-empire-pseo-'));
   try {
     const portfolioSource = readFileSync(join(baseRepo, 'lib', 'agency-portfolio.ts'), 'utf8');
@@ -138,14 +138,16 @@ function siteConfigTemplate() {
   return templateFile('lib/site-config.ts');
 }
 
-function layoutTemplate() {
+// A site on the design floor (ADR-0007) keeps its palette in app/app-theme.css, loaded right after the vendored
+// tokens; a site from an older base has no such file and still keeps its colours in globals.css.
+function layoutTemplate(hasTheme) {
   return `import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { site } from '@/lib/site';
 import { siteConfig, socialImage } from '@/lib/site-config';
 import './design-floor/tokens.css';
-import './globals.css';
+${hasTheme ? "import './app-theme.css';\n" : ''}import './globals.css';
 import './ux-floor.css';
 
 const notoSansThai = localFont({
@@ -426,7 +428,7 @@ export async function migrateSites({ onlySlugs } = {}) {
     const handUpdates = [];
     migrateLegacyTests(target, handUpdates);
     for (const file of handUpdates) console.warn('Review by hand: ' + join(target, file) + ' still imports a removed social-card module (now public/og.png, lib/og-card.ts).');
-    writeText(join(target, 'app', 'layout.tsx'), layoutTemplate());
+    writeText(join(target, 'app', 'layout.tsx'), layoutTemplate(existsSync(join(target, 'app', 'app-theme.css'))));
     writeText(join(target, 'app', 'services', 'page.tsx'), indexPageTemplate());
     writeText(join(target, 'app', 'services', '[slug]', 'page.tsx'), servicePageTemplate());
     writeText(join(target, 'app', 'sitemap.ts'), sitemapTemplate());
