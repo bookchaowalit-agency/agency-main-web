@@ -472,7 +472,22 @@ for (const agency of agencies) {
   await writeOgPng(target);
   writeText(join(target, 'app', 'layout.tsx'), layoutTemplate());
   writeText(join(target, 'app', 'globals.css'), cssTemplate(site));
-  writeText(join(target, 'app', 'not-found.tsx'), `export default function NotFound() {\n  return <main id="main-content" className="site-main"><section className="story-section"><h1>ไม่พบหน้านี้</h1><p>กลับไปที่หน้า showcase หลักเพื่อดูขอบเขตของ vertical นี้</p></section></main>;\n}\n`);
+  writeText(join(target, 'app', 'not-found.tsx'), `import Link from 'next/link';
+
+export default function NotFound() {
+  return (
+    <main id="main-content" className="site-main">
+      <section className="story-section">
+        <h1>ไม่พบหน้านี้</h1>
+        <div>
+          <p>ลิงก์นี้อาจย้ายหรือไม่มีแล้ว</p>
+          <Link className="primary-link" href="/">กลับหน้าแรก</Link>
+        </div>
+      </section>
+    </main>
+  );
+}
+`);
   writeText(join(target, 'DESIGN.md'), designDoc(site));
   mkdirSync(join(target, '.impeccable'), { recursive: true });
   writeText(join(target, '.impeccable', 'design.json'), JSON.stringify(designJson(site), null, 2) + '\n');

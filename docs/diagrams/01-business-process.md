@@ -1,8 +1,8 @@
 # 01 — Business process (As-Is / To-Be)
 
-agency-main-web คือ baseline เนื้อหาและ generator ของเว็บ agency 14 vertical: เป็น static Next.js export ที่รวมหน้า `/agencies/<slug>`, service, industry และ solution (pSEO pilot) ในเว็บเดียว และเป็นสคริปต์ที่สร้าง/อัปเดต repo `agency-<slug>-web` ของแต่ละ vertical ผู้ใช้คือ owner เท่านั้น; ไม่มี form, API, ฐานข้อมูลหรือข้อมูลลูกค้า
+Kinetik เป็นหน้าแนะนำบริการ หน้าราคา และจุดเริ่มติดต่อของสตูดิโอ ส่วน checkout เดียวกันมี typed content และ generator สำหรับ 14 showcase แยกกัน ผู้ใช้หลักคือผู้สนใจบริการ เจ้าของข้อเสนอ ผู้ดูแลเนื้อหา และผู้ตรวจการเผยแพร่
 
-Last reviewed: 2026-11-28 · commit `36af6bb`
+Last reviewed: 2026-12-02 · commit `43e15f2`
 
 ## As-Is (จากโค้ดวันนี้)
 
@@ -22,22 +22,26 @@ flowchart LR
   GATE -->|yes| PAGE{"pSEO page path in approvedPseoPaths?"}
   PAGE -->|"yes (6 Wave 1 paths)"| IDX["index,follow, listed in sitemap"]
   PAGE -->|"no (other pSEO pages)"| FOLLOW["noindex,follow, not in sitemap"]
-  BUILD -.->|"hosting: registry lists Vercel agency-main-web at agency.bookchaowalit.com, status live (probe 2026-11-12); README/PRODUCT say never deployed"| HOST["Vercel static host agency-main-web (live in registry, state now [ต้องยืนยัน])"]
+  BUILD -.->|"hosting: registry lists agency-main-web and HTTP probe 2026-12-02 returned 200"| HOST["Vercel host from registry (live SHA [ต้องยืนยัน])"]
   VIS["visitor"] --> HOST
+  HOST --> OFFER["Kinetik home and static pricing"]
+  OFFER --> QUOTE["visitor requests scope and reviews the agreed quote"]
+  QUOTE --> EXT["chosen payment link opens external checkout"]
+  OFFER -.->|"working tree preview"| DEMO["browser checks synthetic CSV and downloads a summary"]
   HOST -->|"browser exception"| DSN{"NEXT_PUBLIC_SENTRY_DSN set?"}
   DSN -->|"yes"| SENTRY["scrubEvent drops request, user, breadcrumbs, extra, frame vars, non-platform contexts; strips ?query and #k=v words from message (a bare #word stays); strips ?query/#hash from tags, file names; SDK client reports/sessions are not passed through scrubEvent"]
-  DSN -->|"no (README: no DSN anywhere)"| NONE["nothing sent"]
+  DSN -->|"no DSN configured for build"| NONE["nothing sent"]
 ```
 
-Sources: `.github/workflows/ci.yml`, `scripts/generate-showcase-sites.mjs`, `scripts/migrate-showcase-pseo.mjs`, `lib/site-config.ts`, `lib/pseo-indexing.ts`, `app/sitemap.ts`, `app/robots.ts`, `lib/sentry.ts`, `README.md`, `PRODUCT.md`, `docs/pseo-pilot.md`, `docs/pseo-indexing-and-links-plan.md`
+Sources: `app/page.tsx`, `app/pricing/page.tsx`, `lib/offers.ts`, `docs/delivery/role-actions.md`, `.github/workflows/ci.yml`, `scripts/generate-showcase-sites.mjs`, `scripts/migrate-showcase-pseo.mjs`, `lib/site-config.ts`, `lib/pseo-indexing.ts`, `app/sitemap.ts`, `app/robots.ts`, `lib/sentry.ts`, `README.md`, `PRODUCT.md`, `docs/pseo-pilot.md`, `docs/pseo-indexing-and-links-plan.md`
 
 ข้อเท็จจริงจากโค้ดและเอกสาร:
 
 - `approvedPseoPaths` ใน `lib/pseo-indexing.ts` มี 6 path (Wave 1, owner อนุมัติ 2026-11-07) เป็น fail-closed: pSEO page ใหม่เป็น noindex และไม่อยู่ใน sitemap จนกว่าจะเพิ่ม path ในรายการนั้น แม้เปิด global flag แล้ว
-- `ci.yml` ไม่มี deploy step แต่รัน `npm run check` ซึ่งลงท้ายด้วย `npm run build` (static export) จึงมี build ใน CI เพื่อตรวจเท่านั้น; การ deploy ไม่อยู่ใน workflow. หลักฐานเรื่อง hosting ขัดกัน: `README.md` / `PRODUCT.md` บอกว่า repo นี้ไม่มี Vercel project และไม่ถูก deploy, `docs/pseo-indexing-and-links-plan.md` (O1, 2026-11-07) บอกว่า Vercel project `agency-main-web` deploy ด้วย CLI ที่ `agency.bookchaowalit.com` โดยยังไม่ตั้ง `NEXT_PUBLIC_SITE_INDEXABLE`, และทะเบียนกลาง (`repository-catalog/registries/vercel-projects.yaml`, `interface-coverage.yaml` ผลตรวจ production 2026-11-12) ระบุ project/URL เดียวกันและสถานะ `live`; วิธี deploy และสถานะล่าสุด/ค่า env [ต้องยืนยัน] จาก Vercel
+- `ci.yml` ทำ local-equivalent build เพื่อตรวจโค้ด ส่วนหน้า Kinetik และหน้าราคาบนโดเมนในทะเบียนตอบ HTTP 200 วันที่ 2 ธันวาคม 2026 การตรวจ HTTP ไม่ระบุ deployment SHA หรือค่าตัวแปรของ production
 - generator ไม่เขียนทับ directory เดิม (throw) และ sibling 14 repo ถูกปรับด้วยมือใน batch b-website ไม่ได้สร้างจาก generator (README)
 - `scrubEvent` (`lib/sentry.ts`) ตัด request, user, breadcrumbs, extra, vars ใน stack frame และ context ที่ไม่ใช่ platform; ตัด ?query และคำ `#key=value` ออกจาก message ตามรูปแบบที่ตรวจจับได้ (คำ `#fragment` เดี่ยวที่ไม่มี `=` ยังอยู่) และตัด ?query/#hash จาก tag, ชื่อไฟล์ (ไม่ได้ตัดข้อความ error ส่วนอื่น); ครอบเฉพาะ error event: `sentryOptions()` ไม่ได้ปิด client report/session ของ Browser SDK ซึ่งไม่ผ่าน `beforeSend` [ต้องยืนยัน] จาก SDK ที่ติดตั้ง
-- Sentry เชื่อมแต่ไม่ทำงานถ้าไม่มี DSN; README บอกว่าไม่มี DSN ที่ไหนเลย แต่ถ้า project บน Vercel มีจริงต้องตรวจ [ต้องยืนยัน]
+- Sentry เริ่มทำงานเมื่อ build มี DSN การตั้งค่า DSN บน production **[ต้องยืนยัน]** จากเจ้าของ release
 
 ## To-Be (docs/pseo-indexing-and-links-plan.md)
 
@@ -79,8 +83,10 @@ Sources: `docs/pseo-indexing-and-links-plan.md`, `docs/pseo-pilot.md` §Measurem
 | G8 | pSEO Wave 2 (10 หน้า) และ Wave 3 ยังไม่เริ่ม → ขยายเมื่อ Wave 1 indexed และมี impressions | blocked | claude | `docs/pseo-indexing-and-links-plan.md` §Phase 2 (รอ G2) |
 | G9 | ไม่มีแผนงานเขียน backlink/case study ในโค้ด → ทำ Phase 3 (case study, README backlinks ใน public repos) | todo | claude | `docs/pseo-indexing-and-links-plan.md` §Phase 3, §Next actions |
 
+ดู [ขั้นตอนตามบทบาท](../delivery/role-actions.md) สำหรับผู้เข้าชม เจ้าของข้อเสนอ ผู้ดูแลเนื้อหา QA และเจ้าของ release
+
 ## Open questions
 
-- repo นี้ deploy ด้วยวิธีใดและ commit ไหนอยู่บน production: README/PRODUCT บอก "never deployed", แผน pSEO และทะเบียนกลางบอก Vercel project `agency-main-web` + `agency.bookchaowalit.com` สถานะ live (ดูจาก Vercel เท่านั้น แล้วแก้เอกสารที่ผิด)
+- เจ้าของ release ใช้ขั้นตอนเผยแพร่ใดและ SHA ใดกำลังให้บริการ บันทึกหลังตรวจจากแพลตฟอร์มที่ได้รับอนุญาต
 - `NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_SITE_INDEXABLE` บน production ตั้งไว้ค่าอะไร
 - `docs/pseo-indexing-and-links-plan.md` ยังเขียนสถานะ per-record `indexable` flag เป็นแผน ขณะที่โค้ดใช้ `approvedPseoPaths` แทน (G1)

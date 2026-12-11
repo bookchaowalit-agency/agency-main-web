@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kinetik · เดโมสรุปยอดขาย</title>
+<style>
+:root{color-scheme:light;--paper:#f3f2ee;--white:#fff;--ink:#161613;--gray:#5b5850;--line:#d0ccc2;--orange:#bd4219;--pale:#f8e2d8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;line-height:1.6}
+main{max-width:1100px;margin:auto;padding:clamp(1rem,5vw,3.5rem)}
+header{display:grid;gap:.65rem;margin-bottom:2.15rem}.brand{font-size:1.12rem;letter-spacing:-.035em;font-weight:800;width:max-content;border-bottom:3px solid var(--orange)}
+h1,h2,p{margin:0}h1{font-size:clamp(2.4rem,7vw,5.2rem);line-height:1.05;letter-spacing:-.055em}h2{font-size:clamp(1.25rem,3vw,1.6rem);line-height:1.2;margin-bottom:.55rem}.intro,.hint,.note{color:var(--gray)}.intro{max-width:62ch}.status{width:fit-content;background:var(--pale);padding:.14rem .65rem;font-size:.84rem;font-weight:650}
+.grid{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(260px,1fr);gap:1.4rem;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);padding:clamp(.85rem,2.6vw,1.4rem);min-width:0}
+label{font-size:.88rem;font-weight:720;display:block;margin-bottom:.3rem}select,button,a.download{font:inherit;min-height:44px;padding:.42rem .68rem;border:1px solid var(--line);background:var(--white);color:var(--ink);text-decoration:none}
+button,a.download{cursor:pointer;display:inline-flex;align-items:center}.primary{background:var(--ink);color:white}
+a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}a:hover,button:hover{text-decoration:underline}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:1rem 0}
+.summary div{background:var(--paper);padding:.65rem .75rem;min-width:0}.summary dt{font-size:.78rem;color:var(--gray)}.summary dd{font-size:clamp(1.15rem,4vw,2rem);line-height:1.2;font-weight:740;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:.89rem}caption{text-align:left;font-weight:680;margin:.15rem 0 .35rem}th,td{padding:.46rem .2rem;border-bottom:1px solid var(--line);text-align:left}th:nth-child(n+2),td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:.65rem 1rem}.filters>div{min-width:0}.filters select{max-width:100%}details{margin-top:1rem}summary{cursor:pointer;font-weight:650;padding:.55rem 0}.source-rows th:last-child,.source-rows td:last-child{text-align:left}.source-rows td:first-child{overflow-wrap:anywhere}.note{font-size:.82rem;margin-top:.62rem}.downloads{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
+textarea{margin:.75rem 0 .35rem;display:block;width:100%;min-height:260px;resize:vertical;background:var(--paper);border:1px solid var(--line);color:var(--ink);font:inherit;padding:.7rem}
+footer{margin-top:1.45rem;color:var(--gray);font-size:.87rem}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span class="brand">Kinetik</span>
+<h1>สรุปยอดขายสองช่องทาง</h1>
+<p class="intro">ดูยอดหน้าร้านและออนไลน์จาก CSV คนละรูปแบบ สลับวันเพื่อเทียบยอดสุทธิ แล้วดูตัวอย่างข้อความสรุปที่เจ้าของร้านจะได้รับ</p>
+<p class="status">เดโมข้อมูลสังเคราะห์</p>
+</header>
+<div class="grid">
+<section class="panel" aria-labelledby="report-title">
+<h2 id="report-title">รายงานประจำวัน</h2>
+<div class="filters">
+<div>
+<label for="scenario">ชุดข้อมูลตัวอย่าง</label>
+<select id="scenario">
+<option value="standard">ข้อมูลปกติ</option>
+<option value="mixed">ข้อมูลที่มีแถวผิดปกติ</option>
+</select>
+</div>
+<div>
+<label for="day">เลือกวัน</label>
+<select id="day">
+<option value="">รวมทุกวัน</option>
+<option value="2026-11-28">28 พ.ย. 2026</option>
+<option value="2026-11-29">29 พ.ย. 2026</option>
+<option value="2026-11-30">30 พ.ย. 2026</option>
+</select>
+</div>
+</div>
+<dl class="summary">
+<div><dt>ยอดสุทธิ (บาท)</dt><dd id="net">–</dd></div>
+<div><dt>รายการขาย</dt><dd id="sales">–</dd></div>
+</dl>
+<table>
+<caption>ยอดตามช่องทาง (บาท)</caption>
+<thead><tr><th scope="col">ช่องทาง</th><th scope="col">รับเงิน</th><th scope="col">คืนเงิน</th><th scope="col">สุทธิ</th></tr></thead>
+<tbody id="breakdown"></tbody>
+</table>
+<p id="check" class="note" role="status"></p>
+<details id="audit">
+<summary id="audit-label">ตรวจรายการต้นทาง</summary>
+<table class="source-rows">
+<caption>รายละเอียดที่นำมาคิดยอด</caption>
+<thead><tr><th scope="col">รหัสและบรรทัด CSV</th><th scope="col">ผลต่อยอด (บาท)</th><th scope="col">ผลตรวจ</th></tr></thead>
+<tbody id="audit-rows"></tbody>
+</table>
+</details>
+<div class="downloads">
+<a class="download" id="source-pos" download="kinetik-pos-sample.csv">CSV หน้าร้าน</a>
+<a class="download" id="source-web" download="kinetik-web-sample.csv">CSV ออนไลน์</a>
+<a class="download" id="summary-file" download="kinetik-daily-summary.csv">CSV สรุป</a>
+</div>
+</section>
+<section class="panel" aria-labelledby="message-title">
+<h2 id="message-title">ตัวอย่างข้อความ LINE</h2>
+<p class="hint">เลือกวันเพื่อดูข้อความสรุปตามยอดในรายงาน</p>
+<textarea id="message" readonly aria-label="ตัวอย่างข้อความสรุป" spellcheck="false"></textarea>
+<button class="primary" type="button" id="copy">คัดลอกข้อความ</button>
+<p id="copy-status" class="note" role="status"></p>
+</section>
+</div>
+<footer>เดโมอ่านเฉพาะ CSV ตัวอย่างที่ฝังในหน้านี้ ผลคำนวณและข้อความตัวอย่างอยู่ในเบราว์เซอร์ ไม่มีการส่งข้อความไปยัง LINE</footer>
+</main>
+<script>
+'use strict';
+const posCsv=['receipt,date,amount_thb,state','POS-01,2026-11-28,1350,paid','POS-02,2026-11-28,980,paid','POS-03,2026-11-29,1700,paid','POS-04,2026-11-29,200,refunded','POS-05,2026-11-30,1960,paid','POS-06,2026-11-30,600,cancelled'].join('\n');
+const onlineCsv=['payment_date,order_code,status,total_satang','2026-11-28,WEB-01,COMPLETE,215000','2026-11-28,WEB-02,REFUND,50000','2026-11-29,WEB-03,COMPLETE,70000','2026-11-29,WEB-04,CANCELLED,40000','2026-11-30,WEB-05,COMPLETE,130000','2026-11-30,WEB-06,COMPLETE,69000'].join('\n');
+const channel=['หน้าร้าน','ออนไลน์'];
+const statusNames={paid:'รับเงิน',refunded:'คืนเงิน',cancelled:'ยกเลิก'};
+const onlineStatuses={COMPLETE:'paid',REFUND:'refunded',CANCELLED:'cancelled'};
+const sources=[
+ { label:channel[0], original:posCsv, changes:['POS-03,2026-11-29,1700,paid','POS-BAD,2026-11-29,missing,paid'],
+   read:([code,day,raw,status])=>({code,day,raw,status}), scale:100, amountPattern:/^\d+(\.\d{1,2})?$/ },
+ { label:channel[1], original:onlineCsv, changes:['2026-11-29,WEB-BAD,PENDING,7000'],
+   read:([day,code,status,raw])=>({code,day,raw,status:onlineStatuses[status]}), scale:1, amountPattern:/^\d+$/ },
+];
+function inspectSource(source,csv){
+ const processed=new Set();
+ return csv.split('\n').slice(1).map((line,index)=>{
+   const row=source.read(line.split(','));
+   const amount=Math.round(Number(row.raw)*source.scale);
+   let issue='';
+   if(processed.has(line)) issue='แถวซ้ำ';
+   else if(!source.amountPattern.test(row.raw)||!Number.isSafeInteger(amount)) issue='จำนวนเงินไม่ถูกต้อง';
+   else if(!Object.hasOwn(statusNames,row.status)) issue='สถานะไม่รองรับ';
+   if(!issue) processed.add(line);
+   return {...row,amount,issue,channel:source.label,line:index+2};
+ });
+}
+const n=new Intl.NumberFormat('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2});
+const money=(satang)=>n.format(satang/100);
+const $=id=>document.getElementById(id);
+const file=(str)=>'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+str);
+function render(){
+ const day=$('day').value;
+ const mixed=$('scenario').value==='mixed';
+ const datasets=sources.map(source=>mixed?[source.original,...source.changes].join('\n'):source.original);
+ $('source-pos').href=file(datasets[0]);
+ $('source-web').href=file(datasets[1]);
+ const included=sources.flatMap((source,index)=>inspectSource(source,datasets[index])).filter(row=>!day||day===row.day);
+ const rejected=included.filter(row=>row.issue);
+ const accepted=included.filter(row=>!row.issue);
+ const result=channel.map(name=>{
+   const selected=accepted.filter(row=>row.channel===name);
+   const paid=selected.filter(row=>row.status==='paid');
+   const refunded=selected.filter(row=>row.status==='refunded');
+   const total=rows=>rows.reduce((sum,row)=>sum+row.amount,0);
+   const gross=total(paid);
+   const refund=total(refunded);
+   return {name,gross,refund,net:gross-refund,sales:paid.length};
+ });
+ const net=result.reduce((sum,row)=>sum+row.net,0);
+ const sales=result.reduce((sum,row)=>sum+row.sales,0);
+ const excluded=accepted.filter(row=>row.status==='cancelled').length;
+ const selection=$('day').selectedOptions[0].textContent;
+ $('net').textContent=money(net);
+ $('sales').textContent=n.format(sales);
+ $('check').textContent=`อ่าน ${included.length} แถว · ยกเลิก ${excluded} รายการ · ไม่คิดยอด ${rejected.length} แถวที่ผิดปกติ`;
+ $('audit-label').textContent=`ตรวจรายการต้นทาง (${included.length} แถว)`;
+ $('audit-rows').replaceChildren(...included.map(row=>{
+   const result=row.issue ? `ไม่คิดยอด · ${row.issue}` : statusNames[row.status];
+   const delta=row.issue || row.status==='cancelled' ? '–' : money(row.status==='refunded'?-row.amount:row.amount);
+   return tableRow([`${row.code} · ${row.channel} บรรทัด ${row.line}`,delta,result]);
+ }));
+ $('breakdown').replaceChildren(...result.map(row=>tableRow([row.name,money(row.gross),money(row.refund),money(row.net)])));
+ $('message').value=[
+   `[ตัวอย่าง] สรุปยอดขาย · ${selection}`,
+   `ยอดสุทธิ ${money(net)} บาท จากยอดขาย ${sales} รายการ`,
+   '',
+   ...result.map(row=>`${row.name} ${money(row.net)} บาท`),
+   '',
+   `ตัดรายการยกเลิก ${excluded} รายการ · แถวผิดปกติ ${rejected.length} แถว`,
+ ].join('\n');
+ $('summary-file').href=file(['channel,gross_thb,refund_thb,net_thb,sales',...result.map(row=>[row.name,row.gross/100,row.refund/100,row.net/100,row.sales].join(','))].join('\n'));
+ $('copy-status').textContent='';
+}
+function tableRow(values){
+ const row=document.createElement('tr');
+ for(const value of values){
+   const cell=document.createElement('td');
+   cell.textContent=value;
+   row.append(cell);
+ }
+ return row;
+}
+$('day').addEventListener('change',render);
+$('scenario').addEventListener('change',()=>{
+ $('audit').open=$('scenario').value==='mixed';
+ render();
+});
+$('copy').addEventListener('click',async()=>{
+ try{
+   await navigator.clipboard.writeText($('message').value);
+   $('copy-status').textContent='คัดลอกข้อความแล้ว';
+ }catch{
+   $('message').focus();
+   $('message').select();
+   $('copy-status').textContent='เลือกข้อความให้แล้ว ใช้คำสั่งคัดลอกของอุปกรณ์';
+ }
+});
+render();
+</script>
+</body>
+</html>

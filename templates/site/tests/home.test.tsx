@@ -48,6 +48,8 @@ describe('service pages', () => {
 
   it('renders the service index and the not-found page', () => {
     expect(renderToString(<ServicesPage />)).toContain(esc(pseoService.title));
-    expect(renderToString(<NotFound />)).toContain('ไม่พบหน้านี้');
+    const html = renderToString(<NotFound />);
+    expect(html).toContain('ไม่พบหน้านี้');
+    expect(html).toMatch(/<a\b[^>]*\bhref="\/"[^>]*>กลับหน้าแรก<\/a>/);
   });
 });

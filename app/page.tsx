@@ -98,7 +98,10 @@ export default function HomePage() {
         <section id="work" className="wrap" style={{ paddingTop: 96, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 36 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
             <h2>ห้าระบบ<br />ที่ธุรกิจขอบ่อยที่สุด</h2>
-            <p style={{ margin: 0, color: '#3f3e3a', maxWidth: 380 }}>เลือกหนึ่งอย่างที่กินเวลาทีมมากที่สุด เริ่มจากตรงนั้น แล้วค่อยต่อยอด</p>
+            <div style={{ display: 'grid', gap: 12, maxWidth: 380, justifyItems: 'start' }}>
+              <p style={{ margin: 0, color: '#3f3e3a' }}>เลือกหนึ่งอย่างที่กินเวลาทีมมากที่สุด เริ่มจากตรงนั้น แล้วค่อยต่อยอด</p>
+              <a href="/demos/sales-summary.html" className="btn btn-line">ลองเดโมสรุปยอดจาก CSV <span aria-hidden="true">→</span></a>
+            </div>
           </div>
           <div className="bento">
             {services.map((service, i) => (
