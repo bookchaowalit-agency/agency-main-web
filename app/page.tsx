@@ -118,15 +118,19 @@ export default function HomePage() {
               <a href="/pricing/" className="btn btn-line">ดูราคา</a>
             </div>
             <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน {formatThb(careThb)} (ไม่บังคับ)</p>
-            <MotionToggle />
             <PointerParallax root=".k" />
           </div>
-          {/* Static, build-time SVG layers (no user input): parallax on scroll + idle drift. */}
-          <div className="stage" aria-hidden="true" dangerouslySetInnerHTML={{ __html: kinetikSceneMarkup }} />
+          <div className="stage-wrap">
+            {/* Static, build-time SVG layers (no user input): parallax on scroll + idle drift. */}
+            <div className="stage" aria-hidden="true" dangerouslySetInnerHTML={{ __html: kinetikSceneMarkup }} />
+            <MotionToggle />
+          </div>
         </section>
 
-        <div className="marquee" aria-hidden="true">
-          <div>{[...marquee, ...marquee].map((item, i) => <span key={`${item}-${i}`}>{item}</span>)}</div>
+        <div className="marquee-clip" aria-hidden="true">
+          <div className="marquee">
+            <div>{[...marquee, ...marquee].map((item, i) => <span key={`${item}-${i}`}>{item}</span>)}</div>
+          </div>
         </div>
 
         <section id="work" className="wrap" style={{ paddingTop: 96, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 36 }}>

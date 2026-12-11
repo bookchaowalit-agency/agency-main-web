@@ -32,7 +32,7 @@ body { margin: 0; color: var(--ink); background: var(--bg); font-family: var(--s
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.skip-link { position: fixed; z-index: 50; top: 8px; left: 8px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 980px; color: var(--dark-text); background: var(--dark); transform: translateY(-150%); }
+.skip-link { position: fixed; z-index: 50; top: 8px; left: 8px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 980px; color: var(--dark-text); background: var(--dark); transform: translateY(calc(-100% - 16px)); }
 .skip-link:focus { transform: translateY(0); }
 
 /* Header: thin translucent bar, like apple.com's global nav. */

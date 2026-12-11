@@ -4,7 +4,8 @@
 .k a{color:inherit}
 .k .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .k:not([data-motion-ready]) *,.k:not([data-motion-ready]) *::before,.k:not([data-motion-ready]) *::after,.k[data-motion="paused"] *,.k[data-motion="paused"] *::before,.k[data-motion="paused"] *::after{animation-play-state:paused!important}
-.k .motion-toggle{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid #121212;border-radius:999px;background:transparent;color:#121212;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.k .stage-wrap{position:relative;justify-self:center;width:100%;max-width:620px}
+.k .motion-toggle{position:absolute;top:0;right:0;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1.5px solid #121212;border-radius:999px;background:#f3f2ee;color:#121212;font:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer}
 .k .motion-toggle:focus-visible{outline:3px solid #ff6b2c;outline-offset:2px}
 .k .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
 .k .mono{font-family:var(--font-grotesk),var(--font-sans-thai),sans-serif}
@@ -34,7 +35,8 @@
 @keyframes k-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes k-spin{to{transform:rotate(360deg)}}
 @keyframes k-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-.k .marquee{background:#121212;color:#f3f2ee;overflow:hidden;white-space:nowrap;transform:rotate(-2deg);margin:24px -20px;padding:18px 0;border-block:3px solid #ff6b2c}
+.k .marquee-clip{overflow:hidden;padding:40px 0;margin:-16px 0}
+.k .marquee{background:#121212;color:#f3f2ee;overflow:hidden;white-space:nowrap;transform:rotate(-2deg);margin:0 -20px;padding:18px 0;border-block:3px solid #ff6b2c}
 .k .marquee div{display:inline-flex;gap:40px;animation:k-marq 26s linear infinite;font-size:clamp(22px,2.4cqi,34px);font-weight:800}
 .k .marquee div>span::after{content:"✦";color:#ff6b2c;margin-left:40px}
 @keyframes k-marq{to{transform:translateX(-50%)}}
@@ -82,10 +84,11 @@
 .k .pc{background:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;transition:border-color .2s,transform .3s}
 .k .pc:hover{border-color:#121212;transform:translateY(-4px)}
 .k .pc strong{font-family:var(--font-grotesk),var(--font-sans-thai),sans-serif;font-size:26px;line-height:1.2}
-.k .badge{position:relative;width:160px;height:160px;flex:none}
+.k .badge{position:relative;width:160px;height:160px;flex:none;overflow:hidden}
 .k .badge svg{width:100%;height:100%;animation:k-spin 14s linear infinite}
 .k .badge span{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#ff6b2c}
-@container (min-width:900px){.k .bento{grid-template-columns:repeat(3,1fr)}.k .bento .card:first-child{grid-row:span 2}}
+.k .bento .card:nth-child(5){grid-column:1 / -1}
+@container (min-width:900px){.k .bento{grid-template-columns:repeat(3,1fr)}.k .bento .card:nth-child(5){grid-column:span 2}}
 @media (max-height:720px){.k .step{position:relative;top:auto!important}}
 .k:not([data-motion-ready]) .motion-toggle{visibility:hidden}
 @container (max-width:600px){.k .chip{font-size:12px;padding:8px 10px}.k .step{padding:28px}.k .badge{width:120px;height:120px}}
@@ -116,10 +119,16 @@
 @keyframes k-out{0%{transform:translate(0,0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate(81px,47px);opacity:0}}
 .k .bar{transform-box:fill-box;transform-origin:bottom;animation:k-grow 4s cubic-bezier(.2,.8,.2,1) infinite;animation-delay:calc(var(--i)*.12s)}
 @media (prefers-reduced-motion:reduce){.k *{animation:none!important;transition:none!important}}
-/* FlowDiagram (@bookchaowalit/ui-flow-diagram) in Kinetik colours; the page is light-only, so this also overrides its dark-mode values.
-   --fd-mute is also the step text: #66655d is 5.23:1 on #f3f2ee and 5.86:1 on white (ADR-0007 contrast). */
-.k .fd{--fd-ink:#121212;--fd-mute:#66655d;--fd-line:#d6d4cc;--fd-acc:#ff6b2c;--fd-box:#ffffff}
+/* FlowDiagram (@bookchaowalit/ui-flow-diagram) in Kinetik colours; the page is light-only, so this also overrides its dark-mode values */
+.k .fd{--fd-ink:#121212;--fd-mute:#6e6c64;--fd-line:#8a887f;--fd-acc:#ff6b2c;--fd-box:#ffffff}
 .k .fd .fd-node.on rect{stroke-width:2}
+/* Legibility: labels of non-selected nodes are #6e6c64 (5.3:1 on white, 4.7:1 on the page); lines #8a887f (3.5:1, non-text 3:1).
+   Text sizes raised; a selected edge word uses the darker accent #a43c1a for text. */
+.k .fd .fd-node > text{font-size:16px}
+.k .fd .fd-node > .fd-note{font-size:13px}
+.k .fd .fd-elabel{font-size:14px}
+.k .fd .fd-group > text{font-size:14px}
+.k .fd .fd-elabel.on{fill:#a43c1a}
 /* Pointer parallax: components/pointer-parallax.tsx sets --mx/--my (-1..1) on the root. `translate` is a
    separate property from `transform`, so the existing drift and scroll animations keep running. */
 .k .stage .lyr{translate:calc(var(--mx,0)*var(--depth,0px)*-1) calc(var(--my,0)*var(--depth,0px)*-1)}
