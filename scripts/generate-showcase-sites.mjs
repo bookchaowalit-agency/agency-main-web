@@ -159,28 +159,121 @@ const designBySlug = {
   },
 };
 
+// Design floor (ADR-0007) values per site, kept out of `design` so lib/site.ts stays as the sites have it.
+// The palette is `design.colors` mapped to the floor's token names; `muted` replaces a muted colour that missed
+// 4.5:1 on the panel, `accentFg` is the text colour on an accent fill. `focus` is the focus ring: 'ink' (ux-floor.css
+// falls back to --ink) or 'accent' (written as --focus, with --accent-text for the accent used as text).
+// cyber-security and talent keep the Noto faces here: their brand faces (and thai-font waivers) were added by hand.
+const floorTokensBySlug = {
+  talent: { accentFg: '#f8f0e7', focus: 'ink' },
+  'cyber-security': { accentFg: '#07110f', focus: 'accent', accentText: '#6cf1bf' },
+  technology: { muted: '#446373', accentFg: '#edf8fb', focus: 'ink' },
+  'governance-risk': { muted: '#5b5f59', accentFg: '#faf7ed', focus: 'accent', accentText: '#87531d' },
+  'transactions-corporate-finance': { accentFg: '#101923', focus: 'accent', accentText: '#c8f34b' },
+  'industrial-infrastructure': { muted: '#525a55', accentFg: '#f1eee4', focus: 'ink', accentText: '#904123', accentTextUse: { en: 'the field-manual stamp', th: 'เช่นตราประทับ field manual' } },
+  'science-deep-tech': { muted: '#4f6a74', accentFg: '#102d40', focus: 'ink' },
+  legal: { muted: '#6d5660', accentFg: '#f7efe4', focus: 'ink' },
+  'investment-asset-management': { muted: '#566659', accentFg: '#14342a', focus: 'ink' },
+  healthcare: { muted: '#4f6d6b', accentFg: '#173e3d', focus: 'ink' },
+  'real-estate': { muted: '#605147', accentFg: '#f5eee4', focus: 'ink' },
+  energy: { accentFg: '#121714', focus: 'accent', accentText: '#f4c744' },
+  'defense-aerospace': { accentFg: '#1b2521', focus: 'accent', accentText: '#da8477' },
+  'insurance-risk-transfer': { accentFg: '#201832', focus: 'accent', accentText: '#ec83d1' },
+};
+
+// WCAG 2.2 contrast ratio, rounded as DESIGN.md writes it (12.53, 7.4).
+function contrast(a, b) {
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return Number(((hi + 0.05) / (lo + 0.05)).toFixed(2));
+}
+
+function floorTokens(site) {
+  const c = site.design.colors;
+  const f = floorTokensBySlug[site.slug];
+  const t = {
+    bg: c.bg, surface: c.panel, fg: c.ink, muted: f.muted ?? c.muted, accent: c.accent, accentFg: f.accentFg, border: c.line,
+    focus: f.focus === 'accent' ? c.accent : c.ink, focusIsInk: f.focus !== 'accent', accentText: f.accentText, accentTextUse: f.accentTextUse,
+  };
+  // Fail before writing a site the design-floor CI job would reject.
+  const below = [
+    ['ink on bg', contrast(t.fg, t.bg), 4.5], ['muted on bg', contrast(t.muted, t.bg), 4.5], ['muted on panel', contrast(t.muted, t.surface), 4.5],
+    ['focus on bg', contrast(t.focus, t.bg), 3],
+    ...(t.accentText ? [['accent text on bg', contrast(t.accentText, t.bg), 4.5], ['accent text on panel', contrast(t.accentText, t.surface), 4.5]] : []),
+  ].filter(([, ratio, min]) => ratio < min);
+  if (below.length) throw new Error(site.slug + ' misses the design floor contrast: ' + below.map(([what, ratio, min]) => `${what} ${ratio}:1 < ${min}:1`).join(', '));
+  return t;
+}
+
+function appThemeCss(site) {
+  const t = floorTokens(site);
+  const extra = !t.accentText ? '' : t.focusIsInk
+    ? `  /* Accent as text (${t.accentTextUse.en}) >= 4.5:1 on --bg and --panel; --accent itself is ${contrast(t.accent, t.bg)}:1 on --bg. */\n  --accent-text: ${t.accentText};\n`
+    : `  /* 2026-11-18 review: focus ring/lines >= 3:1 on --bg; accent as text >= 4.5:1 on --bg and --panel. */\n  --focus: ${t.focus};\n  --accent-text: ${t.accentText};\n`;
+  return `/*
+ * ${site.name} visual world (${site.design.material}), expressed in the design-floor token names.
+ * Loaded after design-floor/tokens.css, which stays an unchanged copy (ADR-0007).
+ */
+
+:root {
+  --color-bg: ${t.bg};
+  --color-surface: ${t.surface};
+  --color-fg: ${t.fg};
+  --color-fg-muted: ${t.muted};
+  --color-accent: ${t.accent};
+  --color-accent-fg: ${t.accentFg};
+  --color-border: ${t.border};
+  --color-focus: ${t.focus};${t.focusIsInk ? ' /* the focus ring is --ink: ux-floor.css falls back to it */' : ''}
+
+  /* next/font/local exposes the renamed Noto faces as these variables. */
+  --font-sans: var(--font-sans-thai), Arial, sans-serif;
+  --font-serif: var(--font-serif-thai), Georgia, "Times New Roman", serif;
+  /* The original mono stack for Latin; Thai glyphs the monospace font lacks fall through to the Thai face
+     after it, not to an OS font. */
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace, var(--font-sans-thai);
+${extra}}
+`;
+}
+
+// The floor checker's config: the home page, the service index and page the pSEO migration writes, and a 404.
+function designFloorJson(service) {
+  return `{
+  "floor": "1.0.0",
+  "public": true,
+  "target": { "static": "out" },
+  "routes": ["/", "/services/", ${JSON.stringify(`/services/${service.slug}/`)}, { "path": "/no-such-page/", "status": 404 }],
+  "widths": [320, 375, 390, 768, 1440],
+  "waivers": []
+}
+`;
+}
+
 const artifactData = (site) => JSON.stringify(site, null, 2);
 
 function cssTemplate(site) {
   const c = site.design.colors;
-  return `:root {
-  --bg: ${c.bg};
-  --ink: ${c.ink};
-  --muted: ${c.muted};
-  --line: ${c.line};
-  --panel: ${c.panel};
-  --accent: ${c.accent};
+  return `/* Visual world values live in app-theme.css under the design-floor token names. */
+:root {
+  --bg: var(--color-bg);
+  --ink: var(--color-fg);
+  --muted: var(--color-fg-muted);
+  --line: var(--color-border);
+  --panel: var(--color-surface);
+  --accent: var(--color-accent);
   --inverse: ${c.inverse};
   --inverse-ink: ${c.inverseInk};
-  --sans: var(--font-sans-thai), Arial, sans-serif;
-  --serif: var(--font-serif-thai), Georgia, 'Times New Roman', serif;
-  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --sans: var(--font-sans);
+  --serif: var(--font-serif);
+  --mono: var(--font-mono);
   --display: var(--serif);
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; color: var(--ink); background: var(--bg); font-family: var(--sans); }
+body { margin: 0; color: var(--ink); background: var(--bg); font-family: var(--sans); line-height: var(--leading-thai); }
 ::selection { color: var(--inverse-ink); background: var(--accent); }
 a { color: inherit; }
 .skip-link { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 9px 12px; color: var(--inverse-ink); background: var(--inverse); transform: translateY(-160%); }
@@ -267,7 +360,7 @@ a { color: inherit; }
 .dealroom-bars { display: flex; align-items: end; gap: 12px; height: 126px; padding: 25px 12px 0; border-bottom: 1px solid var(--line); }.dealroom-bars i { display: block; flex: 1; min-width: 16px; background: var(--accent); }.dealroom-bars i:nth-child(1) { height: 35%; }.dealroom-bars i:nth-child(2) { height: 61%; }.dealroom-bars i:nth-child(3) { height: 48%; }.dealroom-bars i:nth-child(4) { height: 84%; }.dealroom-bars i:nth-child(5) { height: 70%; }.artifact-dealroom small { margin-top: 16px; }
 .artifact-fieldmanual { padding: 22px; border: 1px solid var(--ink); background: var(--bg); }.fieldmanual-stamp { display: inline-block; padding: 8px 12px; color: var(--accent); border: 1px solid var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 700; line-height: 1.1; letter-spacing: .1em; transform: rotate(-4deg); }.fieldmanual-route { display: flex; gap: 0; align-items: center; margin-top: 60px; }.fieldmanual-route i { position: relative; display: block; width: 25%; height: 9px; border-top: 1px solid var(--ink); }.fieldmanual-route i::after { position: absolute; top: -5px; right: -3px; width: 8px; height: 8px; border: 1px solid var(--accent); background: var(--bg); content: ''; }.artifact-fieldmanual strong { margin-top: 31px; font-family: var(--mono); font-size: 12px; letter-spacing: .05em; }.artifact-fieldmanual small { margin-top: 11px; }
 .artifact-labnote { border: 1px solid var(--accent); background: var(--bg); }.lab-orbit { position: absolute; top: 50%; left: 50%; display: block; border: 1px solid var(--line); border-radius: 50%; transform: translate(-50%, -50%); }.orbit-one { width: 235px; height: 120px; transform: translate(-50%, -50%) rotate(28deg); }.orbit-two { width: 235px; height: 120px; transform: translate(-50%, -50%) rotate(-28deg); }.lab-node { position: absolute; width: 13px; height: 13px; background: var(--accent); border-radius: 50%; }.lab-node-a { top: 23%; left: 25%; }.lab-node-b { right: 20%; bottom: 26%; }.lab-node-c { top: 46%; left: 48%; background: var(--ink); }.artifact-labnote strong { position: absolute; bottom: 40px; left: 20px; font-family: var(--mono); font-size: 11px; }.artifact-labnote small { position: absolute; bottom: 20px; left: 20px; }
-.artifact-chambers { display: grid; place-items: center; border: 1px solid var(--accent); background: var(--bg); text-align: center; }.chambers-seal { display: grid; place-items: center; width: 88px; height: 88px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-family: var(--display); font-size: 54px; }.chambers-rule { width: 60%; height: 1px; margin-top: 27px; background: var(--accent); }.artifact-chambers strong { margin-top: 24px; font-family: var(--display); font-size: 21px; letter-spacing: -.04em; }.artifact-chambers small { margin-top: 12px; }
+.artifact-chambers { display: grid; place-items: center; border: 1px solid var(--accent); background: var(--bg); text-align: center; }.chambers-seal { display: grid; place-items: center; width: 88px; height: 88px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-family: var(--display); font-size: 54px; }.chambers-rule { width: 60%; height: 1px; margin-top: 27px; background: var(--accent); }.artifact-chambers strong { margin-top: 24px; font-family: var(--display); font-size: 21px; letter-spacing: normal; }.artifact-chambers small { margin-top: 12px; }
 .artifact-capitalledger { padding: 21px; border: 1px solid var(--accent); background: var(--bg); }.ledger-head { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 15px; border-bottom: 2px solid var(--accent); }.ledger-head strong { font-family: var(--display); font-size: 16px; }.ledger-head span { color: var(--muted); font-family: var(--mono); font-size: 9px; }.ledger-row { display: grid; grid-template-columns: 30px 1fr 60px; gap: 12px; align-items: center; min-height: 49px; border-bottom: 1px solid var(--line); }.ledger-row span, .ledger-row i { color: var(--muted); font-family: var(--mono); font-size: 9px; font-style: normal; }.ledger-row strong { font-size: 13px; font-weight: 600; }.ledger-row i { height: 3px; background: var(--accent); }.artifact-capitalledger small { margin-top: 17px; }
 .artifact-clinical { display: flex; flex-direction: column; justify-content: center; padding: 20px; border: 1px solid var(--accent); background: var(--bg); }.clinical-pulse { display: flex; align-items: center; height: 115px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }.clinical-pulse i { display: block; width: 20%; height: 1px; background: var(--accent); }.clinical-pulse i:nth-child(2) { height: 54px; border-right: 1px solid var(--accent); transform: skewX(-24deg); }.clinical-pulse i:nth-child(3) { height: 1px; }.clinical-pulse i:nth-child(4) { height: 37px; border-left: 1px solid var(--accent); transform: skewX(24deg); }.artifact-clinical strong { margin-top: 28px; font-family: var(--mono); font-size: 11px; letter-spacing: .05em; }.artifact-clinical small { margin-top: 11px; }
 .artifact-architectural { border: 1px solid var(--ink); background: var(--bg); }.plan-room { position: absolute; display: grid; place-items: center; border: 1px solid var(--accent); color: var(--muted); font-family: var(--mono); font-size: 10px; }.room-one { top: 15%; left: 11%; width: 42%; height: 34%; }.room-two { top: 15%; right: 11%; width: 27%; height: 57%; }.room-three { bottom: 16%; left: 11%; width: 42%; height: 24%; }.plan-door { position: absolute; top: 49%; left: 51%; width: 14%; height: 1px; background: var(--accent); }.artifact-architectural strong { position: absolute; right: 19px; bottom: 22px; font-family: var(--mono); font-size: 10px; }
@@ -323,6 +416,7 @@ import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { site } from '@/lib/site';
 import './design-floor/tokens.css';
+import './app-theme.css';
 import './globals.css';
 import './ux-floor.css';
 
@@ -394,7 +488,35 @@ function agentsFile(site) {
 }
 
 function designDoc(site) {
-  return `# ${site.name} — ${site.design.world}\n\n## Visual authority\n\nเว็บนี้เป็น public showcase แบบ static สำหรับ ${site.name} และใช้ visual world เฉพาะของ vertical นี้: ${site.design.material}\n\n## First viewport\n\nหน้าแรกเริ่มด้วย promise ที่อธิบายการตัดสินใจที่ช่วยได้ ต่อด้วย thesis, working artifact, buyer/offer/status signal และ CTA ไปยัง scope ที่มีจริง\n\n## Signature artifact\n\n${site.design.artifactCaption}\n\nArtifact ใช้ geometry ที่อธิบายภาษาของ vertical นี้และทำหน้าที่เป็น evidence loom: buyer → problem → offer → readiness\n\n## Boundaries\n\nสถานะ commercial คือ ${site.status} / ${site.stage}; URL นี้เป็น showcase เท่านั้น ไม่ใช่หลักฐานว่ามีลูกค้า agency, ไม่รับข้อมูลลูกค้า, ไม่ใช่คำแนะนำ regulated และไม่เปลี่ยนงาน freelance/client เดิมให้เป็น agency traction\n\n## Quality floor\n\nรักษา Thai glyphs ด้วย Noto Sans Thai/Noto Serif Thai, visible focus, skip link, 390px responsive layout, reduced-motion behavior และ contrast ที่อ่านได้จริง ห้ามเติม client claims, testimonials, pricing, credentials, lead form หรือ backend โดยไม่มี approval และ evidence\n`;
+  return `# ${site.name} — ${site.design.world}\n\n## Visual authority\n\nเว็บนี้เป็น public showcase แบบ static สำหรับ ${site.name} และใช้ visual world เฉพาะของ vertical นี้: ${site.design.material}\n\n## First viewport\n\nหน้าแรกเริ่มด้วย promise ที่อธิบายการตัดสินใจที่ช่วยได้ ต่อด้วย thesis, working artifact, buyer/offer/status signal และ CTA ไปยัง scope ที่มีจริง\n\n## Signature artifact\n\n${site.design.artifactCaption}\n\nArtifact ใช้ geometry ที่อธิบายภาษาของ vertical นี้และทำหน้าที่เป็น evidence loom: buyer → problem → offer → readiness\n\n## Boundaries\n\nสถานะ commercial คือ ${site.status} / ${site.stage}; URL นี้เป็น showcase เท่านั้น ไม่ใช่หลักฐานว่ามีลูกค้า agency, ไม่รับข้อมูลลูกค้า, ไม่ใช่คำแนะนำ regulated และไม่เปลี่ยนงาน freelance/client เดิมให้เป็น agency traction\n\n## Quality floor\n\nใช้ design floor 1.0.0 ตาม [ADR-0007](https://github.com/bookchaowalit/architecture-docs/blob/main/docs/architecture/decisions/ADR-0007-central-design-floor-and-tokens.md) (WCAG 2.2 AA): Noto Sans Thai/Noto Serif Thai, ข้อความไทยไม่ใช้ letter-spacing ติดลบ, line-height ของ body ไทย ≥ 1.6 และ heading ≥ 1.3, visible focus, skip link, target ≥ 24px, ไม่มี horizontal scroll ที่ 320/375/390/768/1440 และ reduced-motion ตรวจด้วย \`design-floor.json\` + \`check.mjs\` ส่วนแถวที่ต้องตรวจด้วยคนต้อง sign off ใน ux-review\n\nContent policy ยังอยู่ที่นี่ ไม่ได้อยู่ใน floor: ห้ามเติม client claims, testimonials, pricing, credentials, lead form หรือ backend โดยไม่มี approval และ evidence\n\n${tokensSection(site)}`;
+}
+
+// The Tokens section of DESIGN.md: each value of app/app-theme.css with the contrast it has.
+function tokensSection(site) {
+  const t = floorTokens(site);
+  const focus = t.focusIsInk
+    ? `focus ring ใช้ \`--ink\` ตาม ux-floor.css, ${contrast(t.focus, t.bg)}:1 บนพื้นหลัง (เกณฑ์ ≥ 3:1)`
+    : `focus ring และเส้น ${contrast(t.focus, t.bg)}:1 บนพื้นหลัง (เกณฑ์ ≥ 3:1)`;
+  const accentText = !t.accentText ? '' : `\`--accent-text\` \`${t.accentText}\` (สีเน้นเมื่อใช้เป็นตัวอักษร${t.accentTextUse ? ' ' + t.accentTextUse.th : ''}) ${contrast(t.accentText, t.bg)}:1 บนพื้นหลัง, ${contrast(t.accentText, t.surface)}:1 บน panel${t.focusIsInk ? ` แทน \`--accent\` ที่ได้แค่ ${contrast(t.accent, t.bg)}:1` : ''}\n\n`;
+  return `## Tokens
+
+Vendored \`app/design-floor/tokens.css\` (header \`css-vars\` 1.0.0, แก้ไม่ได้) ค่าของ visual world นี้อยู่ใน \`app/app-theme.css\`:
+
+| Token | ค่า | หมายเหตุ |
+|---|---|---|
+| \`--color-bg\` | \`${t.bg}\` | พื้นหลัง (\`--bg\`) |
+| \`--color-surface\` | \`${t.surface}\` | panel (\`--panel\`) |
+| \`--color-fg\` | \`${t.fg}\` | ตัวอักษรหลัก (\`--ink\`) ${contrast(t.fg, t.bg)}:1 บนพื้นหลัง |
+| \`--color-fg-muted\` | \`${t.muted}\` | ตัวอักษรรอง (\`--muted\`) ${contrast(t.muted, t.bg)}:1 บนพื้นหลัง, ${contrast(t.muted, t.surface)}:1 บน panel |
+| \`--color-accent\` | \`${t.accent}\` | สีเน้น (\`--accent\`) |
+| \`--color-accent-fg\` | \`${t.accentFg}\` | ตัวอักษรบนพื้นสีเน้น ${contrast(t.accentFg, t.accent)}:1 (ยังไม่มีหน้าไหนใช้) |
+| \`--color-border\` | \`${t.border}\` | เส้น (\`--line\`) |
+| \`--color-focus\` | \`${t.focus}\` | ${focus} |
+| \`--font-sans\` / \`--font-serif\` | Noto Sans Thai / Noto Serif Thai ผ่าน \`next/font/local\` | |
+| \`--font-mono\` | SFMono / Consolas / Liberation Mono / monospace ของระบบ แล้วต่อด้วย Noto Sans Thai | ตัวไทยในป้าย mono ใช้ Noto เมื่อ monospace ของระบบไม่มีตัวไทย ซึ่งเป็นกรณีปกติ |
+
+${accentText}Dark mode: ไม่มี (visual world นี้มีธีมเดียว) Waivers: ไม่มี
+`;
 }
 
 function designJson(site) {
@@ -418,7 +540,7 @@ function writeText(path, content) {
 }
 
 const agencies = await readAgencies();
-const missing = agencies.filter((agency) => !designBySlug[agency.slug]).map((agency) => agency.slug);
+const missing = agencies.filter((agency) => !designBySlug[agency.slug] || !floorTokensBySlug[agency.slug]).map((agency) => agency.slug);
 if (missing.length) throw new Error('Missing design direction for: ' + missing.join(', '));
 
 for (const agency of agencies) {
@@ -471,6 +593,7 @@ for (const agency of agencies) {
   writeText(join(target, 'lib', 'site.ts'), `export const site = ${artifactData(site)} as const;\n`);
   await writeOgPng(target);
   writeText(join(target, 'app', 'layout.tsx'), layoutTemplate());
+  writeText(join(target, 'app', 'app-theme.css'), appThemeCss(site));
   writeText(join(target, 'app', 'globals.css'), cssTemplate(site));
   writeText(join(target, 'app', 'not-found.tsx'), `export default function NotFound() {\n  return <main id="main-content" className="site-main"><section className="story-section"><h1>ไม่พบหน้านี้</h1><p>กลับไปที่หน้า showcase หลักเพื่อดูขอบเขตของ vertical นี้</p></section></main>;\n}\n`);
   writeText(join(target, 'DESIGN.md'), designDoc(site));
@@ -480,6 +603,12 @@ for (const agency of agencies) {
   writeText(join(target, 'docs', 'verification', 'README.md'), `# Verification\n\nหลักฐานการตรวจ build และ browser ของ ${site.name} จะถูกบันทึกที่นี่หลังสร้าง artifact รอบแรก\n`);
 }
 
-const { migrateSites } = await import('./migrate-showcase-pseo.mjs');
+const { migrateSites, readSourceModules } = await import('./migrate-showcase-pseo.mjs');
 await migrateSites({ onlySlugs: agencies.map((agency) => agency.slug) });
+// The migration has checked that every agency has its pSEO service; the floor checks that page too.
+const { services } = await readSourceModules();
+for (const agency of agencies) {
+  const service = services.find((candidate) => candidate.agencySlug === agency.slug);
+  writeText(join(outputRoot, 'agency-' + agency.slug + '-web', 'design-floor.json'), designFloorJson(service));
+}
 console.log('Generated and migrated ' + agencies.length + ' independent agency showcase repositories under ' + outputRoot);
