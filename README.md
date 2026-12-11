@@ -167,7 +167,8 @@ Android TV / Google TV) and needs no app store listing:
 - Works without JavaScript (old TV engines such as Tizen 6.5 / Chromium 85 may not run the bundle). Each card
   links to `#qr-<id>`, its QR screen is in the exported HTML, and CSS `:target` shows it; the browser's Back
   returns to the grid. The QR screens come before the grid in the DOM, and `.tv-dialog:target ~ *` hides
-  everything after the open one, so even without JavaScript Tab cannot reach the cards behind it. With JavaScript, the remote's arrows move between the cards (`moveFocus`, using the
+  everything after the open one, so even without JavaScript Tab cannot reach the cards behind it. With JavaScript, focus stays with the browser on load (Tab starts at the skip link, ADR-0007 floor), the remote's
+  first arrow or OK lands on the first card, and the arrows move between the cards (`moveFocus`, using the
   columns as drawn, no wrap), Back (Escape, Backspace, Tizen 10009, webOS 461) closes a QR screen, and focus
   stays inside it (the grid is `inert`, Tab wraps; arrows step through Back and the action links).
 - Nobody pays on the TV. The viewer scans a QR code with a phone and pays or asks for a quote there. Each QR
@@ -202,8 +203,8 @@ horizontal overflow, offers and QR codes open with taps. Known gaps:
 `/car` is the smart car channel, for the browser on a car's centre screen while parked: Tesla, and Android
 Automotive cars with a browser app. Car browsers lock or limit themselves while driving, and the page also
 says "ใช้งานเมื่อจอดรถเท่านั้น".
-- It reuses the `/tv` grid (`TvShowroom`), driven by touch. `focusOnLoad={false}` keeps the screen free of a
-  focus ring until it is touched, and the close link says "กลับ" (a car has no remote).
+- It reuses the `/tv` grid (`TvShowroom`), driven by touch. Like `/tv`, it shows no focus ring until the
+  screen is used, and the close link says "กลับ" (a car has no remote).
 - Tapping a card opens its QR screen (works without JavaScript via `#qr-<id>` and `:target`). The driver or a
   passenger scans it with a phone, or taps the links to open Stripe or LINE on the car screen.
 - Links are tagged `client_reference_id=car_c` (`qrOffers('car', CAR_REF)`). Tap targets are 56–64 px.
@@ -254,7 +255,8 @@ Legion Go (Chrome, Firefox or Steam's browser), and PlayStation's built-in web v
 - It is the `/tv` grid driven by a controller. `components/gamepad-bridge.tsx` polls the Gamepad API
   (only pads reporting the standard mapping; other devices' button numbers mean other things) and turns it into the grid's keys:
   - the D-pad or the left stick move, repeating while held;
-  - A / Cross clicks the focused card or link;
+  - A / Cross clicks the focused card or link; on a fresh page, where nothing has focus yet, it shows the
+    first card, like the remote's OK;
   - B / Circle is Back.
 - On Xbox Edge it sets `navigator.gamepadInputEmulation = 'gamepad'`, so the pad drives the page instead of
   a mouse cursor. A keyboard or the console's own cursor works too.
@@ -263,6 +265,9 @@ Legion Go (Chrome, Firefox or Steam's browser), and PlayStation's built-in web v
 Checked 2026-11-30 in headless Chromium with a simulated standard gamepad at 1280×800 and 1920×1080:
 - D-pad right then down focused the 6th card, and A opened its QR screen.
 - Right moved to the payment link, and B closed the screen and refocused the card.
+
+Since 2026-12-11 the page no longer focuses the first card on load (the skip link comes first, ADR-0007), so
+the first press only shows the first card: right then down now ends on the 5th card.
 
 Known gaps:
 - Nintendo Switch has no browser.

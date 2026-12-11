@@ -49,6 +49,8 @@ export function tvKeyAction(
     footerIndex?: number;
     footerCount?: number;
     lastCard?: number;
+    /** Nothing on the page has focus yet (document.body), as on a fresh load. */
+    nothingFocused?: boolean;
     /** On a QR screen: which of its controls (Back, then each action link) has focus, and how many there are. */
     dialogIndex?: number;
     dialogCount?: number;
@@ -66,6 +68,8 @@ export function tvKeyAction(
     }
     return null;
   }
+  // OK (Enter) while nothing has focus does what the first arrow does, so the first press of either shows a card.
+  if (event.key === 'Enter' && state.nothingFocused) return { type: 'focus', index: state.lastCard ?? 0 };
   if (!isRemoteArrow(event.key)) return null;
   const footerCount = state.footerCount ?? 0;
   const footerIndex = state.footerIndex ?? -1;
@@ -76,15 +80,21 @@ export function tvKeyAction(
     const next = Math.min(footerCount - 1, Math.max(0, footerIndex + (event.key === 'ArrowRight' ? 1 : -1)));
     return { type: 'footer', index: next };
   }
-  const current = Math.max(state.focusIndex, 0);
+  // No card has focus yet (the page leaves focus to the browser on load, so Tab starts at the skip link): the
+  // first arrow lands on the card the visitor was last on, the first card at the start.
+  if (state.focusIndex < 0) return { type: 'focus', index: state.lastCard ?? 0 };
+  const current = state.focusIndex;
   const next = moveFocus(current, event.key, state.count, state.columns);
   // Down from the last row continues to the footer links, so the remote can reach them too.
   const lastRow = Math.floor((state.count - 1) / state.columns);
-  if (event.key === 'ArrowDown' && state.focusIndex >= 0 && next === current && Math.floor(current / state.columns) === lastRow && footerCount > 0) {
+  if (event.key === 'ArrowDown' && next === current && Math.floor(current / state.columns) === lastRow && footerCount > 0) {
     return { type: 'footer', index: 0 };
   }
   return { type: 'focus', index: next };
 }
+
+/** `lang="en"` only for an all-Latin label: some eyebrows are Thai ("SEO รายเดือน (ตัดบัตร)"). */
+const latinLang = (text: string) => (/[\u0E00-\u0E7F]/.test(text) ? undefined : 'en');
 
 /** One offer's QR screen (hidden until its #qr-<id> is the URL hash). */
 export function TvDialog({ offer, backLabel = 'กลับ (ปุ่ม Back)' }: { offer: TvOffer; backLabel?: string }) {
@@ -92,7 +102,7 @@ export function TvDialog({ offer, backLabel = 'กลับ (ปุ่ม Back)'
   return (
     <section id={id} className="tv-dialog" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
       <div className="tv-dialog-text">
-        <p className="tv-eyebrow" lang="en">{offer.eyebrow}</p>
+        <p className="tv-eyebrow" lang={latinLang(offer.eyebrow)}>{offer.eyebrow}</p>
         <h2 id={`${id}-title`}>{offer.title}</h2>
         <p className="tv-summary">{offer.summary}</p>
         <p className="tv-price">{offer.price}</p>
@@ -115,8 +125,9 @@ export function TvDialog({ offer, backLabel = 'กลับ (ปุ่ม Back)'
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
-/** focusOnLoad: the TV puts focus on the first card for the remote; a car touch screen shows no ring until touched. */
-export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: readonly TvOffer[]; focusOnLoad?: boolean; backLabel?: string }) {
+/** Focus stays with the browser on load, so Tab starts at the skip link (ADR-0007 floor) and a touch screen shows no
+ * ring until it is used; the remote's first arrow or OK lands on the first card (tvKeyAction). */
+export function TvShowroom({ offers, backLabel }: { offers: readonly TvOffer[]; backLabel?: string }) {
   const gridRef = useRef<HTMLUListElement>(null);
   const lastCard = useRef(0);
   const openedFromGrid = useRef(false);
@@ -134,6 +145,9 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
     const nav = { back: () => window.history.back(), replace: (hash: string) => window.location.replace(hash) };
     const sync = () => {
       const dialog = openDialog();
+      // Only a QR screen closing returns focus to its card: other hash changes (the skip link's #main-content,
+      // say) leave focus where the browser put it.
+      const closed = !dialog && wasOpen.current;
       // Opened after the first sync = the visitor pressed a card here; opened on load = a direct link.
       if (dialog && !wasOpen.current) openedFromGrid.current = grid.dataset.ready === '1';
       wasOpen.current = Boolean(dialog);
@@ -142,8 +156,8 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
       if (dialog) {
         lastCard.current = Math.max(0, offers.findIndex((o) => qrId(o.id) === dialog.id));
         dialog.querySelector<HTMLElement>('.tv-close')?.focus();
-      } else if (focusOnLoad || grid.dataset.ready === '1') {
-        cards()[lastCard.current]?.focus();
+      } else if (closed) {
+        cards()[lastCard.current]?.focus(); // back from a QR screen: return to its card
       }
     };
 
@@ -164,6 +178,7 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
           footerIndex: footer.indexOf(active as HTMLAnchorElement),
           footerCount: footer.length,
           lastCard: lastCard.current,
+          nothingFocused: !active || active === document.body,
           dialogIndex: focusables.indexOf(active as HTMLElement),
           dialogCount: focusables.length,
         },
@@ -202,7 +217,7 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('click', onClick);
     };
-  }, [offers, focusOnLoad]);
+  }, [offers]);
 
   return (
     <>
@@ -213,7 +228,7 @@ export function TvShowroom({ offers, focusOnLoad = true, backLabel }: { offers: 
         {offers.map((item) => (
           <li key={item.id}>
             <a className="tv-card" href={`#${qrId(item.id)}`}>
-              <span className="tv-eyebrow" lang="en">{item.eyebrow}</span>
+              <span className="tv-eyebrow" lang={latinLang(item.eyebrow)}>{item.eyebrow}</span>
               <span className="tv-title">{item.title}</span>
               <span className="tv-price">{item.price}</span>
               <span className="tv-note">{item.note}</span>

@@ -59,7 +59,7 @@ export default async function WatchPage() {
         ))}
       </ul>
       <p className="watch-hint">ชำระบนหน้าของ Stripe · <a href="/terms/">เงื่อนไขและการคืนเงิน</a></p>
-      <SiteLinks />
+      <SiteLinks showPricing />
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import HomePage from '@/app/page';
@@ -10,6 +11,7 @@ import IndustryServicePage, { generateStaticParams as industryParams } from '@/a
 import SolutionsPage from '@/app/solutions/page';
 import ProblemServicePage, { generateStaticParams as problemParams } from '@/app/solutions/[problem]/[service]/page';
 import NotFound from '@/app/not-found';
+import PricingPage from '@/app/pricing/page';
 import { agencies, statusCopy } from '@/lib/agency-portfolio';
 import { agencyPseoServices } from '@/lib/agency-pseo';
 
@@ -31,12 +33,31 @@ describe('portfolio pages', () => {
     expect(html).toContain('฿50k–200k');
   });
 
-  it('home lets visitors pause looping motion and says monthly care is optional', () => {
+  it('connects the sales dashboard offer to a synthetic demo from home and pricing', () => {
+    const path = '/demos/sales-summary.html';
+    const offer = '/pricing/#sales-dashboard-line-v1-name';
+    const home = renderToString(<HomePage />);
+    const pricing = renderToString(<PricingPage />);
+    const demo = readFileSync(new URL('../public/demos/sales-summary.html', import.meta.url), 'utf8');
+
+    expect(home).toContain('href="/#work-demo"');
+    expect(home).toContain('id="work-demo"');
+    expect(home).toContain(`href="${path}"`);
+    expect(pricing).toContain(`href="${path}"`);
+    expect(pricing).toContain('id="sales-dashboard-line-v1-name"');
+    expect(demo).toContain(`href="${offer}"`);
+    expect(demo).toContain('href="/#work-demo"');
+    expect(demo).toContain('เดโมข้อมูลสังเคราะห์');
+    expect(demo).toContain('content="noindex,nofollow"');
+  });
+
+  it('home lets visitors pause looping motion from a labelled control on the visual, and says monthly care is optional', () => {
     const html = renderToString(<HomePage />);
-    expect(html).toMatch(/<button type="button" class="motion-toggle">/);
+    // Icon button placed after the hero visual (outside its aria-hidden box), named for screen readers.
+    expect(html).toMatch(/<\/div><button type="button" class="motion-toggle" aria-label="หยุดภาพเคลื่อนไหว"/);
+    expect(html).toContain('class="stage-wrap"');
     // The label names the action (pause or play), so the button must not also report a pressed state.
     expect(html).not.toContain('aria-pressed');
-    expect(html).toContain('หยุดภาพเคลื่อนไหว');
     expect(html).toContain('ไม่บังคับ');
     expect(html).toContain('50% ของราคาเริ่มต้น');
   });
@@ -119,5 +140,52 @@ describe('house of brands: no page links the personal site', () => {
       expect(html).not.toMatch(hub);
       expect(html).toContain('href="/privacy"');
     }
+  });
+});
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe('Kinetik home layout and legibility', () => {
+  const css = readFileSync(new URL('../app/kinetik.css', import.meta.url), 'utf8');
+  const globals = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+
+  it('clips the rotated marquee inside its own box so it does not overflow the viewport', () => {
+    const html = renderToString(<HomePage />);
+    expect(html).toContain('class="marquee-clip"');
+    expect(css).toMatch(/\.marquee-clip\{overflow:hidden/);
+  });
+
+  it('keeps the skip link fully above the viewport until it is focused', () => {
+    // The link is 44px tall at top 8px; moving it up by its height plus 16px keeps its bottom edge above 0.
+    expect(globals).toMatch(/\.skip-link \{[^}]*top: 8px;[^}]*transform: translateY\(calc\(-100% - 16px\)\); \}/);
+    expect(globals).toMatch(/\.skip-link:focus \{ transform: translateY\(0\); \}/);
+  });
+
+  it('does not stretch the LINE OA card over two rows; the fifth card spans two columns instead', () => {
+    expect(css).not.toMatch(/grid-row:\s*span 2/);
+    expect(css).toMatch(/\.bento \.card:nth-child\(5\)\{grid-column:span 2\}/);
+  });
+
+  it('gives diagram labels 4.5:1 and lines 3:1 contrast on the node box and the page', () => {
+    const vars = /\.k \.fd\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    const pick = (name: string) => new RegExp(`--${name}:(#[0-9a-f]{6})`, 'i').exec(vars)?.[1] ?? '';
+    const mute = pick('fd-mute');
+    const line = pick('fd-line');
+    const box = pick('fd-box');
+    expect(contrast(mute, box)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(mute, '#f3f2ee')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(line, box)).toBeGreaterThanOrEqual(3);
+    const selected = /\.k \.fd \.fd-elabel\.on\{fill:(#[0-9a-f]{6})\}/i.exec(css)?.[1] ?? '';
+    expect(contrast(selected, box)).toBeGreaterThanOrEqual(4.5);
   });
 });

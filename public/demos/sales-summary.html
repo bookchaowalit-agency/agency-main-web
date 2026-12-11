@@ -22,6 +22,8 @@ table{border-collapse:collapse;width:100%;font-size:.89rem}caption{text-align:le
 .filters{display:flex;flex-wrap:wrap;gap:.65rem 1rem}.filters>div{min-width:0}.filters select{max-width:100%}details{margin-top:1rem}summary{cursor:pointer;font-weight:650;padding:.55rem 0}.source-rows th:last-child,.source-rows td:last-child{text-align:left}.source-rows td:first-child{overflow-wrap:anywhere}.note{font-size:.82rem;margin-top:.62rem}.downloads{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
 textarea{margin:.75rem 0 .35rem;display:block;width:100%;min-height:260px;resize:vertical;background:var(--paper);border:1px solid var(--line);color:var(--ink);font:inherit;padding:.7rem}
 footer{margin-top:1.45rem;color:var(--gray);font-size:.87rem}
+footer nav{display:flex;flex-wrap:wrap;gap:.35rem 1.3rem;margin-top:.65rem}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:.18em}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -86,7 +88,13 @@ footer{margin-top:1.45rem;color:var(--gray);font-size:.87rem}
 <p id="copy-status" class="note" role="status"></p>
 </section>
 </div>
-<footer>เดโมอ่านเฉพาะ CSV ตัวอย่างที่ฝังในหน้านี้ ผลคำนวณและข้อความตัวอย่างอยู่ในเบราว์เซอร์ ไม่มีการส่งข้อความไปยัง LINE</footer>
+<footer>
+<p>เดโมอ่านเฉพาะ CSV ตัวอย่างที่ฝังในหน้านี้ ผลคำนวณและข้อความตัวอย่างอยู่ในเบราว์เซอร์ ไม่มีการส่งข้อความไปยัง LINE</p>
+<nav aria-label="กลับไปเลือกบริการ">
+<a href="/#work-demo">กลับไปหน้าบริการ</a>
+<a href="/pricing/#sales-dashboard-line-v1-name">ดูแพ็กเกจแดชบอร์ด</a>
+</nav>
+</footer>
 </main>
 <script>
 'use strict';

@@ -47,6 +47,7 @@ export default function PricingPage() {
                 <p className="eyebrow" lang="en">{offer.name}</p>
                 <h3 id={`${offer.id}-name`}>{offer.thaiName}</h3>
                 <p className="price-summary">{offer.summary}</p>
+                {offer.id === 'sales-dashboard-line-v1' && <a className="text-link" href="/demos/sales-summary.html">เปิดเดโมสรุปยอดขาย</a>}
                 <p className="price-main"><span>เริ่มต้น</span> {formatThb(offer.fromThb)}</p>
                 <p className="price-range">สูงสุดราว {formatThb(offer.toThb)} ตามขอบเขต</p>
                 <div className="price-actions">
