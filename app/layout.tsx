@@ -3,6 +3,8 @@ import { offersFeed } from '@/lib/offers-feed';
 import { offersJsonText, offersVersion } from '@/lib/offers-version';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import './design-floor/tokens.css';
+import './app-theme.css';
 import './globals.css';
 import { PwaRegister } from '@/components/pwa-register';
 import { siteConfig, socialCard } from '@/lib/site-config';

@@ -24,7 +24,7 @@ export default async function SpeakerPage() {
         <h1>เลือกแพ็กเกจ แล้วสแกน QR ด้วยมือถือ</h1>
         <p className="tv-hint">แตะแพ็กเกจเพื่อดู QR · งานระบบขอใบเสนอราคาก่อน แล้วจ่ายมัดจำเมื่อตกลงกัน</p>
       </header>
-      <TvShowroom offers={offers} focusOnLoad={false} backLabel="กลับ" />
+      <TvShowroom offers={offers} backLabel="กลับ" />
       <p className="tv-footer">ชำระเงินบนหน้าของ Stripe · ลำโพงไม่เก็บข้อมูลบัตร · <a href="/terms/">เงื่อนไขและการคืนเงิน</a></p>
       <SiteLinks showPricing />
     </main>

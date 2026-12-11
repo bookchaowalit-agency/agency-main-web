@@ -3,13 +3,17 @@
 import { useEffect } from 'react';
 import { pressed, step, type PadAction, type PadState } from '@/lib/gamepad';
 
-/** What one pad action does on the page: arrows and Back as keys (the /tv grid handles them), A clicks. */
+/**
+ * What one pad action does on the page: arrows, Back and OK as keys (the /tv grid handles them). A clicks the
+ * focused control; while nothing has focus yet (a fresh page) it is OK, which the grid turns into the first card.
+ */
 export function perform(action: PadAction, win: Window) {
-  if (action === 'select') {
-    (win.document.activeElement as HTMLElement | null)?.click?.();
+  const active = win.document.activeElement as HTMLElement | null;
+  if (action === 'select' && active && active !== win.document.body) {
+    active.click?.();
     return;
   }
-  const key = action === 'back' ? 'Escape' : action;
+  const key = action === 'back' ? 'Escape' : action === 'select' ? 'Enter' : action;
   win.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 }
 

@@ -12,11 +12,13 @@
 .k .btn:hover{transform:translateY(-3px);box-shadow:0 12px 28px -12px rgba(18,18,18,.5)}
 .k .btn-ink{background:#121212;color:#f3f2ee}
 .k .btn-line{border:2px solid #121212}
-.k h1{margin:0;font-size:clamp(46px,7.4cqi,104px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
-.k h2{margin:0;font-size:clamp(34px,4.6cqi,64px);line-height:1.15;font-weight:900;letter-spacing:-.015em}
+.k h1{margin:0;font-size:clamp(46px,7.4cqi,104px);line-height:var(--leading-thai-heading);font-weight:900;letter-spacing:normal}
+.k h2{margin:0;font-size:clamp(34px,4.6cqi,64px);line-height:var(--leading-thai-heading);font-weight:900;letter-spacing:normal}
 .k .slot{display:inline-block;height:1.12em;overflow:hidden;vertical-align:bottom;background:#ff6b2c;border-radius:.22em;padding:0 .18em}
 .k .slot span{display:block;animation:k-slot 10s cubic-bezier(.7,0,.2,1) infinite}
-.k .slot b{display:block;height:1.12em;font-weight:900}
+/* One word per row: line-height only places the word in its 1.12em window (the floor's leading rule is about
+   wrapped lines), and the h1's Thai leading would push the word down and clip its lower vowels. */
+.k .slot b{display:block;height:1.12em;line-height:1.08;font-weight:900}
 @keyframes k-slot{0%,18%{transform:translateY(0)}20%,38%{transform:translateY(-1.12em)}40%,58%{transform:translateY(-2.24em)}60%,78%{transform:translateY(-3.36em)}80%,100%{transform:translateY(-4.48em)}}
 .k .hero{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:24px;align-items:center;padding:56px 24px 40px}
 .k .stage{position:relative;aspect-ratio:1/1;max-width:620px;width:100%;justify-self:center}
@@ -34,7 +36,7 @@
 @keyframes k-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .k .marquee{background:#121212;color:#f3f2ee;overflow:hidden;white-space:nowrap;transform:rotate(-2deg);margin:24px -20px;padding:18px 0;border-block:3px solid #ff6b2c}
 .k .marquee div{display:inline-flex;gap:40px;animation:k-marq 26s linear infinite;font-size:clamp(22px,2.4cqi,34px);font-weight:800}
-.k .marquee span::after{content:"✦";color:#ff6b2c;margin-left:40px}
+.k .marquee div>span::after{content:"✦";color:#ff6b2c;margin-left:40px}
 @keyframes k-marq{to{transform:translateX(-50%)}}
 .k .bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
 .k .card{position:relative;background:#fff;border-radius:28px;padding:26px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
@@ -79,7 +81,7 @@
 .k .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
 .k .pc{background:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;transition:border-color .2s,transform .3s}
 .k .pc:hover{border-color:#121212;transform:translateY(-4px)}
-.k .pc strong{font-family:var(--font-grotesk),sans-serif;font-size:26px;line-height:1.2}
+.k .pc strong{font-family:var(--font-grotesk),var(--font-sans-thai),sans-serif;font-size:26px;line-height:1.2}
 .k .badge{position:relative;width:160px;height:160px;flex:none}
 .k .badge svg{width:100%;height:100%;animation:k-spin 14s linear infinite}
 .k .badge span{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#ff6b2c}
@@ -114,8 +116,9 @@
 @keyframes k-out{0%{transform:translate(0,0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate(81px,47px);opacity:0}}
 .k .bar{transform-box:fill-box;transform-origin:bottom;animation:k-grow 4s cubic-bezier(.2,.8,.2,1) infinite;animation-delay:calc(var(--i)*.12s)}
 @media (prefers-reduced-motion:reduce){.k *{animation:none!important;transition:none!important}}
-/* FlowDiagram (@bookchaowalit/ui-flow-diagram) in Kinetik colours; the page is light-only, so this also overrides its dark-mode values */
-.k .fd{--fd-ink:#121212;--fd-mute:#8a887f;--fd-line:#d6d4cc;--fd-acc:#ff6b2c;--fd-box:#ffffff}
+/* FlowDiagram (@bookchaowalit/ui-flow-diagram) in Kinetik colours; the page is light-only, so this also overrides its dark-mode values.
+   --fd-mute is also the step text: #66655d is 5.23:1 on #f3f2ee and 5.86:1 on white (ADR-0007 contrast). */
+.k .fd{--fd-ink:#121212;--fd-mute:#66655d;--fd-line:#d6d4cc;--fd-acc:#ff6b2c;--fd-box:#ffffff}
 .k .fd .fd-node.on rect{stroke-width:2}
 /* Pointer parallax: components/pointer-parallax.tsx sets --mx/--my (-1..1) on the root. `translate` is a
    separate property from `transform`, so the existing drift and scroll animations keep running. */
