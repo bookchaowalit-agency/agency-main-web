@@ -13,11 +13,13 @@
 .k .btn:hover{transform:translateY(-3px);box-shadow:0 12px 28px -12px rgba(18,18,18,.5)}
 .k .btn-ink{background:#121212;color:#f3f2ee}
 .k .btn-line{border:2px solid #121212}
-.k h1{margin:0;font-size:clamp(46px,7.4cqi,104px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
-.k h2{margin:0;font-size:clamp(34px,4.6cqi,64px);line-height:1.15;font-weight:900;letter-spacing:-.015em}
+.k h1{margin:0;font-size:clamp(46px,7.4cqi,104px);line-height:var(--leading-thai-heading);font-weight:900;letter-spacing:normal}
+.k h2{margin:0;font-size:clamp(34px,4.6cqi,64px);line-height:var(--leading-thai-heading);font-weight:900;letter-spacing:normal}
 .k .slot{display:inline-block;height:1.12em;overflow:hidden;vertical-align:bottom;background:#ff6b2c;border-radius:.22em;padding:0 .18em}
 .k .slot span{display:block;animation:k-slot 10s cubic-bezier(.7,0,.2,1) infinite}
-.k .slot b{display:block;height:1.12em;font-weight:900}
+/* One word per row: line-height only places the word in its 1.12em window (the floor's leading rule is about
+   wrapped lines), and the h1's Thai leading would push the word down and clip its lower vowels. */
+.k .slot b{display:block;height:1.12em;line-height:1.08;font-weight:900}
 @keyframes k-slot{0%,18%{transform:translateY(0)}20%,38%{transform:translateY(-1.12em)}40%,58%{transform:translateY(-2.24em)}60%,78%{transform:translateY(-3.36em)}80%,100%{transform:translateY(-4.48em)}}
 .k .hero{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:24px;align-items:center;padding:56px 24px 40px}
 .k .stage{position:relative;aspect-ratio:1/1;max-width:620px;width:100%;justify-self:center}
@@ -36,7 +38,7 @@
 .k .marquee-clip{overflow:hidden;padding:40px 0;margin:-16px 0}
 .k .marquee{background:#121212;color:#f3f2ee;overflow:hidden;white-space:nowrap;transform:rotate(-2deg);margin:0 -20px;padding:18px 0;border-block:3px solid #ff6b2c}
 .k .marquee div{display:inline-flex;gap:40px;animation:k-marq 26s linear infinite;font-size:clamp(22px,2.4cqi,34px);font-weight:800}
-.k .marquee span::after{content:"✦";color:#ff6b2c;margin-left:40px}
+.k .marquee div>span::after{content:"✦";color:#ff6b2c;margin-left:40px}
 @keyframes k-marq{to{transform:translateX(-50%)}}
 .k .bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
 .k .card{position:relative;background:#fff;border-radius:28px;padding:26px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
@@ -61,7 +63,7 @@
 .k .bub{align-self:flex-start;background:#f3f2ee;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;animation:k-pop 6s ease infinite}
 .k .bub.me{align-self:flex-end;background:#ff6b2c;color:#121212;border-radius:16px 16px 4px 16px}
 .k .bub:nth-child(2){animation-delay:.8s}.k .bub:nth-child(3){animation-delay:1.6s}
-@keyframes k-pop{0%{opacity:.35;transform:translateY(10px) scale(.94)}12%,100%{opacity:1;transform:none}}
+@keyframes k-pop{0%{transform:translateY(10px) scale(.94)}12%,100%{transform:none}}
 .k .cal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .k .cal i{aspect-ratio:1;border-radius:8px;background:#2a2a27}
 .k .cal i.on{background:#ff6b2c;animation:k-blink 3s ease-in-out infinite}
@@ -81,7 +83,7 @@
 .k .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
 .k .pc{background:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;transition:border-color .2s,transform .3s}
 .k .pc:hover{border-color:#121212;transform:translateY(-4px)}
-.k .pc strong{font-family:var(--font-grotesk),sans-serif;font-size:26px;line-height:1.2}
+.k .pc strong{font-family:var(--font-grotesk),var(--font-sans-thai),sans-serif;font-size:26px;line-height:1.2}
 .k .badge{position:relative;width:160px;height:160px;flex:none;overflow:hidden}
 .k .badge svg{width:100%;height:100%;animation:k-spin 14s linear infinite}
 .k .badge span{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#ff6b2c}

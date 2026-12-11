@@ -48,7 +48,13 @@ describe('remote key handling', () => {
   it('arrows move focus with the columns on screen; other keys pass through on the grid', () => {
     expect(tvKeyAction(grid, { key: 'ArrowRight' })).toEqual({ type: 'focus', index: 1 });
     expect(tvKeyAction({ ...grid, focusIndex: 1, columns: 2 }, { key: 'ArrowDown' })).toEqual({ type: 'focus', index: 3 });
-    expect(tvKeyAction({ ...grid, focusIndex: -1 }, { key: 'ArrowDown' })).toEqual({ type: 'focus', index: 4 });
+    // No card focused yet (focus stays with the browser on load): the first arrow lands on the last card visited.
+    expect(tvKeyAction({ ...grid, focusIndex: -1 }, { key: 'ArrowDown' })).toEqual({ type: 'focus', index: 0 });
+    expect(tvKeyAction({ ...grid, focusIndex: -1, lastCard: 5 }, { key: 'ArrowLeft' })).toEqual({ type: 'focus', index: 5 });
+    // OK with nothing focused does the same; with a link focused (the skip link, say) Enter is left to the browser.
+    expect(tvKeyAction({ ...grid, focusIndex: -1, nothingFocused: true }, { key: 'Enter' })).toEqual({ type: 'focus', index: 0 });
+    expect(tvKeyAction({ ...grid, focusIndex: -1, nothingFocused: true, lastCard: 3 }, { key: 'Enter' })).toEqual({ type: 'focus', index: 3 });
+    expect(tvKeyAction({ ...grid, focusIndex: -1 }, { key: 'Enter' })).toBeNull();
     expect(tvKeyAction(grid, { key: 'Enter' })).toBeNull();
   });
 

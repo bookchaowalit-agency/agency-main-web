@@ -42,14 +42,16 @@ const goTo = async (hash: string) => {
 };
 
 describe('TV remote in a browser', () => {
-  it('focuses the first card, moves with arrows, an open QR screen holds focus, Back returns to the card', async () => {
+  it('leaves focus to the browser on load, the first arrow focuses the first card, arrows move it, an open QR screen holds focus, Back returns to the card', async () => {
     window.location.hash = '';
     const offers = await tvOffers();
     const host = await mount(<TvShowroom offers={offers} />);
     const cards = [...host.querySelectorAll<HTMLAnchorElement>('.tv-card')];
     const grid = host.querySelector<HTMLElement>('#tv-cards')!;
-    expect(document.activeElement).toBe(cards[0]);
+    expect(document.activeElement).toBe(document.body); // Tab starts at the skip link (ADR-0007 floor)
 
+    await press('ArrowDown'); // the remote's first arrow lands on the first card
+    expect(document.activeElement).toBe(cards[0]);
     await press('ArrowRight');
     expect(document.activeElement).toBe(cards[1]);
 
@@ -80,13 +82,21 @@ describe('TV remote in a browser', () => {
     expect(grid.inert).toBe(false);
     expect(document.activeElement).toBe(cards[5]);
   });
+
+  it('a hash change that is not a QR screen closing (the skip link) leaves focus alone', async () => {
+    window.location.hash = '';
+    const offers = await tvOffers();
+    await mount(<TvShowroom offers={offers} />);
+    await goTo('#main-content');
+    expect(document.activeElement).toBe(document.body);
+  });
 });
 
 describe('car screen (touch)', () => {
   it('does not put a focus ring on the first card until the screen is used', async () => {
     window.location.hash = '';
     const offers = await tvOffers();
-    const host = await mount(<TvShowroom offers={offers} focusOnLoad={false} />);
+    const host = await mount(<TvShowroom offers={offers} />);
     expect(document.activeElement).toBe(document.body);
     await goTo(`#qr-${offers[2].id}`);
     expect(document.activeElement?.className).toBe('tv-close');
@@ -158,11 +168,15 @@ describe('AR Quick Look init (the inline script, no React bundle needed)', () =>
 });
 
 describe('game controller on the TV grid', () => {
-  it('pad actions become arrows / Escape on the grid, and A clicks the focused card', async () => {
+  it('pad actions become arrows / Escape / OK on the grid: A first shows the first card, then clicks the focused one', async () => {
     window.location.hash = '';
     const offers = await tvOffers();
     const host = await mount(<TvShowroom offers={offers} />);
     const cards = [...host.querySelectorAll<HTMLAnchorElement>('.tv-card')];
+    expect(document.activeElement).toBe(document.body);
+    await act(async () => perform('select', window)); // nothing focused yet: A is OK, which shows the first card
+    expect(document.activeElement).toBe(cards[0]);
+    expect(window.location.hash).toBe('');
     await act(async () => perform('ArrowRight', window));
     expect(document.activeElement).toBe(cards[1]);
     let clicked = 0;
