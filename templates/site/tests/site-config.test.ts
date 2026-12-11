@@ -79,13 +79,13 @@ describe('robots and sitemap', () => {
     expect(sitemap).toEqual([]);
   });
 
-  it('allow crawling and list the three static routes only when indexing is approved', async () => {
+  it('allow crawling and list the three trailing-slash routes only when indexing is approved', async () => {
     const { robots, sitemap } = await loadRoutes({ NEXT_PUBLIC_SITE_URL: 'https://example.com', NEXT_PUBLIC_SITE_INDEXABLE: 'true' });
     expect(robots).toEqual({ rules: { userAgent: '*', allow: '/' }, sitemap: 'https://example.com/sitemap.xml' });
     expect(sitemap.map((entry) => entry.url)).toEqual([
       'https://example.com/',
-      'https://example.com/services',
-      expect.stringMatching(/^https:\/\/example\.com\/services\/[a-z0-9-]+$/),
+      'https://example.com/services/',
+      expect.stringMatching(/^https:\/\/example\.com\/services\/[a-z0-9-]+\/$/),
     ]);
   });
 });

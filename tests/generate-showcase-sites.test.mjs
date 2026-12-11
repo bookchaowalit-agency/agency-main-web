@@ -86,6 +86,10 @@ function checkSiteTemplate(site) {
   for (const file of listFiles(templateRoot)) {
     assert.equal(checksum(join(site, file)), checksum(join(templateRoot, file)), `${file} must come from templates/site${migratedFromTemplate.has(file) ? ' (via the migration)' : ''}`);
   }
+  const notFound = readFileSync(join(site, 'app', 'not-found.tsx'), 'utf8');
+  const sitemap = readFileSync(join(site, 'app', 'sitemap.ts'), 'utf8');
+  assert.match(notFound, /<Link\b[^>]*\bhref="\/"[^>]*>กลับหน้าแรก<\/Link>/, 'generated 404 must link back home');
+  assert.ok(sitemap.includes("['/', '/services/', '/services/' + pseoService.slug + '/']"), 'generated sitemap must use trailing-slash routes');
   const pkg = JSON.parse(readFileSync(join(site, 'package.json'), 'utf8'));
   const base = JSON.parse(readFileSync(join(sourceRoot, 'package.json'), 'utf8'));
   assert.deepEqual(pkg.dependencies, base.dependencies, 'site dependencies must match the copied lockfile');

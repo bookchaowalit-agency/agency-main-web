@@ -1,4 +1,4 @@
-# Book Agency Web
+# Kinetik Studio and Agency Showcase Generator
 
 Public-safe static website for Solo Empire's fourteen agency verticals. The
 site is intentionally separate from the private operating-system dashboard and
@@ -16,9 +16,8 @@ python3 -m http.server 4180 -d out
 ```
 
 CI (`.github/workflows/ci.yml`) runs the shared Node workflow (lint, typecheck, Vitest with a line-coverage gate,
-then `npm run check`) and the shared security scan on every push and PR to `main`. This repository has no Vercel
-project and is never deployed: `instrumentation-client.ts` + `lib/sentry.ts` wire browser-only Sentry (errors only,
-PII stripped), but it stays inert because no `NEXT_PUBLIC_SENTRY_DSN` is set anywhere.
+then `npm run check`) and the shared security scan on every push and PR to `main`. Browser error reporting is
+configured through `instrumentation-client.ts` and `lib/sentry.ts` when `NEXT_PUBLIC_SENTRY_DSN` is supplied.
 
 Equivalent package tasks are available through `task`:
 
@@ -29,10 +28,18 @@ task check
 ```
 
 `npm run build` creates the deployable static artifact in `out/`. This repository
-is the shared content baseline/generator; the owner-approved public showcase is
-deployed from fourteen sibling `agency-<slug>-web/` repositories, one Vercel
-project per vertical. No GitHub remote or custom domain is claimed by this
-baseline repository. See the root deployment registry for the live aliases.
+owns [the Kinetik studio site](https://agency.bookchaowalit.com/) and the shared
+content baseline and generator. The fourteen vertical showcases deploy from
+separate `agency-<slug>-web` repositories. Each has its own Vercel project and
+commercial readiness status.
+
+[ขั้นตอนตามบทบาทของ Kinetik](docs/delivery/role-actions.md)
+
+## Sales dashboard demo
+
+The homepage links to `/demos/sales-summary.html`. The demo reconciles two
+bundled CSV formats, lets the visitor compare daily net sales, and generates a
+sample LINE summary. Everything runs in the browser with synthetic data.
 
 ## Content boundary
 

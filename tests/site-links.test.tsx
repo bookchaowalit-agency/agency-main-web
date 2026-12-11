@@ -22,6 +22,12 @@ describe('site links and text floor', () => {
     }
   });
 
+  it('offers a synthetic sales dashboard demo on the studio site', () => {
+    const html = renderToString(<HomePage />);
+    expect(html).toContain('href="/demos/sales-summary.html"');
+    expect(readFileSync('public/demos/sales-summary.html', 'utf8')).toContain('เดโมข้อมูลสังเคราะห์');
+  });
+
   it('no stylesheet sets text below 12px', () => {
     const small = cssFiles('app').flatMap((f) =>
       [...readFileSync(f, 'utf8').matchAll(/font-size:\s*(\d*\.?\d+)(px|rem)/g)]

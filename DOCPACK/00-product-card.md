@@ -1,69 +1,61 @@
 ---
-title: Book Agency Web — Product Card
+title: Kinetik Studio and Agency Showcase Generator — Product Card
 doc_id: CARD-book-agency-web
 doc_type: product-card
-verdict: template
-version: 0.1
-date: 2026-10-08
+verdict: showcase
+version: 0.2
+date: 2026-12-02
 status: ร่างเพื่อพิจารณา
 owner: Product owner (Book Dev)
 ---
 
-# Book Agency Web — Product Card
+# Kinetik Studio and Agency Showcase Generator
 
 ## 1. สรุปคุณค่าในหนึ่งประโยค
 
-เป็น baseline เนื้อหาและ generator ที่สร้างเว็บ showcase ของ agency ทั้ง 14 vertical ใน Solo Empire ช่วยเจ้าของดูแลเนื้อหา public-safe ที่เดียวแล้วกระจายไปยัง repo `agency-<slug>-web` แต่ละตัว
+ให้ผู้สนใจเห็นขอบเขตบริการของ Kinetik และทดลองงานตัวอย่าง ส่วนผู้ดูแลใช้ข้อมูลกลางสำหรับหน้า showcase ของ 14 สายและตรวจความพร้อมก่อนเผยแพร่
 
 ## 2. ปัญหาและผู้ใช้เป้าหมาย
 
-- ผู้ใช้หลักคือเจ้าของ/ผู้ดูแลเนื้อหา agency (ภายใน) ไม่ใช่ลูกค้าปลายทาง
-- ปัญหา: ต้องดูแลเนื้อหา 14 vertical, pSEO และ metadata ให้ตรงกันโดยไม่ copy มือทีละ repo
-- ผู้เข้าชมปลายทางเห็นเว็บผ่าน repo แยกที่ deploy บน Vercel ไม่ใช่ repo นี้
+- ผู้สนใจต้องรู้ว่างานใดตรงโจทย์ จะตรวจผลอย่างไร และต้องตกลงอะไรกับเจ้าของงานก่อนชำระ
+- เจ้าของข้อเสนอ ผู้ดูแลเนื้อหา และผู้ตรวจใช้งานหน้าและข้อมูลเดียวกันเพื่อลดความคลาดเคลื่อนระหว่างเว็บไซต์ หน้าราคา และ showcase ของแต่ละสาย
 
 ## 3. สิ่งที่ทำได้จริงตอนนี้
 
-- route `/agencies/[slug]` ครบ 14 vertical จาก `lib/agency-portfolio.ts`
-- pSEO pilot: หน้า service, industry × service และ problem × service จาก typed contract ใน `lib/pseo.ts` / `lib/agency-pseo.ts` พร้อม directory hubs
-- `scripts/generate-showcase-sites.mjs` สร้าง repo แยกต่อ vertical และ `scripts/migrate-showcase-pseo.mjs` อัปเดต service page/metadata/JSON-LD/sitemap ให้ทุก sibling
-- static export (`out/`), noindex เป็นค่าเริ่มต้น, ไม่มี API/DB/form/analytics
-- มีภาพหลักฐาน browser verification ใน `docs/verification/`
+- หน้า Kinetik แสดงข้อเสนอ พร้อมหน้าราคาและลำดับคุยขอบเขต → รับใบเสนอราคา → ชำระผ่านผู้ให้บริการ → ตรวจรับ
+- หน้า `/agencies/<slug>` และหน้า service, industry และ problem สร้างจาก typed content สำหรับ 14 สาย
+- generator รองรับสร้าง showcase ใหม่ ส่วน migration ใช้กับ repo เดิมเมื่อได้รับอนุญาตเป็นราย repo
+- ใน checkout รอบนี้ หน้าแรกเชื่อมเดโมสรุปยอด CSV สังเคราะห์ที่ตรวจแถวผิดปกติและดาวน์โหลดผลได้
 
 ## 4. หลักฐานสถานะ
 
-| รายการ | ค่า |
+| หัวข้อ | หลักฐาน |
 |---|---|
-| Stack | Next.js, React |
-| Commits | 1 commits (2026-09-17 → 2026-09-17) บน branch `main` |
-| Source | 22 ไฟล์ / 1,318 บรรทัด |
-| Tests | 0 ไฟล์ |
-| CI workflows | 0 |
-| Deploy config | ไม่มี |
-| Live URL | ไม่พบใน facts ที่ตรวจ |
-| README | 66 บรรทัด |
-| โครงสร้างซ้ำกับ repo อื่น (template family) | 1 repo |
+| Public surfaces | [Kinetik](https://agency.bookchaowalit.com/) และ [Pricing](https://agency.bookchaowalit.com/pricing/) ตอบ HTTP 200 วันที่ 2 ธันวาคม 2026 |
+| สถาปัตยกรรม | Next.js static export สร้าง `out/` และทดสอบด้วย static server ในเครื่อง |
+| CI และการตรวจ | `npm run lint`, `npm run check` ตรวจเทสต์ typecheck และ build จาก package นี้ |
+| ขั้นตอนที่คนทำซ้ำได้ | [บทบาท ขั้นตอน และวิธีส่งต่อ](../docs/delivery/role-actions.md) |
+| ขอบเขตการนำขึ้นใช้งาน | เว็บหลักและ showcase แยกสภาพแวดล้อม ผลตรวจในเครื่องอ้างเฉพาะ checkout ส่วน SHA ที่ให้บริการจริง **[ต้องยืนยัน]** |
 
 ## 5. คุณค่าและจุดต่าง
 
-- จุดต่าง: เนื้อหา agency ทั้งหมดมี source of truth เดียวพร้อม indexing gate ที่ปลอดภัย
-- ไม่ใช่ product ที่ขายเอง; เป็นเครื่องมือภายในที่ลดต้นทุนการดูแลเว็บ agency **[สมมติฐาน]**
-- เหมาะเป็นที่รวมของ vertical ที่ `locked` แทนการมี repo แยก
+เดโมสังเคราะห์ช่วยให้ผู้สนใจเห็นวิธีตรวจรับก่อนใช้ข้อมูลจริง ส่วน typed contracts ทำให้ผู้ดูแลตรวจข้อความและเงื่อนไขเดียวกันจากหน้า ข้อเสนอ และ feed ประโยชน์เรื่องเวลาที่ลดลงยังเป็น **[สมมติฐาน]** จนมี baseline และผลวัดของการใช้จริง
 
 ## 6. ช่องว่างสำคัญ
 
-- ไม่มี test และไม่มี CI แม้เป็นตัวสร้างของอีก 14 repo — การแก้ generator ผิดจะกระจายไปทุก site
-- README ระบุว่า business brief ต้นทางยังอยู่ใน `systems/business/agencies/` ของ solo-empire เสี่ยงมีสองสำเนาที่แก้แยกกัน
-- upgrade ที่ทำใน `agency-healthcare-web`/`agency-real-estate-web` (test, CI, OG) ยังไม่ย้อนกลับมาที่ generator
+- เดโมพิสูจน์การตรวจยอดจาก fixture การใช้งานกับ CSV ลูกค้าและการส่ง LINE ตามเวลาต้องมีหลักฐานตรวจรับของ pilot
+- การเปิด index, inquiry และ measurement ต้องอ้างการอนุมัติและผลจาก release ที่กำลังใช้งาน
+- ขั้นตอนของประสบการณ์บนอุปกรณ์เฉพาะต้องมีหลักฐานตามอุปกรณ์ หน้า showcase และหน้าราคาเพียงอย่างเดียวยังบอกสภาพพร้อมส่งมอบของแต่ละ vertical ไม่ได้
 
 ## 7. คำตัดสิน
 
-**`template`** — เป็น generator/แหล่งเนื้อหากลาง ไม่ใช่ product ต่อผู้ใช้ปลายทาง จึงติดป้าย template และเป็น canonical สำหรับ vertical ที่ตัดสินให้ `merge` จะเปลี่ยนเป็น `showcase` ถ้าตัดสินใจ deploy repo นี้เป็น agency hub สาธารณะหนึ่งเว็บแทน site แยก
+**`showcase`** จากหน้า Kinetik และหน้าราคาที่เปิดได้กับเดโมที่ตรวจซ้ำได้ การรับงานจริงในแต่ละสายขึ้นกับสถานะ ขอบเขต และผู้รับผิดชอบที่ยืนยันแล้ว
 
 ## 8. ขั้นต่อไป
 
-1. เพิ่ม CI (typecheck + build) และ test ของ generator
-2. ย้าย upgrade จาก `agency-healthcare-web` (site-config resolver, tests, OG) เข้า generator
-3. ตัดสินใจ source of truth ของ business brief ให้เหลือที่เดียว
+1. ใช้ขั้นตอนตามบทบาทตรวจหน้า pricing, service และเดโมทุกครั้งที่แก้ข้อเสนอ
+2. เพิ่มหลักฐานตรวจรับบนอุปกรณ์และผลเฉพาะ pilot ที่ได้รับอนุญาต
+3. ให้เจ้าของระบุหลักฐาน release ที่ให้บริการจริงและผู้รับผิดชอบเก็บผลหลังเผยแพร่
 
 ## การอนุมัติ
 
@@ -73,9 +65,7 @@ owner: Product owner (Book Dev)
 
 ## แหล่งข้อมูล
 
-- `README.md`
-- `lib/agency-portfolio.ts`
-- `lib/pseo.ts`
-- `docs/pseo-pilot.md`
-- `docs/verification/agency-web-v1.md`
-- `systems/business/agency-showcase-deployments.md (solo-empire)`
+- [README](../README.md)
+- [ข้อเสนอ](../lib/offers.ts) และ [หน้าราคา](../app/pricing/page.tsx)
+- [ข้อมูล Agency](../lib/agency-portfolio.ts) และ [pSEO pilot](../docs/pseo-pilot.md)
+- [CI](../.github/workflows/ci.yml) และ [บันทึกการตรวจเว็บรุ่นแรก](../docs/verification/agency-web-v1.md)
