@@ -184,7 +184,12 @@ export default function HomePage() {
         </section>
 
         <section id="how" className="wrap" style={{ paddingTop: 24, paddingBottom: 72 }}>
-          <h2 style={{ marginBottom: 32 }}>สามขั้น จบ</h2>
+          <h2 style={{ marginBottom: 16 }}>สามขั้น จบ</h2>
+          {/* Step 01 links sit outside the sticky stack so later cards never cover a focused link. */}
+          <p style={{ margin: '0 0 32px', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+            <a href={BOOK_CALL_URL} className="btn btn-ink" rel="noopener">ขั้นที่ 01: นัดคุยฟรีทาง LINE <span aria-hidden="true">→</span></a>
+            <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
+          </p>
           <div>
             {steps.map((step) => (
               <div className="step" style={step.style as CSSProperties} key={step.n}>
@@ -192,12 +197,6 @@ export default function HomePage() {
                 <div>
                   <h3 style={{ margin: '0 0 8px', fontSize: 30 }}>{step.title}</h3>
                   <p style={{ margin: 0, fontSize: 18, color: step.muted }}>{step.copy}</p>
-                  {step.n === '01' ? (
-                    <p style={{ margin: '12px 0 0', display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-                      <a href={BOOK_CALL_URL} className="mono" rel="noopener" style={{ fontSize: 15, color: '#ff6b2c' }}>นัดคุยฟรีทาง LINE →</a>
-                      <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, color: '#f3f2ee' }}>หรือส่งอีเมล →</a>
-                    </p>
-                  ) : null}
                 </div>
               </div>
             ))}
