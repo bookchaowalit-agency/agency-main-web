@@ -5,6 +5,7 @@ import { CONTACT_EMAIL } from '@/lib/offers';
 export default function SiteLinks({ showPricing = false }: { showPricing?: boolean } = {}) {
   return (
     <nav className="site-links" aria-label="Site">
+      <a href="/about/">About</a>
       <a href="/privacy">Privacy</a>
       <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
       <a href="/terms">Terms</a>

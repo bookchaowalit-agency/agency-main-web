@@ -24,6 +24,7 @@ export function KinetikHeader() {
         <Link href="/#work-demo" style={{ textDecoration: 'none', padding: '12px 0' }}>เดโม</Link>
         <Link href="/#how" style={{ textDecoration: 'none', padding: '12px 0' }}>ขั้นตอน</Link>
         <a href="/pricing/" style={{ textDecoration: 'none', padding: '12px 0' }}>ราคา</a>
+        <a href="/about/" style={{ textDecoration: 'none', padding: '12px 0' }}>ใครทำ</a>
         <Link href="/#start" className="btn btn-ink">เริ่มโปรเจกต์</Link>
       </nav>
     </header>
@@ -37,6 +38,7 @@ export function KinetikFooter() {
       <nav aria-label="ท้ายหน้า" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 22px' }}>
         <a href="/pricing/" style={{ padding: '12px 0' }}>ราคา</a>
         <Link href="/#work" style={{ padding: '12px 0' }}>บริการ</Link>
+        <a href="/about/" style={{ padding: '12px 0' }}>ใครทำงานนี้</a>
         <a href="/app" style={{ padding: '12px 0' }}>แอป</a>
         <a href="/privacy" style={{ padding: '12px 0' }}>ความเป็นส่วนตัว</a>
         <a href="/terms" style={{ padding: '12px 0' }}>เงื่อนไข</a>
