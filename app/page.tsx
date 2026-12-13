@@ -117,6 +117,7 @@ export default function HomePage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <a href={BOOK_CALL_URL} className="btn btn-ink" rel="noopener">นัดคุยฟรี 20 นาที <span aria-hidden="true">→</span></a>
               <a href="/pricing/" className="btn btn-line">ดูราคา</a>
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
             </div>
             <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน {formatThb(careThb)} (ไม่บังคับ)</p>
             <PointerParallax root=".k" />
@@ -191,6 +192,12 @@ export default function HomePage() {
                 <div>
                   <h3 style={{ margin: '0 0 8px', fontSize: 30 }}>{step.title}</h3>
                   <p style={{ margin: 0, fontSize: 18, color: step.muted }}>{step.copy}</p>
+                  {step.n === '01' ? (
+                    <p style={{ margin: '12px 0 0', display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+                      <a href={BOOK_CALL_URL} className="mono" rel="noopener" style={{ fontSize: 15, color: '#ff6b2c' }}>นัดคุยฟรีทาง LINE →</a>
+                      <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, color: '#f3f2ee' }}>หรือส่งอีเมล →</a>
+                    </p>
+                  ) : null}
                 </div>
               </div>
             ))}
