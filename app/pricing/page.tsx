@@ -3,6 +3,7 @@ import { PublicHeader } from '@/components/public-header';
 import { SiteFooter } from '@/components/site-footer';
 import { buildOffers, formatThb, mailtoFor, seoPlans } from '@/lib/offers';
 import { pageMetadata } from '@/lib/site-config';
+import { BOOK_CALL_URL } from '@/lib/channels';
 
 export const metadata = pageMetadata(
   'ราคาและการชำระเงิน',
@@ -11,7 +12,7 @@ export const metadata = pageMetadata(
 );
 
 const steps = [
-  'ส่งอีเมลเล่าโจทย์และงานที่อยากให้ระบบช่วย',
+  'นัดคุยฟรี 20 นาทีทาง LINE หรือส่งอีเมลเล่าโจทย์และงานที่อยากให้ระบบช่วย',
   'คุยขอบเขต แล้วได้ใบเสนอราคาที่ระบุราคาสุดท้ายในช่วงราคาที่แสดงไว้',
   'ชำระมัดจำผ่าน Stripe เพื่อเริ่มงาน ยอดมัดจำคงที่ตามปุ่มบนการ์ด แม้ราคาสุดท้ายสูงกว่าราคาเริ่มต้น',
   'ส่งมอบงาน ชำระส่วนที่เหลือตามใบเสนอราคา แล้วเลือกได้ว่าจะใช้บริการดูแลรายเดือนหรือไม่',
@@ -34,8 +35,11 @@ export default function PricingPage() {
           <aside className="hero-aside">
             <p className="eyebrow">ก่อนชำระมัดจำ</p>
             <strong>คุยขอบเขตก่อน</strong>
-            <p>มัดจำใช้เมื่อตกลงใบเสนอราคาแล้วเท่านั้น ถ้ายังไม่แน่ใจ ส่งอีเมลมาถามก่อนได้เลย</p>
-            <a className="text-link" href={mailtoFor('สอบถามงาน / ขอใบเสนอราคา')}>ส่งอีเมลสอบถาม <span aria-hidden="true">→</span></a>
+            <p>มัดจำใช้เมื่อตกลงใบเสนอราคาแล้วเท่านั้น ถ้ายังไม่แน่ใจ นัดคุยฟรี 20 นาทีก่อนได้เลย</p>
+            <div className="price-actions">
+              <a className="button button-dark" href={BOOK_CALL_URL} rel="noopener">นัดคุยฟรีทาง LINE</a>
+              <a className="text-link" href={mailtoFor('สอบถามงาน / ขอใบเสนอราคา')}>หรือส่งอีเมลสอบถาม <span aria-hidden="true">→</span></a>
+            </div>
           </aside>
         </section>
 

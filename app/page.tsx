@@ -5,6 +5,7 @@ import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
 import { PointerParallax } from '@/components/pointer-parallax';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
+import { BOOK_CALL_URL } from '@/lib/channels';
 import { Bot, Headset, MessageCircle, Receipt, Reply, ShoppingCart, Users, Zap } from '@lucide/icons';
 import { siLine } from 'simple-icons';
 import { FlowDiagram, type FlowSpec } from '@bookchaowalit/ui-flow-diagram';
@@ -77,7 +78,7 @@ function ServiceArt({ index }: Readonly<{ index: number }>) {
 }
 
 const steps = [
-  { n: '01', title: 'คุย 20 นาที', copy: 'เล่างานที่กินเวลาทีมที่สุด เราบอกว่าควรเริ่มจากระบบไหน และไม่ควรทำอะไร', style: { background: '#121212', color: '#f3f2ee' }, num: { color: '#ff6b2c' }, muted: '#b8b6ae' },
+  { n: '01', title: 'คุยฟรี 20 นาที', copy: 'นัดทาง LINE เล่างานที่กินเวลาทีมที่สุด เราบอกว่าควรเริ่มจากระบบไหน และไม่ควรทำอะไร', style: { background: '#121212', color: '#f3f2ee' }, num: { color: '#ff6b2c' }, muted: '#b8b6ae' },
   { n: '02', title: 'ตกลงขอบเขต + มัดจำ', copy: 'ราคาเป็นลายลักษณ์อักษร จ่ายมัดจำ 50% ของราคาเริ่มต้นผ่าน Stripe ได้ใบเสร็จทันที', style: { background: '#ff6b2c', top: 48 }, num: {}, muted: '#121212' },
   { n: '03', title: 'ส่งมอบ + ดูแล', copy: 'ทดสอบกับงานจริงก่อนส่งมอบ หลังส่งมอบเลือกสมัครดูแลรายเดือนได้ ไม่บังคับ', style: { background: '#fff', top: 72 }, num: { WebkitTextStroke: '2px #121212', color: 'transparent' }, muted: '#3f3e3a' },
 ] as const;
@@ -114,8 +115,9 @@ export default function HomePage() {
             </h1>
             <p style={{ margin: 0, fontSize: 'clamp(17px,1.6cqi,21px)', color: '#3f3e3a', maxWidth: 520 }}>แชตบอท LINE ระบบจองคิว เว็บไซต์ และงานอัตโนมัติสำหรับธุรกิจไทย บอกราคาก่อนเริ่ม จ่ายมัดจำออนไลน์ ได้ระบบที่ทีมใช้จริง</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-              <a href="#start" className="btn btn-ink">เริ่มโปรเจกต์ <span aria-hidden="true">→</span></a>
+              <a href={BOOK_CALL_URL} className="btn btn-ink" rel="noopener">นัดคุยฟรี 20 นาที <span aria-hidden="true">→</span></a>
               <a href="/pricing/" className="btn btn-line">ดูราคา</a>
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
             </div>
             <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน {formatThb(careThb)} (ไม่บังคับ)</p>
             <PointerParallax root=".k" />
@@ -182,7 +184,12 @@ export default function HomePage() {
         </section>
 
         <section id="how" className="wrap" style={{ paddingTop: 24, paddingBottom: 72 }}>
-          <h2 style={{ marginBottom: 32 }}>สามขั้น จบ</h2>
+          <h2 style={{ marginBottom: 16 }}>สามขั้น จบ</h2>
+          {/* Step 01 links sit outside the sticky stack so later cards never cover a focused link. */}
+          <p style={{ margin: '0 0 32px', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+            <a href={BOOK_CALL_URL} className="btn btn-ink" rel="noopener">ขั้นที่ 01: นัดคุยฟรีทาง LINE <span aria-hidden="true">→</span></a>
+            <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
+          </p>
           <div>
             {steps.map((step) => (
               <div className="step" style={step.style as CSSProperties} key={step.n}>
@@ -220,7 +227,8 @@ export default function HomePage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 760 }}>
               <h2 style={{ fontSize: 'clamp(40px,6cqi,84px)' }}>งานไหนที่อยากให้หายไปจากตารางพรุ่งนี้?</h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('เริ่มโปรเจกต์กับ Kinetik')}`} className="btn btn-ink">เริ่มโปรเจกต์</a>
+                <a href={BOOK_CALL_URL} className="btn btn-ink" rel="noopener">นัดคุยฟรี 20 นาทีทาง LINE</a>
+                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('เริ่มโปรเจกต์กับ Kinetik')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
                 <a href="/pricing/" className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>ดูแพ็กเกจและจ่ายมัดจำ →</a>
               </div>
             </div>
