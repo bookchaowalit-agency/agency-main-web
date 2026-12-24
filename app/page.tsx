@@ -135,7 +135,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <section id="work" className="wrap" style={{ paddingTop: 96, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 36 }}>
+        <section id="work" className="wrap sec sec-work" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
             <h2>ห้าระบบ<br />ที่ธุรกิจขอบ่อยที่สุด</h2>
             <div style={{ display: 'grid', gap: 12, maxWidth: 380, justifyItems: 'start' }}>
@@ -154,7 +154,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="flow" className="wrap" style={{ paddingTop: 24, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <section id="flow" className="wrap sec" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
             <h2>แชตบอท<br />ทำงานยังไง</h2>
             <p style={{ margin: 0, color: '#3f3e3a', maxWidth: 380 }}>ข้อความหนึ่งข้อความ เดินทางผ่านระบบแบบนี้</p>
@@ -183,7 +183,7 @@ export default function HomePage() {
           </figure>
         </section>
 
-        <section id="how" className="wrap" style={{ paddingTop: 24, paddingBottom: 72 }}>
+        <section id="how" className="wrap sec">
           <h2 style={{ marginBottom: 16 }}>สามขั้น จบ</h2>
           {/* Step 01 links sit outside the sticky stack so later cards never cover a focused link. */}
           <p style={{ margin: '0 0 32px', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
@@ -203,7 +203,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="pricing" className="wrap" style={{ paddingTop: 24, paddingBottom: 96, display: 'flex', flexDirection: 'column', gap: 28 }}>
+        <section id="pricing" className="wrap sec sec-price" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
             <h2>ราคาเปิดเผย</h2>
             <p style={{ margin: 0, color: '#3f3e3a', maxWidth: 420 }}>ราคาสุดท้ายตามขอบเขต ตกลงก่อนเริ่ม มัดจำเป็นยอดคงที่ 50% ของราคาเริ่มต้น จ่ายผ่าน Stripe</p>
@@ -223,7 +223,7 @@ export default function HomePage() {
         </section>
 
         <section id="start" style={{ background: '#ff6b2c' }}>
-          <div className="wrap" style={{ paddingTop: 96, paddingBottom: 96, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 40 }}>
+          <div className="wrap sec-start" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 40 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 760 }}>
               <h2 style={{ fontSize: 'clamp(40px,6cqi,84px)' }}>งานไหนที่อยากให้หายไปจากตารางพรุ่งนี้?</h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
