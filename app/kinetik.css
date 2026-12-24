@@ -134,3 +134,32 @@
 .k .stage .lyr{translate:calc(var(--mx,0)*var(--depth,0px)*-1) calc(var(--my,0)*var(--depth,0px)*-1)}
 .k .l-back{--depth:8px}.k .l-mid{--depth:16px}.k .l-front{--depth:30px}
 @media (prefers-reduced-motion:reduce){.k .stage .lyr{translate:none}}
+/* Section rhythm, and the phone version of the long parts: compact cards, steps and prices. */
+.k .sec{padding-top:24px;padding-bottom:72px}
+.k .sec-work{padding-top:96px}
+.k .sec-price{padding-bottom:96px}
+.k .sec-start{padding-top:96px;padding-bottom:96px}
+@container (max-width:600px){
+  .k .hero{padding-top:20px}
+  .k .sec{padding-top:16px;padding-bottom:44px}
+  .k .sec-work{padding-top:48px}
+  .k .sec-start{padding-top:56px;padding-bottom:56px}
+  .k .card{min-height:0;padding:20px}
+  .k .cal i{aspect-ratio:2/1}
+  .k .bars{height:80px}
+  .k .step{min-height:0;padding:22px;grid-template-columns:72px minmax(0,1fr);gap:16px;margin-bottom:12px}
+  .k .step .big{font-size:56px}
+  .k .step h3{font-size:24px!important}
+  .k .step p{font-size:16px!important}
+  .k .pc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;padding:16px 20px;border-radius:18px}
+  .k .pc strong{font-size:22px}
+}
+/* Touch: every control is at least 44px on phones and tablets. */
+@media (max-width:1023px),(pointer:coarse){
+  .k nav a:not(.btn){display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+  .k .motion-toggle{min-height:44px}
+  .k .fd .fd-dots{gap:0;margin-left:-16px}
+  .k .fd .fd-dots button{width:44px;height:44px}
+  .k .fd .fd-dots button::after{inset:19px}
+  .k .fd .fd-dots button[aria-current="true"]::after{inset:17px}
+}
