@@ -29,6 +29,7 @@ The owner: a content baseline and the scaffold for new agency sites. It is not a
 
 ## What does not work (and must not be claimed)
 
+- The Technology, Talent and Real Estate pages link out to their intake forms (`lib/intake.ts`, owner approval 2026-12-25); this site itself has none of the following.
 - No lead form, inquiry intake, account, API, database, CMS, analytics identifier or client data.
 - No clients, case studies or results; existing freelance/client work is not presented as agency traction.
 - Generating a site does not mean that agency is open for work; readiness gates live in the business docs.
