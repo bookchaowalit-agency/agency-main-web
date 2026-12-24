@@ -16,6 +16,7 @@ describe('intake links', () => {
       const found = [...html.matchAll(/href="(https:\/\/(?:[a-z.]*bookchaowalit\.com|solo-agency-[a-z-]+\.vercel\.app|baanklang\.vercel\.app)[^"]*)"/g)].map((match) => match[1]);
       expect(found, slug).toEqual(OPEN[slug] ?? []);
       expect(html).not.toMatch(/<form/);
+      expect(html.includes('งานที่ปรึกษายังไม่เปิดรับ แต่ฝากหาห้อง'), slug).toBe(slug === 'real-estate');
     }
   });
 });

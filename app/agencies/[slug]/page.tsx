@@ -49,7 +49,7 @@ export default async function AgencyPage({ params }: { params: Promise<{ slug: s
 
       <section id="scope" className="detail-grid" aria-label={`${agency.name} scope and readiness`}>
         <article><p className="eyebrow">WHAT WE WORK ON</p><h2>สิ่งที่อยู่ในขอบเขตนี้</h2><ul>{agency.scope.map((item) => <li key={item}>{item}</li>)}</ul></article>
-        <article><p className="eyebrow">READINESS</p><h2>{readiness.label}</h2><p className="detail-copy">{readiness.note}</p><p className="detail-note">{agency.fit}</p>{intakeLinks(agency.slug).map((link) => <p key={link.href} style={{ marginTop: 16 }}><a className="text-link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a></p>)}</article>
+        <article><p className="eyebrow">READINESS</p><h2>{readiness.label}</h2><p className="detail-copy">{readiness.note}</p><p className="detail-note">{agency.fit}</p>{agency.slug === 'real-estate' ? <p className="detail-copy">งานที่ปรึกษายังไม่เปิดรับ แต่ฝากหาห้องหรือฝากห้องกับเว็บบ้านกลางได้แล้ว</p> : null}{intakeLinks(agency.slug).map((link) => <p key={link.href} style={{ marginTop: 16 }}><a className="text-link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a></p>)}</article>
       </section>
 
       <section className="ownership-row" aria-label={`${agency.name} future ownership path`}><div><p className="eyebrow">OWNERSHIP PATH</p><h2>สิ่งที่ต้องสะสม</h2></div><p>{agency.asset}</p></section>
