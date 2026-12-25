@@ -27,17 +27,17 @@ export const jobSizes: readonly { id: string; name: string; small: string; large
 export function JobSize({ careThb }: { careThb: number }) {
   return (
     <section className="pricing-section" aria-labelledby="job-size-title">
-      <div className="section-heading"><h2 id="job-size-title">งานเล็กหรืองานใหญ่ ดูตรงไหน</h2><p>ราคาในหน้านี้เป็นราคางานใหญ่ คืองานที่ระบบต้องลงมือทำต่อ หรือต่อกับข้อมูลของร้าน</p></div>
+      <div className="section-heading"><h2 id="job-size-title">งานเล็กหรืองานใหญ่ ดูตรงไหน</h2><p>ราคางานระบบข้างบนเป็นของงานใหญ่ คืองานที่ระบบต้องลงมือทำต่อ หรือต่อกับข้อมูลของร้าน</p></div>
       <div className="pricing-grid pricing-grid-3">
         {jobSizes.map((job) => (
           <div className="price-card" key={job.id}>
             <h3>{job.name}</h3>
             <p className="price-summary"><strong>งานเล็ก:</strong> {job.small}</p>
-            <p className="price-summary"><strong>งานในหน้านี้:</strong> {job.large}</p>
+            <p className="price-summary"><strong>งานใหญ่:</strong> {job.large}</p>
           </div>
         ))}
       </div>
-      <p className="pricing-note">ระบบจองคิวและแดชบอร์ดยอดขายเป็นงานใหญ่ทุกงาน เพราะต้องต่อกับข้อมูลของร้าน ถ้างานของคุณเป็นงานเล็ก ทักมาบอกก่อนชำระมัดจำ เราเสนอราคาแยกให้ตามขอบเขต ส่วนค่าดูแล {formatThb(careThb)} ต่อเดือนใช้กับงานในหน้านี้ งานเล็กตกลงค่าดูแลแยกกัน</p>
+      <p className="pricing-note">ระบบจองคิวและแดชบอร์ดยอดขายเป็นงานใหญ่ทุกงาน เพราะต้องต่อกับข้อมูลของร้าน ถ้าเป็นงานเล็ก คุยกับเราก่อนชำระมัดจำ เราเสนอราคาแยกให้ตามขอบเขต ส่วนค่าดูแล {formatThb(careThb)} ต่อเดือนใช้กับงานใหญ่ งานเล็กตกลงค่าดูแลแยกกัน</p>
     </section>
   );
 }
