@@ -42,7 +42,7 @@ export default async function AgencyPage({ params }: { params: Promise<{ slug: s
 
         <section id="engagement" className="fit-grid" aria-label={`${agency.name} ปัญหาและงานเริ่มต้น`}>
           <article className="fit-card fit-problem"><p className="eyebrow">ปัญหาที่เจอ</p><h2>{agency.problem}</h2><p>{agency.fit}</p></article>
-          <article className="fit-card fit-offer"><p className="eyebrow">เริ่มจากงานนี้</p><h2>{agency.offer}</h2><p>{agency.offerDetail}</p><a className="text-link" href="#scope">ดูขอบเขตงาน</a>{service ? <> <Link className="text-link" href={`/services/${service.slug}`}>ดูหน้าบริการ</Link></> : null}</article>
+          <article className="fit-card fit-offer"><p className="eyebrow">เริ่มจากงานนี้</p><h2>{agency.offer}</h2><p>{agency.offerDetail}</p><div className="fit-links"><a className="text-link" href="#scope">ดูขอบเขตงาน</a>{service ? <Link className="text-link" href={`/services/${service.slug}`}>ดูหน้าบริการ</Link> : null}</div></article>
         </section>
 
         <section id="scope" className="detail-grid" aria-label={`${agency.name} ขอบเขตและสถานะ`}>
