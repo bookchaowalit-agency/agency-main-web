@@ -37,7 +37,7 @@ commercial readiness status.
 
 ## Sales dashboard demo
 
-The homepage links to `/demos/sales-summary.html`. The demo reconciles two
+The homepage links to `/demos/sales-summary/`. The demo reconciles two
 bundled CSV formats, lets the visitor compare daily net sales, and generates a
 sample LINE summary. Everything runs in the browser with synthetic data.
 

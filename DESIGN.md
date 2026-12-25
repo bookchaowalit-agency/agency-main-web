@@ -10,7 +10,7 @@
 
 ใช้ design floor 1.0.0 ตาม [ADR-0007](https://github.com/bookchaowalit/architecture-docs/blob/main/docs/architecture/decisions/ADR-0007-central-design-floor-and-tokens.md) (WCAG 2.2 AA): Noto Sans Thai แบบ local font, ข้อความไทยไม่ใช้ letter-spacing ติดลบ, line-height ของ body ไทย ≥ 1.6 และ heading ≥ 1.3, visible focus, skip link, target ≥ 24px, ไม่มี horizontal scroll ที่ 320/375/390/768/1440 และ reduced-motion ตรวจด้วย `design-floor.json` + `check.mjs` ส่วนแถวที่ต้องตรวจด้วยคนต้อง sign off ใน ux-review
 
-`design-floor.json` ตรวจหน้าตัวแทนหนึ่งหน้าต่อแบบหน้า ไม่ใช่ทุกหน้า pSEO ส่วน `/demos/sales-summary.html` เป็นไฟล์ demo แยกที่ไม่ใช้ layout ของเว็บ จึงไม่อยู่ใน floor
+`design-floor.json` ตรวจหน้าตัวแทนหนึ่งหน้าต่อแบบหน้า ไม่ใช่ทุกหน้า pSEO ส่วน `/demos/sales-summary/` เป็นไฟล์ demo แยกที่ไม่ใช้ layout ของเว็บ จึงไม่อยู่ใน floor
 
 สิ่งที่เปลี่ยนเพื่อให้ผ่าน floor: หัวข้อไทยของหน้าแรก (Kinetik) ใช้ line-height `--leading-thai-heading` และไม่มี letter-spacing ติดลบ, ตัวอักษรเทาของ flow diagram เข้มขึ้นเป็น `#66655d` (5.23:1 บนพื้น `#f3f2ee`), ลิงก์สั้นใน `.site-links` (VR, AR, TV, Car) กว้างอย่างน้อย 24px และหน้า `/tv` กับ `/console` ไม่ย้ายโฟกัสไปที่การ์ดแรกตอนโหลดแล้ว: Tab แรกไปที่ skip link ส่วนลูกศรหรือปุ่ม OK ครั้งแรกของรีโมต (ปุ่ม A ของจอยเกม) ไปที่การ์ดแรก
 

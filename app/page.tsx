@@ -140,7 +140,7 @@ export default function HomePage() {
             <h2>ห้าระบบ<br />ที่ธุรกิจขอบ่อยที่สุด</h2>
             <div style={{ display: 'grid', gap: 12, maxWidth: 380, justifyItems: 'start' }}>
               <p style={{ margin: 0, color: '#3f3e3a' }}>เลือกหนึ่งอย่างที่กินเวลาทีมมากที่สุด เริ่มจากตรงนั้น แล้วค่อยต่อยอด</p>
-              <a href="/demos/sales-summary.html" className="btn btn-line">ลองเดโมสรุปยอดจาก CSV <span aria-hidden="true">→</span></a>
+              <a href="/demos/sales-summary/" className="btn btn-line">ลองเดโมสรุปยอดจาก CSV <span aria-hidden="true">→</span></a>
             </div>
           </div>
           <div className="bento">
@@ -168,7 +168,7 @@ export default function HomePage() {
             <p>รวม CSV หน้าร้านและออนไลน์ สลับวันเพื่อตรวจยอดสุทธิ ดูแถวที่ไม่นับยอด และคัดลอกข้อความสรุปสำหรับ LINE</p>
             <p className="demo-note">ใช้ข้อมูลสังเคราะห์ ข้อความตัวอย่างอยู่ในเบราว์เซอร์</p>
             <div className="demo-actions">
-              <a href="/demos/sales-summary.html" className="btn btn-ink">เปิดเดโมสรุปยอดขาย</a>
+              <a href="/demos/sales-summary/" className="btn btn-ink">เปิดเดโมสรุปยอดขาย</a>
               <a href="/pricing/#sales-dashboard-line-v1-name" className="demo-link">ดูแพ็กเกจแดชบอร์ด</a>
             </div>
           </div>
