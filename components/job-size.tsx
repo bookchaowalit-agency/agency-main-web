@@ -1,0 +1,43 @@
+import { formatThb } from '@/lib/offers';
+
+// Where a small job ends and a job on this page starts. The owner's own service page sells the small ones at lower
+// prices; without this section the two price lists look like the same work at two prices. No small-job price or link
+// here on purpose: this brand does not link to personal sites (app/about/page.tsx).
+export const jobSizes: readonly { id: string; name: string; small: string; large: string }[] = [
+  {
+    id: 'bot',
+    name: 'แชตบอท',
+    small: 'ตอบคำถามที่เตรียมไว้อย่างเดียว ถ้าตอบไม่ได้ก็ส่งต่อให้คน',
+    large: 'รับออเดอร์ เก็บข้อมูลลูกค้า หรือต่อกับชีตและระบบของร้าน',
+  },
+  {
+    id: 'website',
+    name: 'เว็บไซต์',
+    small: 'เว็บให้ข้อมูล มีปุ่มติดต่อหรือฟอร์ม ไม่มีระบบข้างหลัง',
+    large: 'เว็บที่ทำงานต่อให้ เช่น มีสมาชิก รับเงิน หรือส่งข้อมูลเข้างานหลังบ้าน',
+  },
+  {
+    id: 'automation',
+    name: 'งานอัตโนมัติ',
+    small: 'งานซ้ำงานเดียว ไม่กี่ขั้นตอน',
+    large: 'หลายงานหรือหลายฝ่ายที่ต้องต่อกันเป็นระบบเดียว',
+  },
+];
+
+export function JobSize({ careThb }: { careThb: number }) {
+  return (
+    <section className="pricing-section" aria-labelledby="job-size-title">
+      <div className="section-heading"><h2 id="job-size-title">งานเล็กหรืองานใหญ่ ดูตรงไหน</h2><p>ราคาในหน้านี้เป็นราคางานใหญ่ คืองานที่ระบบต้องลงมือทำต่อ หรือต่อกับข้อมูลของร้าน</p></div>
+      <div className="pricing-grid pricing-grid-3">
+        {jobSizes.map((job) => (
+          <div className="price-card" key={job.id}>
+            <h3>{job.name}</h3>
+            <p className="price-summary"><strong>งานเล็ก:</strong> {job.small}</p>
+            <p className="price-summary"><strong>งานในหน้านี้:</strong> {job.large}</p>
+          </div>
+        ))}
+      </div>
+      <p className="pricing-note">ระบบจองคิวและแดชบอร์ดยอดขายเป็นงานใหญ่ทุกงาน เพราะต้องต่อกับข้อมูลของร้าน ถ้างานของคุณเป็นงานเล็ก ทักมาบอกก่อนชำระมัดจำ เราเสนอราคาแยกให้ตามขอบเขต ส่วนค่าดูแล {formatThb(careThb)} ต่อเดือนใช้กับงานในหน้านี้ งานเล็กตกลงค่าดูแลแยกกัน</p>
+    </section>
+  );
+}

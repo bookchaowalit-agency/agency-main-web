@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BookCallLink, BookCallNote } from '@/components/book-call';
+import { JobSize } from '@/components/job-size';
 import { SiteShell } from '@/components/site-shell';
 import { buildOffers, formatThb, mailtoFor, seoPlans } from '@/lib/offers';
 import { pageMetadata } from '@/lib/site-config';
@@ -73,6 +74,8 @@ export default function PricingPage() {
             ))}
           </div>
         </section>
+
+        <JobSize careThb={careThb} />
 
         <section className="pricing-section" aria-labelledby="seo-title">
           <div className="section-heading"><h2 id="seo-title">รายงาน SEO จากข้อมูลจริง</h2><p>ใช้ข้อมูลจาก Google Search Console ของคุณ ไม่การันตีอันดับหรือจำนวนคนเข้าเว็บ หลังชำระเงิน ส่งไฟล์ข้อมูลจาก Search Console มาให้เรา ระยะเวลาส่งงานนับจากวันที่ได้ข้อมูลครบ</p></div>
