@@ -34,11 +34,11 @@ describe('portfolio pages', () => {
   });
 
   it('connects the sales dashboard offer to a synthetic demo from home and pricing', () => {
-    const path = '/demos/sales-summary.html';
+    const path = '/demos/sales-summary/';
     const offer = '/pricing/#sales-dashboard-line-v1-name';
     const home = renderToString(<HomePage />);
     const pricing = renderToString(<PricingPage />);
-    const demo = readFileSync(new URL('../public/demos/sales-summary.html', import.meta.url), 'utf8');
+    const demo = readFileSync(new URL('../public/demos/sales-summary/index.html', import.meta.url), 'utf8');
 
     expect(home).toContain('href="/#work-demo"');
     expect(home).toContain('id="work-demo"');

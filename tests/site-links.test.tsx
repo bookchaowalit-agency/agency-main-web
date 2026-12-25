@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import HomePage from '@/app/page';
+import AboutPage from '@/app/about/page';
 import AgenciesPage from '@/app/agencies/page';
+import PricingPage from '@/app/pricing/page';
 
 // Interface coverage (ADR-0015 §1.2, marketing site) and the ADR-0007 12px floor.
 const LINKS = ['/privacy', 'mailto:bookchaowalit.work@gmail.com'];
@@ -24,8 +26,13 @@ describe('site links and text floor', () => {
 
   it('offers a synthetic sales dashboard demo on the studio site', () => {
     const html = renderToString(<HomePage />);
-    expect(html).toContain('href="/demos/sales-summary.html"');
-    expect(readFileSync('public/demos/sales-summary.html', 'utf8')).toContain('เดโมข้อมูลสังเคราะห์');
+    expect(html).toContain('href="/demos/sales-summary/"');
+    expect(readFileSync('public/demos/sales-summary/index.html', 'utf8')).toContain('เดโมข้อมูลสังเคราะห์');
+  });
+
+  it('no page links to an .html address: the host serves pages only without it (trailingSlash)', () => {
+    const pages = [HomePage, AboutPage, PricingPage, AgenciesPage].map((Page) => renderToString(<Page />)).join('');
+    expect(pages.match(/href="\/[^"]*\.html[^"]*"/g)).toBeNull();
   });
 
   it('no stylesheet sets text below 12px', () => {

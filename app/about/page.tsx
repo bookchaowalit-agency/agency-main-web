@@ -46,7 +46,7 @@ export default function AboutPage() {
           <ol className="pseo-steps">
             {ways.map((way, index) => <li key={way}><span>{index + 1}</span><p>{way}</p></li>)}
           </ol>
-          <p className="pricing-note">ลอง <a href="/demos/sales-summary.html">เดโมสรุปยอดขาย</a> ดู <a href="/pricing/">ราคาทุกงาน</a> หรือติดต่อทางอีเมล <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> อ่าน <Link href="/terms">เงื่อนไขการให้บริการ</Link> ก่อนจ้างงาน</p>
+          <p className="pricing-note">ลอง <a href="/demos/sales-summary/">เดโมสรุปยอดขาย</a> ดู <a href="/pricing/">ราคาทุกงาน</a> หรือติดต่อทางอีเมล <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> อ่าน <Link href="/terms">เงื่อนไขการให้บริการ</Link> ก่อนจ้างงาน</p>
         </section>
 
         <SiteFooter label="about" />
