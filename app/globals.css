@@ -127,7 +127,7 @@ a { color: inherit; }
 .fit-card.fit-problem h2, .pseo-card-dark h2 { color: var(--dark-text); }
 .fit-card > p:last-of-type { max-width: 560px; margin-top: 16px; color: var(--muted); font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
 .fit-card.fit-problem > p:last-of-type { color: var(--on-dark-muted); }
-.fit-offer .text-link { margin-top: 16px; }
+.fit-links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 16px; }
 .pseo-card ul, .detail-grid ul { margin: 20px 0 0; padding: 0; list-style: none; }
 .pseo-card li, .detail-grid li { position: relative; padding: 12px 0 12px 28px; border-top: 1px solid var(--line-soft); color: var(--ink); font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
 .pseo-card-dark li { color: var(--dark-text); border-color: #3f3e3a; }
@@ -243,6 +243,12 @@ a { color: inherit; }
 .terms-section h2 { color: var(--ink); font-size: clamp(24px, 3vw, 32px); font-weight: 700; line-height: 1.35; }
 .terms-section ul { margin: 16px 0 0; padding-left: 20px; }
 .terms-section li, .terms-section p { margin-top: 10px; color: var(--ink); font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
+/* Cards of one row share their lines (name, words, price, button, payment links), whatever the length of each. */
+@supports (grid-template-rows: subgrid) {
+  .pricing-grid { row-gap: 0; margin-bottom: -16px; }
+  .price-card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; align-content: start; margin-bottom: 16px; }
+  .price-card .price-actions { align-self: start; margin-top: 0; }
+}
 @media (max-width: 900px) { .pricing-grid-3 { grid-template-columns: 1fr; } }
 @media (max-width: 680px) { .pricing-grid { grid-template-columns: 1fr; } .price-actions .btn { width: 100%; } }
 .pricing-page .hero-aside > strong { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: 0; line-height: 1.25; }

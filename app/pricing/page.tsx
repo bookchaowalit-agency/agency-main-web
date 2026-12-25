@@ -35,6 +35,13 @@ const seoTitles: Record<string, string> = {
   'seo-report-action-review': 'รายงานทุกเดือน + คุยทบทวนงาน',
 };
 
+// Offers a visitor can try on this site before talking to us.
+const demos: Record<string, readonly [string, string]> = {
+  'line-chatbot-sme-v1': ['/demos/chat/', 'ลองคุยกับแชตบอท'],
+  'appointment-booking-line-v1': ['/demos/booking/', 'ลองจองคิว'],
+  'sales-dashboard-line-v1': ['/demos/sales-summary/', 'ลองสรุปยอดขาย'],
+};
+
 export default function PricingPage() {
   return (
     <SiteShell>
@@ -62,10 +69,9 @@ export default function PricingPage() {
               <article className="price-card" key={offer.id} aria-labelledby={`${offer.id}-name`}>
                 <h3 id={`${offer.id}-name`}>{offer.thaiName}</h3>
                 <p className="price-summary">{offer.summary}</p>
-                {offer.id === 'sales-dashboard-line-v1' && <a className="text-link" href="/demos/sales-summary/">เปิดเดโมสรุปยอดขาย</a>}
                 <p className="price-main"><span>เริ่มต้น</span> {formatThb(offer.fromThb)}</p>
                 <p className="price-range">สูงสุดราว {formatThb(offer.toThb)} ตามขอบเขต</p>
-                <div className="price-actions"><BookCallLink /></div>
+                <div className="price-actions"><BookCallLink />{demos[offer.id] && <a className="text-link" href={demos[offer.id][0]}>{demos[offer.id][1]}</a>}</div>
                 <div className="price-later">
                   <p>ได้ใบเสนอราคาแล้ว: <a href={offer.depositUrl} rel="noopener">ชำระมัดจำ {formatThb(offer.depositThb)}</a></p>
                   <p>ส่งมอบงานแล้ว: <a href={offer.maintenanceUrl} rel="noopener">สมัครดูแลรายเดือน</a></p>
