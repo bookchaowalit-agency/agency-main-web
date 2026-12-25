@@ -101,7 +101,7 @@ export default function PricingPage() {
           <ol className="pseo-steps">
             {steps.map((step, index) => <li key={step}><span>{index + 1}</span><p>{step}</p></li>)}
           </ol>
-          <p className="pricing-note">การชำระเงินทำบนหน้าของ Stripe เว็บไซต์นี้ไม่เก็บข้อมูลบัตร ยอดที่จ่ายเท่ากับราคาที่แสดง ไม่มีค่าธรรมเนียมเพิ่ม ดู <Link href="/terms">เงื่อนไขการให้บริการและการคืนเงิน</Link> ก่อนชำระ</p>
+          <p className="pricing-note">การชำระเงินทำบนหน้าของ Stripe เว็บไซต์นี้ไม่เก็บข้อมูลบัตร ยอดที่จ่ายเท่ากับราคาที่แสดงข้างลิงก์ ไม่มีค่าธรรมเนียมเพิ่ม ดู <Link href="/terms">เงื่อนไขการให้บริการและการคืนเงิน</Link> ก่อนชำระ</p>
         </section>
       </main>
     </SiteShell>
