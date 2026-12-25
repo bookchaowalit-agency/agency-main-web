@@ -80,7 +80,7 @@ function ServiceArt({ index }: Readonly<{ index: number }>) {
 
 const steps = [
   { n: '01', title: 'คุยฟรี 20 นาที', copy: 'นัดทาง LINE เล่างานที่กินเวลาทีมที่สุด เราบอกว่าควรเริ่มจากระบบไหน และไม่ควรทำอะไร', style: { background: '#121212', color: '#f3f2ee' }, num: { color: '#ff6b2c' }, muted: '#b8b6ae' },
-  { n: '02', title: 'ตกลงขอบเขต + มัดจำ', copy: 'ราคาเป็นลายลักษณ์อักษร จ่ายมัดจำ 50% ของราคาเริ่มต้นผ่าน Stripe ได้ใบเสร็จทันที', style: { background: '#ff6b2c', top: 48 }, num: {}, muted: '#121212' },
+  { n: '02', title: 'ตกลงขอบเขต + มัดจำ', copy: 'ราคาเป็นลายลักษณ์อักษร มัดจำงานใหญ่ 50% ของราคาเริ่มต้น จ่ายผ่าน Stripe ได้ใบเสร็จทันที งานเล็กจ่ายตามใบเสนอราคา', style: { background: '#ff6b2c', top: 48 }, num: {}, muted: '#121212' },
   { n: '03', title: 'ส่งมอบ + ดูแล', copy: 'ทดสอบกับงานจริงก่อนส่งมอบ หลังส่งมอบเลือกสมัครดูแลรายเดือนได้ ไม่บังคับ', style: { background: '#fff', top: 72 }, num: { WebkitTextStroke: '2px #121212', color: 'transparent' }, muted: '#3f3e3a' },
 ] as const;
 

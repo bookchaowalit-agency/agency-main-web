@@ -56,7 +56,7 @@ export default function PricingPage() {
         </section>
 
         <section className="pricing-section" aria-labelledby="build-title">
-          <div className="section-heading"><h2 id="build-title">งานระบบสำหรับธุรกิจ</h2><p>มัดจำคือครึ่งหนึ่งของราคาเริ่มต้น ราคาสุดท้ายอยู่ในใบเสนอราคาก่อนเริ่มงานเสมอ หลังส่งมอบเลือกสมัครดูแลระบบได้ {formatThb(careThb)} ต่อเดือนทุกงาน ไม่บังคับ</p></div>
+          <div className="section-heading"><h2 id="build-title">งานระบบสำหรับธุรกิจ</h2><p>มัดจำคือครึ่งหนึ่งของราคาเริ่มต้น ราคาสุดท้ายอยู่ในใบเสนอราคาก่อนเริ่มงานเสมอ หลังส่งมอบเลือกสมัครดูแลระบบได้ {formatThb(careThb)} ต่อเดือนทุกงานในกลุ่มนี้ ไม่บังคับ</p></div>
           <div className="pricing-grid">
             {buildOffers.map((offer) => (
               <article className="price-card" key={offer.id} aria-labelledby={`${offer.id}-name`}>
