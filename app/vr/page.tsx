@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { PublicHeader } from '@/components/public-header';
-import { SiteFooter } from '@/components/site-footer';
+import { SiteShell } from '@/components/site-shell';
 import { VrShowroom } from '@/components/vr-showroom';
 import { LIST_REF, vrPanels, withVrReference } from '@/lib/vr';
 import { pageMetadata } from '@/lib/site-config';
@@ -18,10 +17,8 @@ const panels = vrPanels();
 
 export default function VrPage() {
   return (
-    <div className="site-shell">
-      <PublicHeader />
+    <SiteShell>
       <main id="main-content" className="public-page state-page vr-page">
-        <p className="eyebrow">VR SHOWROOM</p>
         <h1>โชว์รูม VR</h1>
         <p>เดินดูแพ็กเกจรอบตัวในแว่น VR งานระบบให้ขอใบเสนอราคาก่อน แล้วจ่ายมัดจำเมื่อตกลงกันแล้ว รายงาน SEO ชำระได้ทันที กดปุ่มแล้วระบบจะออกจาก VR และเปิดหน้าชำระเงินของ Stripe</p>
         <VrShowroom panels={panels} />
@@ -50,8 +47,7 @@ export default function VrPage() {
         </section>
 
         <a className="text-link" href="/pricing/">ดูราคาแบบหน้าเว็บปกติ <span aria-hidden="true">→</span></a>
-        <SiteFooter label="vr showroom" />
       </main>
-    </div>
+    </SiteShell>
   );
 }

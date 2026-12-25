@@ -1,23 +1,16 @@
-// Privacy, public status and contact links for every public page (interface coverage, ADR-0015 §1.2).
+// Privacy and contact links (interface coverage, ADR-0015 §1.2) for the full-screen device pages (/tv, /watch, /car ...),
+// which have no site header or footer. The device pages do not list each other: they are in the sitemap.
 // Kinetik is a standalone brand (house of brands, 2026-11-30): no links to other brands or personal sites.
 import { CONTACT_EMAIL } from '@/lib/offers';
 
 export default function SiteLinks({ showPricing = false }: { showPricing?: boolean } = {}) {
   return (
-    <nav className="site-links" aria-label="Site">
-      <a href="/about/">About</a>
-      <a href="/privacy">Privacy</a>
-      <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
-      <a href="/terms">Terms</a>
-      <a href="/app">App</a>
-      <a href="/vr">VR</a>
-      <a href="/ar">AR</a>
-      <a href="/tv">TV</a>
-      <a href="/watch">Watch</a>
-      <a href="/car">Car</a>
-      <a href="/speaker">Speaker</a>
-      <a href="/glasses">Glasses</a>
-      <a href="/console">Console</a>
+    <nav className="site-links" aria-label="ท้ายหน้า">
+      <a href="/about/">ใครทำงานนี้</a>
+      <a href="/privacy">ความเป็นส่วนตัว</a>
+      <a href={`mailto:${CONTACT_EMAIL}`}>ติดต่อ</a>
+      <a href="/terms">เงื่อนไข</a>
+      <a href="/app">แอป</a>
       {showPricing && <a href="/pricing/">ดูราคาบนเว็บ</a>}
     </nav>
   );

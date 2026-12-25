@@ -1,12 +1,20 @@
 import Link from 'next/link';
+import { BookCallLink, BookCallNote } from '@/components/book-call';
+import { SiteShell } from '@/components/site-shell';
 
 export default function NotFound() {
   return (
-    <main id="main-content" className="public-page state-page">
-      <p className="eyebrow">404 / NOT FOUND</p>
-      <h1>ไม่พบหน้านี้</h1>
-      <p>เส้นทางนี้ยังไม่มีอยู่ใน public agency portfolio</p>
-      <Link className="text-link" href="/agencies">กลับไปดูทุก agency <span aria-hidden="true">→</span></Link>
-    </main>
+    <SiteShell>
+      <main id="main-content" className="public-page state-page">
+        <h1>ไม่พบหน้านี้</h1>
+        <p>ลิงก์อาจเก่าหรือพิมพ์ผิด กลับไปหน้าแรก ดูราคา หรือทัก LINE มาถามได้เลย</p>
+        <div className="actions">
+          <BookCallLink />
+          <Link className="btn btn-line" href="/">หน้าแรก</Link>
+          <a className="btn btn-line" href="/pricing/">ดูราคา</a>
+        </div>
+        <BookCallNote />
+      </main>
+    </SiteShell>
   );
 }

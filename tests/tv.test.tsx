@@ -171,7 +171,6 @@ describe('/tv page', () => {
     expect(dialogRule).not.toMatch(/inset|right: 0|bottom: 0/);
     expect(dialogRule).toMatch(/width: 100%; height: 100%/);
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/tv',");
-    expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/tv"');
   });
 
   it('showroom renders card titles and prices', async () => {

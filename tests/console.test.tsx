@@ -42,6 +42,5 @@ describe('/console', () => {
     for (const p of vrPanels()) expect(html).toContain(`href="#qr-${p.id}"`);
     for (const plan of seoPlans) expect(html).toContain(`${plan.thbUrl}?client_reference_id=console_${CONSOLE_REF}`);
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/console',");
-    expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/console"');
   });
 });

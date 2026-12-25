@@ -47,7 +47,7 @@ describe('portfolio pages', () => {
     expect(pricing).toContain('id="sales-dashboard-line-v1-name"');
     expect(demo).toContain(`href="${offer}"`);
     expect(demo).toContain('href="/#work-demo"');
-    expect(demo).toContain('เดโมข้อมูลสังเคราะห์');
+    expect(demo).toContain('ตัวอย่าง ข้อมูลสมมติ');
     expect(demo).toContain('content="noindex,nofollow"');
   });
 
@@ -95,6 +95,22 @@ describe('pSEO pilot directories', () => {
     await expect(IndustryServicePage({ params: Promise.resolve({ industry: 'nope', service: 'nope' }) })).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
     await expect(ProblemServicePage({ params: Promise.resolve({ problem: 'nope', service: 'nope' }) })).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
     expect(renderToString(<NotFound />)).toContain('href="/');
+  });
+});
+
+describe('pilot pages speak to buyers', () => {
+  it('show no internal words and say whether the service is open', async () => {
+    const pages = [
+      renderToString(<ServicesPage />), renderToString(<IndustriesPage />), renderToString(<SolutionsPage />), renderToString(<AgenciesPage />),
+      ...await Promise.all(agencyParams().map(async (p) => renderToString(await AgencyPage({ params: Promise.resolve(p) })))),
+      ...await Promise.all(serviceParams().map(async (p) => renderToString(await ServicePage({ params: Promise.resolve(p) })))),
+      ...await Promise.all(industryParams().map(async (p) => renderToString(await IndustryServicePage({ params: Promise.resolve(p) })))),
+      ...await Promise.all(problemParams().map(async (p) => renderToString(await ProblemServicePage({ params: Promise.resolve(p) })))),
+    ];
+    for (const html of pages) {
+      expect(html.match(/pSEO|PILOT|SEARCH INTENT|EVIDENCE BOUNDARY|READINESS|OWNERSHIP PATH|inquiry|fixture|public (?:repo|website|site|page|content)|future capability|repository-owned|>P[0-3]</g)).toBeNull();
+      expect(Object.values(statusCopy).some(({ label }) => html.includes(label)) || html.includes('กำลังเตรียมเปิดให้บริการ')).toBe(true);
+    }
   });
 });
 

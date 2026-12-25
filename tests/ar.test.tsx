@@ -96,7 +96,6 @@ describe('/ar page', () => {
     for (const plan of seoPlans) expect(html).toContain(withVrReference(plan.thbUrl, LIST_REF, 'ar'));
     expect(html).toContain(`client_reference_id=ar_${LIST_REF}`);
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/ar',");
-    expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/ar"');
   });
 });
 

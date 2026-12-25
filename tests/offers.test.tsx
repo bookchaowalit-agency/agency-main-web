@@ -5,6 +5,7 @@ import TermsPage from '@/app/terms/page';
 import ThankYouPage, { metadata as thankYouMeta } from '@/app/thank-you/page';
 import HomePage from '@/app/page';
 import sitemap from '@/app/sitemap';
+import { BOOK_CALL_URL } from '@/lib/channels';
 import { buildOffers, formatThb, mailtoFor, seoPlans } from '@/lib/offers';
 
 const STRIPE = /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/;
@@ -52,6 +53,13 @@ describe('pricing, terms and thank-you pages', () => {
       expect(card).toContain(`href="${plan.thbUrl}" rel="noopener">ชำระเป็นเงินบาท<`);
       expect(card).toContain(`href="${plan.usdUrl}" rel="noopener" lang="en">Pay in USD ($${plan.usd})`);
     });
+    // The free call comes first and is the only button; paying is a plain link after it.
+    for (const card of cards) {
+      const buttons = card.match(/<a class="btn[^>]*>/g) ?? [];
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]).toContain(`href="${BOOK_CALL_URL}"`);
+      expect(card.indexOf(buttons[0]!)).toBeLessThan(card.indexOf('https://buy.stripe.com/'));
+    }
     expect(html).toContain('href="/terms"');
     expect(html).not.toMatch(/<form/);
     expect(pricingMeta.title).toBeTruthy();

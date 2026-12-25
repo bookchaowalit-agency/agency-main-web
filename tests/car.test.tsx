@@ -23,9 +23,8 @@ describe('/car', () => {
     for (const href of ['/terms/', '/privacy', 'mailto:']) expect(html).toContain(`href="${href}`);
   });
 
-  it('is in the sitemap and footer, with car-size tap targets', () => {
+  it('is in the sitemap, with car-size tap targets', () => {
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/car',");
-    expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/car"');
     const css = readFileSync('app/globals.css', 'utf8');
     expect(css).toMatch(/\.car-page \.tv-close \{[^}]*min-height: 64px/);
     expect(css).toMatch(/\.car-page \.tv-qr figcaption a \{[^}]*min-height: 56px/);
