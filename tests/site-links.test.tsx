@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import HomePage from '@/app/page';
+import BookingDemoPage from '@/app/demos/booking/page';
+import ChatDemoPage from '@/app/demos/chat/page';
 import AboutPage from '@/app/about/page';
 import AgenciesPage from '@/app/agencies/page';
 import PricingPage from '@/app/pricing/page';
@@ -40,7 +42,7 @@ describe('site links and text floor', () => {
     const home = renderToString(<HomePage />);
     const button = `<a class="btn btn-ink" href="${BOOK_CALL_URL}" rel="noopener">${BOOK_CALL_LABEL}</a>`;
     expect(part(home, 'header')).toContain(button);
-    for (const Page of [AboutPage, AgenciesPage, PricingPage, PrivacyPage, ServicesPage, TermsPage, ThankYouPage, NotFound]) {
+    for (const Page of [AboutPage, AgenciesPage, BookingDemoPage, ChatDemoPage, PricingPage, PrivacyPage, ServicesPage, TermsPage, ThankYouPage, NotFound]) {
       const html = renderToString(<Page />);
       expect(part(html, 'header'), Page.name).toBe(part(home, 'header'));
       expect(part(html, 'footer'), Page.name).toBe(part(home, 'footer'));
@@ -66,11 +68,11 @@ describe('site links and text floor', () => {
   it('offers a synthetic sales dashboard demo on the studio site', () => {
     const html = renderToString(<HomePage />);
     expect(html).toContain('href="/demos/sales-summary/"');
-    expect(readFileSync('public/demos/sales-summary/index.html', 'utf8')).toContain('เดโมข้อมูลสังเคราะห์');
+    expect(readFileSync('public/demos/sales-summary/index.html', 'utf8')).toContain('ตัวอย่าง ข้อมูลสมมติ');
   });
 
   it('no page links to an .html address: the host serves pages only without it (trailingSlash)', () => {
-    const pages = [HomePage, AboutPage, PricingPage, AgenciesPage].map((Page) => renderToString(<Page />)).join('');
+    const pages = [HomePage, AboutPage, BookingDemoPage, ChatDemoPage, PricingPage, AgenciesPage].map((Page) => renderToString(<Page />)).join('');
     expect(pages.match(/href="\/[^"]*\.html[^"]*"/g)).toBeNull();
   });
 

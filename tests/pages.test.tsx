@@ -47,7 +47,7 @@ describe('portfolio pages', () => {
     expect(pricing).toContain('id="sales-dashboard-line-v1-name"');
     expect(demo).toContain(`href="${offer}"`);
     expect(demo).toContain('href="/#work-demo"');
-    expect(demo).toContain('เดโมข้อมูลสังเคราะห์');
+    expect(demo).toContain('ตัวอย่าง ข้อมูลสมมติ');
     expect(demo).toContain('content="noindex,nofollow"');
   });
 

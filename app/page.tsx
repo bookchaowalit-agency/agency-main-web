@@ -17,11 +17,19 @@ import './kinetik.css';
 // Prices come from lib/offers.ts (the live Stripe Payment Links live on /pricing/).
 
 const services = [
-  { num: '01', title: 'แชตบอท LINE OA', copy: 'ตอบคำถามซ้ำ รับออเดอร์ ส่งต่อคนเมื่อจำเป็น', tone: '' },
-  { num: '02', title: 'ระบบจองคิว', copy: 'ลูกค้าจองเอง ร้านเห็นคิวที่เดียว เตือนก่อนนัด', tone: 'dark' },
-  { num: '03', title: 'แดชบอร์ดยอดขาย', copy: 'ทุกช่องทางในหน้าเดียว สรุปเข้า LINE ทุกเช้า', tone: 'orange' },
-  { num: '04', title: 'เว็บไซต์ + อัตโนมัติ', copy: 'เร็วบนมือถือ ค้นเจอบน Google ต่อกับงานหลังบ้าน', tone: '' },
-  { num: '05', title: 'งานอัตโนมัติเฉพาะธุรกิจ', copy: 'ใบเสนอราคา รายงาน หรือเชื่อมหลายระบบ', tone: 'dark' },
+  { num: '01', title: 'แชตบอท LINE OA', copy: 'ตอบคำถามซ้ำ รับออเดอร์ ส่งต่อคนเมื่อจำเป็น', tone: '', demo: ['/demos/chat/', 'ลองคุยกับบอท'] },
+  { num: '02', title: 'ระบบจองคิว', copy: 'ลูกค้าจองเอง ร้านเห็นคิวที่เดียว เตือนก่อนนัด', tone: 'dark', demo: ['/demos/booking/', 'ลองจองคิว'] },
+  { num: '03', title: 'แดชบอร์ดยอดขาย', copy: 'ทุกช่องทางในหน้าเดียว สรุปเข้า LINE ทุกเช้า', tone: 'orange', demo: ['/demos/sales-summary/', 'ลองสรุปยอดขาย'] },
+  { num: '04', title: 'เว็บไซต์ + อัตโนมัติ', copy: 'เร็วบนมือถือ ค้นเจอบน Google ต่อกับงานหลังบ้าน', tone: '', demo: null },
+  { num: '05', title: 'งานอัตโนมัติเฉพาะธุรกิจ', copy: 'ใบเสนอราคา รายงาน หรือเชื่อมหลายระบบ', tone: 'dark', demo: null },
+] as const;
+
+// The three demos; pictures are their own screens at phone width (390x487 at 2x), taken after the change that is shown.
+// \u2060 keeps ช่องทาง on one line.
+const demos = [
+  { href: '/demos/chat/', image: '/demos/chat-preview.jpg', title: 'คุยกับแชตบอทร้านเสื้อ', copy: 'ถามสี ไซซ์ ค่าส่ง สั่งของ แล้วดูออเดอร์ขึ้นที่ฝั่งร้าน', alt: 'หน้าแชตตัวอย่าง บอทสรุปออเดอร์เสื้อยืดให้ลูกค้ายืนยัน' },
+  { href: '/demos/booking/', image: '/demos/booking-preview.jpg', title: 'จองคิวร้านทำผม', copy: 'เลือกบริการ วัน เวลา แล้วดูคิวขึ้นในตารางร้าน', alt: 'หน้าจองคิวตัวอย่าง เลือกวันและเวลา เวลาที่จองแล้วกดไม่ได้' },
+  { href: '/demos/sales-summary/', image: '/demos/sales-summary-preview.jpg', title: 'สรุปยอดขายสองช่อง\u2060ทาง', copy: 'รวมยอดหน้าร้านกับออนไลน์ แล้วดูข้อความสรุปสำหรับ LINE', alt: 'รายงานตัวอย่าง แสดงยอดสุทธิและยอดแยกตามช่องทาง' },
 ] as const;
 
 // How the LINE OA chatbot handles one message; wording follows the service card above.
@@ -80,7 +88,7 @@ function ServiceArt({ index }: Readonly<{ index: number }>) {
 
 const steps = [
   { n: '01', title: 'คุยฟรี 20 นาที', copy: 'นัดทาง LINE เล่างานที่กินเวลาทีมที่สุด เราบอกว่าควรเริ่มจากระบบไหน และไม่ควรทำอะไร', style: { background: '#121212', color: '#f3f2ee' }, num: { color: '#ff6b2c' }, muted: '#b8b6ae' },
-  { n: '02', title: 'ตกลงขอบเขต + มัดจำ', copy: 'ราคาเป็นลายลักษณ์อักษร จ่ายมัดจำ 50% ของราคาเริ่มต้นผ่าน Stripe ได้ใบเสร็จทันที', style: { background: '#ff6b2c', top: 48 }, num: {}, muted: '#121212' },
+  { n: '02', title: 'ตกลงขอบเขต + มัดจำ', copy: 'ราคาเป็นลายลักษณ์อักษร มัดจำงานใหญ่ 50% ของราคาเริ่มต้น จ่ายผ่าน Stripe ได้ใบเสร็จทันที งานเล็กจ่ายตามใบเสนอราคา', style: { background: '#ff6b2c', top: 48 }, num: {}, muted: '#121212' },
   { n: '03', title: 'ส่งมอบ + ดูแล', copy: 'ทดสอบกับงานจริงก่อนส่งมอบ หลังส่งมอบเลือกสมัครดูแลรายเดือนได้ ไม่บังคับ', style: { background: '#fff', top: 72 }, num: { WebkitTextStroke: '2px #121212', color: 'transparent' }, muted: '#3f3e3a' },
 ] as const;
 
@@ -142,7 +150,7 @@ export default function HomePage() {
             <h2>ห้าระบบ<br />ที่เราทำ</h2>
             <div style={{ display: 'grid', gap: 12, maxWidth: 380, justifyItems: 'start' }}>
               <p style={{ margin: 0, color: '#3f3e3a' }}>เลือกหนึ่งอย่างที่กินเวลาทีมมากที่สุด เริ่มจากตรงนั้น แล้วค่อยต่อยอด</p>
-              <a href="/demos/sales-summary/" className="btn btn-line">ลองเดโมสรุปยอดขาย</a>
+              <a href="#work-demo" className="btn btn-line">ลองใช้เดโม 3 ตัว</a>
             </div>
           </div>
           <div className="bento">
@@ -150,7 +158,10 @@ export default function HomePage() {
               <article className={`card ${service.tone}`} key={service.title}>
                 <span className="num" style={service.tone === 'dark' ? { color: '#ff6b2c' } : undefined}>{service.num}</span>
                 <ServiceArt index={i} />
-                <div><h3>{service.title}</h3><p>{service.copy}</p></div>
+                <div>
+                  <h3>{service.title}</h3><p>{service.copy}</p>
+                  {service.demo && <a className="card-try" href={service.demo[0]}>{service.demo[1]}</a>}
+                </div>
               </article>
             ))}
           </div>
@@ -166,23 +177,18 @@ export default function HomePage() {
 
         <section id="work-demo" className="wrap demo-feature" aria-labelledby="demo-title">
           <div className="demo-copy">
-            <h2 id="demo-title">ลองสรุปยอดขาย</h2>
-            <p>รวมไฟล์ยอดขายหน้าร้านและออนไลน์ สลับวันเพื่อตรวจยอดสุทธิ ดูแถวที่ไม่นับยอด และคัดลอกข้อความสรุปสำหรับ LINE</p>
-            <p className="demo-note">ตัวเลขในเดโมเป็นข้อมูลสมมติ ไม่ใช่ยอดของร้านจริง</p>
-            <div className="demo-actions">
-              <a href="/demos/sales-summary/" className="btn btn-ink">เปิดเดโมสรุปยอดขาย</a>
-              <a href="/pricing/#sales-dashboard-line-v1-name" className="demo-link">ดูราคาแดชบอร์ดยอดขาย</a>
-            </div>
+            <h2 id="demo-title">ลองใช้ก่อน<br />ค่อยคุยกัน</h2>
+            <p>กดเล่นได้จริงบนมือถือ ไม่ต้องสมัคร ร้านและตัวเลขในเดโมเป็นข้อมูลสมมติ</p>
           </div>
-          <figure className="demo-preview">
-            <Image
-              src="/demos/sales-summary-preview.jpg"
-              width={861}
-              height={653}
-              alt="หน้ารายงานตัวอย่าง แสดงยอดสุทธิและยอดแยกตามช่องทาง พร้อมจำนวนแถวที่ไม่นับ"
-              unoptimized
-            />
-          </figure>
+          <ul className="demo-trio">
+            {demos.map((demo) => (
+              <li key={demo.href}>
+                <Image src={demo.image} width={780} height={975} alt={demo.alt} unoptimized />
+                <h3><a href={demo.href}>{demo.title}</a></h3>
+                <p>{demo.copy}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="how" className="wrap sec">

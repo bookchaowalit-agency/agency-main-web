@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BookCallLink, BookCallNote } from '@/components/book-call';
+import { JobSize } from '@/components/job-size';
 import { SiteShell } from '@/components/site-shell';
 import { buildOffers, formatThb, mailtoFor, seoPlans } from '@/lib/offers';
 import { pageMetadata } from '@/lib/site-config';
@@ -12,8 +13,8 @@ export const metadata = pageMetadata(
 
 const steps = [
   'นัดคุยฟรี 20 นาทีทาง LINE หรือส่งอีเมลเล่าโจทย์และงานที่อยากให้ระบบช่วย',
-  'คุยขอบเขต แล้วได้ใบเสนอราคาที่ระบุราคาสุดท้ายในช่วงราคาที่แสดงไว้',
-  'ชำระมัดจำผ่าน Stripe เพื่อเริ่มงาน ยอดมัดจำคงที่ตามลิงก์บนการ์ด แม้ราคาสุดท้ายสูงกว่าราคาเริ่มต้น',
+  'คุยขอบเขต แล้วได้ใบเสนอราคาที่ระบุราคาสุดท้าย งานใหญ่อยู่ในช่วงราคาที่แสดงไว้ งานเล็กเสนอราคาแยก',
+  'ชำระมัดจำผ่าน Stripe เพื่อเริ่มงาน ยอดมัดจำงานใหญ่คงที่ตามลิงก์บนการ์ด แม้ราคาสุดท้ายสูงกว่าราคาเริ่มต้น งานเล็กจ่ายตามใบเสนอราคา',
   'ส่งมอบงาน ชำระส่วนที่เหลือตามใบเสนอราคา แล้วเลือกได้ว่าจะใช้บริการดูแลรายเดือนหรือไม่',
 ];
 
@@ -32,6 +33,13 @@ const seoTitles: Record<string, string> = {
   'seo-focused-start': 'รายงานครั้งเดียว',
   'seo-monthly-report': 'รายงานทุกเดือน',
   'seo-report-action-review': 'รายงานทุกเดือน + คุยทบทวนงาน',
+};
+
+// Offers a visitor can try on this site before talking to us.
+const demos: Record<string, readonly [string, string]> = {
+  'line-chatbot-sme-v1': ['/demos/chat/', 'ลองคุยกับแชตบอท'],
+  'appointment-booking-line-v1': ['/demos/booking/', 'ลองจองคิว'],
+  'sales-dashboard-line-v1': ['/demos/sales-summary/', 'ลองสรุปยอดขาย'],
 };
 
 export default function PricingPage() {
@@ -55,16 +63,15 @@ export default function PricingPage() {
         </section>
 
         <section className="pricing-section" aria-labelledby="build-title">
-          <div className="section-heading"><h2 id="build-title">งานระบบสำหรับธุรกิจ</h2><p>มัดจำคือครึ่งหนึ่งของราคาเริ่มต้น ราคาสุดท้ายอยู่ในใบเสนอราคาก่อนเริ่มงานเสมอ หลังส่งมอบเลือกสมัครดูแลระบบได้ {formatThb(careThb)} ต่อเดือนทุกงาน ไม่บังคับ</p></div>
+          <div className="section-heading"><h2 id="build-title">งานระบบสำหรับธุรกิจ</h2><p>มัดจำคือครึ่งหนึ่งของราคาเริ่มต้น ราคาสุดท้ายอยู่ในใบเสนอราคาก่อนเริ่มงานเสมอ หลังส่งมอบเลือกสมัครดูแลระบบได้ {formatThb(careThb)} ต่อเดือนทุกงานในกลุ่มนี้ ไม่บังคับ</p></div>
           <div className="pricing-grid">
             {buildOffers.map((offer) => (
               <article className="price-card" key={offer.id} aria-labelledby={`${offer.id}-name`}>
                 <h3 id={`${offer.id}-name`}>{offer.thaiName}</h3>
                 <p className="price-summary">{offer.summary}</p>
-                {offer.id === 'sales-dashboard-line-v1' && <a className="text-link" href="/demos/sales-summary/">เปิดเดโมสรุปยอดขาย</a>}
                 <p className="price-main"><span>เริ่มต้น</span> {formatThb(offer.fromThb)}</p>
                 <p className="price-range">สูงสุดราว {formatThb(offer.toThb)} ตามขอบเขต</p>
-                <div className="price-actions"><BookCallLink /></div>
+                <div className="price-actions"><BookCallLink />{demos[offer.id] && <a className="text-link" href={demos[offer.id][0]}>{demos[offer.id][1]}</a>}</div>
                 <div className="price-later">
                   <p>ได้ใบเสนอราคาแล้ว: <a href={offer.depositUrl} rel="noopener">ชำระมัดจำ {formatThb(offer.depositThb)}</a></p>
                   <p>ส่งมอบงานแล้ว: <a href={offer.maintenanceUrl} rel="noopener">สมัครดูแลรายเดือน</a></p>
@@ -73,6 +80,8 @@ export default function PricingPage() {
             ))}
           </div>
         </section>
+
+        <JobSize careThb={careThb} />
 
         <section className="pricing-section" aria-labelledby="seo-title">
           <div className="section-heading"><h2 id="seo-title">รายงาน SEO จากข้อมูลจริง</h2><p>ใช้ข้อมูลจาก Google Search Console ของคุณ ไม่การันตีอันดับหรือจำนวนคนเข้าเว็บ หลังชำระเงิน ส่งไฟล์ข้อมูลจาก Search Console มาให้เรา ระยะเวลาส่งงานนับจากวันที่ได้ข้อมูลครบ</p></div>
@@ -98,7 +107,7 @@ export default function PricingPage() {
           <ol className="pseo-steps">
             {steps.map((step, index) => <li key={step}><span>{index + 1}</span><p>{step}</p></li>)}
           </ol>
-          <p className="pricing-note">การชำระเงินทำบนหน้าของ Stripe เว็บไซต์นี้ไม่เก็บข้อมูลบัตร ยอดที่จ่ายเท่ากับราคาที่แสดง ไม่มีค่าธรรมเนียมเพิ่ม ดู <Link href="/terms">เงื่อนไขการให้บริการและการคืนเงิน</Link> ก่อนชำระ</p>
+          <p className="pricing-note">การชำระเงินทำบนหน้าของ Stripe เว็บไซต์นี้ไม่เก็บข้อมูลบัตร ยอดที่จ่ายเท่ากับราคาที่แสดงข้างลิงก์ ไม่มีค่าธรรมเนียมเพิ่ม ดู <Link href="/terms">เงื่อนไขการให้บริการและการคืนเงิน</Link> ก่อนชำระ</p>
         </section>
       </main>
     </SiteShell>
