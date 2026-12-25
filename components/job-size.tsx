@@ -19,15 +19,15 @@ export const jobSizes: readonly { id: string; name: string; small: string; large
   {
     id: 'automation',
     name: 'งานอัตโนมัติ',
-    small: 'งานซ้ำงานเดียว ไม่กี่ขั้นตอน',
-    large: 'หลายงานหรือหลายฝ่ายที่ต้องต่อกันเป็นระบบเดียว',
+    small: 'งานซ้ำงานเดียว ไม่กี่ขั้นตอน ผลออกมาในชีตหรือแอปที่ร้านใช้อยู่แล้ว',
+    large: 'หลายงานหรือหลายฝ่ายต่อกันเป็นระบบเดียว หรือมีหน้าจอใหม่ให้ร้านใช้',
   },
 ];
 
 export function JobSize({ careThb }: { careThb: number }) {
   return (
     <section className="pricing-section" aria-labelledby="job-size-title">
-      <div className="section-heading"><h2 id="job-size-title">งานเล็กหรืองานใหญ่ ดูตรงไหน</h2><p>ราคางานระบบข้างบนเป็นของงานใหญ่ คืองานที่ระบบต้องลงมือทำต่อ หรือต่อกับข้อมูลของร้าน</p></div>
+      <div className="section-heading"><h2 id="job-size-title">งานเล็กหรืองานใหญ่ ดูตรงไหน</h2><p>ราคางานระบบข้างบนเป็นของงานใหญ่ แต่ละงานแบ่งกันตามนี้</p></div>
       <div className="pricing-grid pricing-grid-3">
         {jobSizes.map((job) => (
           <div className="price-card" key={job.id}>
@@ -37,7 +37,7 @@ export function JobSize({ careThb }: { careThb: number }) {
           </div>
         ))}
       </div>
-      <p className="pricing-note">ระบบจองคิวและแดชบอร์ดยอดขายเป็นงานใหญ่ทุกงาน เพราะต้องต่อกับข้อมูลของร้าน ถ้าเป็นงานเล็ก คุยกับเราก่อนชำระมัดจำ เราเสนอราคาแยกให้ตามขอบเขต ส่วนค่าดูแล {formatThb(careThb)} ต่อเดือนใช้กับงานใหญ่ งานเล็กตกลงค่าดูแลแยกกัน</p>
+      <p className="pricing-note">ระบบจองคิวและแดชบอร์ดยอดขายเป็นงานใหญ่ทุกงาน เพราะมีหน้าจอใหม่ให้ร้านใช้ทุกวัน ถ้าเป็นงานเล็ก คุยกับเราก่อน เราเสนอราคาและมัดจำแยกให้ ไม่ใช้ลิงก์มัดจำข้างบน ส่วนค่าดูแล {formatThb(careThb)} ต่อเดือนใช้กับงานใหญ่ งานเล็กตกลงค่าดูแลแยกกัน</p>
     </section>
   );
 }
