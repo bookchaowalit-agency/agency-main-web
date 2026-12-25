@@ -98,6 +98,22 @@ describe('pSEO pilot directories', () => {
   });
 });
 
+describe('pilot pages speak to buyers', () => {
+  it('show no internal words and say whether the service is open', async () => {
+    const pages = [
+      renderToString(<ServicesPage />), renderToString(<IndustriesPage />), renderToString(<SolutionsPage />), renderToString(<AgenciesPage />),
+      ...await Promise.all(agencyParams().map(async (p) => renderToString(await AgencyPage({ params: Promise.resolve(p) })))),
+      ...await Promise.all(serviceParams().map(async (p) => renderToString(await ServicePage({ params: Promise.resolve(p) })))),
+      ...await Promise.all(industryParams().map(async (p) => renderToString(await IndustryServicePage({ params: Promise.resolve(p) })))),
+      ...await Promise.all(problemParams().map(async (p) => renderToString(await ProblemServicePage({ params: Promise.resolve(p) })))),
+    ];
+    for (const html of pages) {
+      expect(html.match(/pSEO|PILOT|SEARCH INTENT|EVIDENCE BOUNDARY|READINESS|OWNERSHIP PATH|inquiry|fixture|public (?:repo|website|site|page|content)|future capability|repository-owned|>P[0-3]</g)).toBeNull();
+      expect(Object.values(statusCopy).some(({ label }) => html.includes(label)) || html.includes('กำลังเตรียมเปิดให้บริการ')).toBe(true);
+    }
+  });
+});
+
 describe('Wave 1 internal links', () => {
   const service = (agencySlug: string) => agencyPseoServices.find((item) => item.agencySlug === agencySlug)!;
 

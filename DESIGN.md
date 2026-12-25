@@ -4,7 +4,11 @@
 
 ## Visual authority
 
-ธีมสว่างธีมเดียวแบบ sales shell (2026-11-13, หัว `app/globals.css`): หัวข้อใช้ sans, การ์ดขาวมุมมน, ปุ่มทรง pill และการ์ดสีเข้มแบบเดียวสำหรับจุดเน้น ชื่อ class เดิมไม่เปลี่ยน คำในหน้าและหน้า pSEO จึงเหมือนที่อนุมัติไว้ หน้าแรกใช้ `app/kinetik.css` เพิ่ม
+ทุกหน้าเป็นแบรนด์ Kinetik เดียวกับหน้าแรก (2026-12-25): พื้นกระดาษอุ่น ตัวอักษรและปุ่มหลักสีหมึก สีส้มเป็นจุดเน้น การ์ดขาวมุมมน และการ์ดสีเข้มแบบเดียว หน้าแรกใช้ `app/kinetik.css` เพิ่ม (ตัวใหญ่และภาพเคลื่อนไหว) หน้าอื่นนิ่งกว่า และมีการ์ดสีส้มได้ใบเดียวต่อหน้า คือการ์ดชวนนัดคุย
+
+- หัวและท้ายเว็บมีชุดเดียว: `KinetikHeader` และ `KinetikFooter` ใน `components/kinetik/chrome.tsx` หน้าอื่นใช้ผ่าน `components/site-shell.tsx` ยกเว้นหน้าเต็มจอของอุปกรณ์ (`/tv`, `/watch`, `/car`, `/speaker`, `/glasses`, `/console`)
+- ปุ่มหลักมีชื่อเดียวและที่หมายเดียว: `BookCallLink` ("นัดคุยฟรี 20 นาที" ไป LINE) ปุ่มอื่นเป็น `btn-line` หรือลิงก์ การชำระเงินเป็นลิงก์ ไม่ใช่ปุ่ม
+- ป้ายในหน้าใช้ภาษาไทยง่าย ๆ ไม่ใช้คำที่ใช้กันภายใน
 
 ## Quality floor
 
@@ -22,18 +26,18 @@ Vendored `app/design-floor/tokens.css` (header `css-vars` 1.0.0, แก้ไม
 
 | Token | ค่า | หมายเหตุ |
 |---|---|---|
-| `--color-bg` | `#f5f5f7` | พื้นหลัง (`--bg`) |
+| `--color-bg` | `#f3f2ee` | พื้นหลัง (`--bg`) |
 | `--color-surface` | `#ffffff` | การ์ด (`--surface`) |
-| `--color-fg` | `#1d1d1f` | ตัวอักษรหลัก (`--ink`) 15.46:1 บนพื้นหลัง |
-| `--color-fg-muted` | `#636366` | ตัวอักษรรอง (`--muted`) 5.5:1 บนพื้นหลัง, 5.99:1 บนการ์ด |
-| `--color-accent` | `#0066cc` | ลิงก์และปุ่ม (`--accent`) 5.11:1 บนพื้นหลัง, 5.57:1 บนการ์ด |
-| `--color-accent-fg` | `#ffffff` | ตัวอักษรบนพื้นสีเน้น 5.57:1 |
-| `--color-border` | `#d2d2d7` | เส้น (`--line`) |
-| `--color-focus` | `#0071e3` | focus ring (`--focus`) 4.31:1 บนพื้นหลัง (เกณฑ์ ≥ 3:1) |
+| `--color-fg` | `#121212` | ตัวอักษรหลักและปุ่มหลัก (`--ink`) 16.72:1 บนพื้นหลัง, 6.59:1 บนสีส้ม `#ff6b2c` (`--orange` ใน `app/globals.css`) |
+| `--color-fg-muted` | `#57564f` | ตัวอักษรรอง (`--muted`) 6.58:1 บนพื้นหลัง, 7.37:1 บนการ์ด |
+| `--color-accent` | `#a43c1a` | ลิงก์ (`--accent`) 5.79:1 บนพื้นหลัง, 6.48:1 บนการ์ด |
+| `--color-accent-fg` | `#ffffff` | ตัวอักษรบนพื้นสีเน้น 6.48:1 |
+| `--color-border` | `#d0ccc2` | เส้น (`--line`) |
+| `--color-focus` | `#a43c1a` | focus ring (`--focus`) 5.79:1 บนพื้นหลัง (เกณฑ์ ≥ 3:1) บนพื้นส้มใช้สีหมึก |
 | `--font-sans` / `--font-serif` | Noto Sans Thai ผ่าน `next/font/local` แล้วต่อด้วยฟอนต์ระบบ | หัวข้อใช้ sans: `--font-serif` ชี้ไปที่ `--font-sans` |
 | `--font-mono` | ui-monospace / SFMono / Menlo / Consolas / monospace ของระบบ แล้วต่อด้วย Noto Sans Thai | ตัวไทยในป้าย mono ใช้ Noto เมื่อ monospace ของระบบไม่มีตัวไทย ซึ่งเป็นกรณีปกติ |
-| `--radius-sm` | `12px` | มุมของการ์ดเล็ก (`--radius` 20px อยู่ใน `app/globals.css`) |
+| `--radius-sm` | `12px` | มุมของการ์ดเล็ก (`--radius` 24px อยู่ใน `app/globals.css`) |
 
-Space Grotesk (`--font-grotesk`) ใช้เฉพาะตัวเลขและป้ายใน `app/kinetik.css` (ป้ายต่อด้วย Noto Sans Thai สำหรับตัวไทย)
+Space Grotesk (`--font-grotesk`) ใช้กับคำว่า Kinetik ในหัวและท้ายเว็บ และตัวเลขกับป้ายใน `app/kinetik.css` (ป้ายต่อด้วย Noto Sans Thai สำหรับตัวไทย)
 
 Dark mode: ไม่มี (ธีมเดียว) Waivers: ไม่มี

@@ -13,7 +13,6 @@ describe('/watch', () => {
     expect(String(metadata.title)).toContain('สมาร์ทวอทช์');
     expect(metadata.other).toEqual({ 'disabled-adaptations': 'watch' });
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/watch',");
-    expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/watch"');
   });
 
   it('works without JavaScript: every offer is a <details> with its actions and a QR of the first action', async () => {

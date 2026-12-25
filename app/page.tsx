@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
+import { BookCallLink, BookCallNote } from '@/components/book-call';
 import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
 import { PointerParallax } from '@/components/pointer-parallax';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
-import { BOOK_CALL_URL } from '@/lib/channels';
+import { makerIntro, makerWaysShort } from '@/lib/maker';
 import { Bot, Headset, MessageCircle, Receipt, Reply, ShoppingCart, Users, Zap } from '@lucide/icons';
 import { siLine } from 'simple-icons';
 import { FlowDiagram, type FlowSpec } from '@bookchaowalit/ui-flow-diagram';
@@ -16,11 +17,11 @@ import './kinetik.css';
 // Prices come from lib/offers.ts (the live Stripe Payment Links live on /pricing/).
 
 const services = [
-  { num: '01 — LINE OA', title: 'แชตบอท LINE OA', copy: 'ตอบคำถามซ้ำ รับออเดอร์ ส่งต่อคนเมื่อจำเป็น', tone: '' },
-  { num: '02 — Booking', title: 'ระบบจองคิว', copy: 'ลูกค้าจองเอง ร้านเห็นคิวที่เดียว เตือนก่อนนัด', tone: 'dark' },
-  { num: '03 — Dashboard', title: 'แดชบอร์ดยอดขาย', copy: 'ทุกช่องทางในหน้าเดียว สรุปเข้า LINE ทุกเช้า', tone: 'orange' },
-  { num: '04 — Web', title: 'เว็บไซต์ + อัตโนมัติ', copy: 'เร็วบนมือถือ ค้นเจอบน Google ต่อกับงานหลังบ้าน', tone: '' },
-  { num: '05 — Custom', title: 'งานอัตโนมัติเฉพาะธุรกิจ', copy: 'ใบเสนอราคา รายงาน หรือเชื่อมหลายระบบ', tone: 'dark' },
+  { num: '01', title: 'แชตบอท LINE OA', copy: 'ตอบคำถามซ้ำ รับออเดอร์ ส่งต่อคนเมื่อจำเป็น', tone: '' },
+  { num: '02', title: 'ระบบจองคิว', copy: 'ลูกค้าจองเอง ร้านเห็นคิวที่เดียว เตือนก่อนนัด', tone: 'dark' },
+  { num: '03', title: 'แดชบอร์ดยอดขาย', copy: 'ทุกช่องทางในหน้าเดียว สรุปเข้า LINE ทุกเช้า', tone: 'orange' },
+  { num: '04', title: 'เว็บไซต์ + อัตโนมัติ', copy: 'เร็วบนมือถือ ค้นเจอบน Google ต่อกับงานหลังบ้าน', tone: '' },
+  { num: '05', title: 'งานอัตโนมัติเฉพาะธุรกิจ', copy: 'ใบเสนอราคา รายงาน หรือเชื่อมหลายระบบ', tone: 'dark' },
 ] as const;
 
 // How the LINE OA chatbot handles one message; wording follows the service card above.
@@ -104,7 +105,7 @@ export default function HomePage() {
       <main id="main-content">
         <section id="top" className="wrap hero">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 26, position: 'relative', zIndex: 1 }}>
-            <p className="mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase' }}>● Automation studio — Bangkok</p>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>ทำระบบให้ธุรกิจไทย · กรุงเทพฯ</p>
             <h1>
               ให้ระบบ<br />
               <span className="sr-only">ตอบแชต จองคิว สรุปยอด และทำเอกสาร</span>
@@ -115,10 +116,11 @@ export default function HomePage() {
             </h1>
             <p style={{ margin: 0, fontSize: 'clamp(17px,1.6cqi,21px)', color: '#3f3e3a', maxWidth: 520 }}>แชตบอท LINE ระบบจองคิว เว็บไซต์ และงานอัตโนมัติสำหรับธุรกิจไทย บอกราคาก่อนเริ่ม จ่ายมัดจำออนไลน์ ได้ระบบที่ทีมใช้จริง</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-              <a href={BOOK_CALL_URL} className="btn btn-ink" rel="noopener">นัดคุยฟรี 20 นาที <span aria-hidden="true">→</span></a>
+              <BookCallLink />
               <a href="/pricing/" className="btn btn-line">ดูราคา</a>
               <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
             </div>
+            <BookCallNote />
             <p className="mono" style={{ margin: 0, fontSize: 14, color: '#57564f' }}>เริ่ม {formatThb(lowest)} · มัดจำ 50% ของราคาเริ่มต้น · ดูแลรายเดือน {formatThb(careThb)} (ไม่บังคับ)</p>
             <PointerParallax root=".k" />
           </div>
@@ -137,10 +139,10 @@ export default function HomePage() {
 
         <section id="work" className="wrap sec sec-work" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end', gap: 16 }}>
-            <h2>ห้าระบบ<br />ที่ธุรกิจขอบ่อยที่สุด</h2>
+            <h2>ห้าระบบ<br />ที่เราทำ</h2>
             <div style={{ display: 'grid', gap: 12, maxWidth: 380, justifyItems: 'start' }}>
               <p style={{ margin: 0, color: '#3f3e3a' }}>เลือกหนึ่งอย่างที่กินเวลาทีมมากที่สุด เริ่มจากตรงนั้น แล้วค่อยต่อยอด</p>
-              <a href="/demos/sales-summary/" className="btn btn-line">ลองเดโมสรุปยอดจาก CSV <span aria-hidden="true">→</span></a>
+              <a href="/demos/sales-summary/" className="btn btn-line">ลองเดโมสรุปยอดขาย</a>
             </div>
           </div>
           <div className="bento">
@@ -165,11 +167,11 @@ export default function HomePage() {
         <section id="work-demo" className="wrap demo-feature" aria-labelledby="demo-title">
           <div className="demo-copy">
             <h2 id="demo-title">ลองสรุปยอดขาย</h2>
-            <p>รวม CSV หน้าร้านและออนไลน์ สลับวันเพื่อตรวจยอดสุทธิ ดูแถวที่ไม่นับยอด และคัดลอกข้อความสรุปสำหรับ LINE</p>
-            <p className="demo-note">ใช้ข้อมูลสังเคราะห์ ข้อความตัวอย่างอยู่ในเบราว์เซอร์</p>
+            <p>รวมไฟล์ยอดขายหน้าร้านและออนไลน์ สลับวันเพื่อตรวจยอดสุทธิ ดูแถวที่ไม่นับยอด และคัดลอกข้อความสรุปสำหรับ LINE</p>
+            <p className="demo-note">ตัวเลขในเดโมเป็นข้อมูลสมมติ ไม่ใช่ยอดของร้านจริง</p>
             <div className="demo-actions">
               <a href="/demos/sales-summary/" className="btn btn-ink">เปิดเดโมสรุปยอดขาย</a>
-              <a href="/pricing/#sales-dashboard-line-v1-name" className="demo-link">ดูแพ็กเกจแดชบอร์ด</a>
+              <a href="/pricing/#sales-dashboard-line-v1-name" className="demo-link">ดูราคาแดชบอร์ดยอดขาย</a>
             </div>
           </div>
           <figure className="demo-preview">
@@ -187,7 +189,7 @@ export default function HomePage() {
           <h2 style={{ marginBottom: 16 }}>สามขั้น จบ</h2>
           {/* Step 01 links sit outside the sticky stack so later cards never cover a focused link. */}
           <p style={{ margin: '0 0 32px', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
-            <a href={BOOK_CALL_URL} className="btn btn-ink" rel="noopener">ขั้นที่ 01: นัดคุยฟรีทาง LINE <span aria-hidden="true">→</span></a>
+            <BookCallLink />
             <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
           </p>
           <div>
@@ -200,6 +202,15 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section id="who" className="wrap sec who">
+          <h2>ใครทำงานนี้</h2>
+          <div className="who-copy">
+            <p className="who-lead">{makerIntro}</p>
+            <ul>{makerWaysShort.map((way) => <li key={way}>{way}</li>)}</ul>
+            <a href="/about/" className="btn btn-line">อ่านต่อว่าทำงานแบบไหน</a>
           </div>
         </section>
 
@@ -227,16 +238,16 @@ export default function HomePage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 760 }}>
               <h2 style={{ fontSize: 'clamp(40px,6cqi,84px)' }}>งานไหนที่อยากให้หายไปจากตารางพรุ่งนี้?</h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-                <a href={BOOK_CALL_URL} className="btn btn-ink" rel="noopener">นัดคุยฟรี 20 นาทีทาง LINE</a>
-                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('เริ่มโปรเจกต์กับ Kinetik')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
-                <a href="/pricing/" className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>ดูแพ็กเกจและจ่ายมัดจำ →</a>
+                <BookCallLink />
+                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ขอนัดคุยฟรี 20 นาที')}`} className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>หรือส่งอีเมล →</a>
+                <a href="/pricing/" className="mono" style={{ fontSize: 15, padding: '12px 4px' }}>ดูราคาทุกงาน →</a>
               </div>
+              <BookCallNote />
             </div>
             <div className="badge" aria-hidden="true">
               <svg viewBox="0 0 160 160">
-                <defs><path id="kc" d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0" /></defs>
                 <circle cx="80" cy="80" r="79" fill="#121212" />
-                <text fill="#f3f2ee" fontFamily="var(--font-grotesk)" fontSize="14" fontWeight="700" letterSpacing="2.4"><textPath href="#kc">START A PROJECT • START A PROJECT • </textPath></text>
+                <circle cx="80" cy="80" r="62" fill="none" stroke="#f3f2ee" strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" />
               </svg>
               <span>→</span>
             </div>

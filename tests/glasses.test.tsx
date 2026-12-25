@@ -28,6 +28,5 @@ describe('/glasses (see-through displays)', () => {
     expect(rules).not.toMatch(/\.glasses-[a-z-]+ \{[^}]*background: #(fff|f5f5f7)/i);
     expect(rules).toMatch(/\.glasses-action \{[^}]*min-height: 56px/);
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/glasses',");
-    expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/glasses"');
   });
 });
