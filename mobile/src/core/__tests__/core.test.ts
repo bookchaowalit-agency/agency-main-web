@@ -66,3 +66,15 @@ test('contact points match the site', () => {
   expect(lib('offers.ts')).toContain(`'${CONTACT_EMAIL}'`);
   expect(lib('channels.ts')).toContain(`'${LINE_OA_URL}'`);
 });
+
+test('a slow first request does not overwrite the prices a newer one saved', async () => {
+  const saved: string[] = [];
+  const storage = { getItem: async () => null, setItem: async (_: string, value: string) => saved.push(value) };
+  let answerFirst: (value: Response) => void = () => undefined;
+  const slow = (() => new Promise<Response>((resolve) => (answerFirst = resolve))) as unknown as typeof fetch;
+  const first = loadOffers(storage, slow);
+  await loadOffers(storage, reply(raw));
+  answerFirst({ ok: true, json: async () => raw } as Response);
+  await first;
+  expect(saved).toHaveLength(1);
+});

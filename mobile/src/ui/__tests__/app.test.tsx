@@ -53,6 +53,7 @@ test('a slow first answer does not replace a newer one', async () => {
       answers.push((source) => resolve({ offers: bundledOffers, source }));
     });
   await render(<AppShell storage={storage} testBuild load={load} />);
+  expect(screen.getByText('กำลังตรวจราคาล่าสุด')).toBeTruthy();
   await act(async () => screen.getByTestId('scroll').props.refreshControl.props.onRefresh());
   await act(async () => answers[1]('live'));
   await act(async () => answers[0]('saved'));

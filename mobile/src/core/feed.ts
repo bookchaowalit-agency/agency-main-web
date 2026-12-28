@@ -11,8 +11,13 @@ export type Storage = {
 
 export type LoadedOffers = { offers: Offers; source: 'live' | 'saved' | 'bundled' };
 
+let started = 0;
+let savedBy = 0;
+
 /** Live prices first, then the last ones this phone saw, then the copy built into the app. Never rejects. */
 export async function loadOffers(storage: Storage, fetcher: typeof fetch = fetch): Promise<LoadedOffers> {
+  started += 1;
+  const request = started;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -21,7 +26,11 @@ export async function loadOffers(storage: Storage, fetcher: typeof fetch = fetch
       const raw: unknown = await response.json();
       const offers = parseOffers(raw);
       if (offers) {
-        await storage.setItem(CACHE_KEY, JSON.stringify(raw)).catch(() => undefined);
+        // A slow earlier request must not overwrite what a newer one saved.
+        if (request > savedBy) {
+          savedBy = request;
+          await storage.setItem(CACHE_KEY, JSON.stringify(raw)).catch(() => undefined);
+        }
         return { offers, source: 'live' };
       }
     }

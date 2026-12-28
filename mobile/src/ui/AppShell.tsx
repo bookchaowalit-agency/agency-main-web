@@ -111,6 +111,7 @@ export function AppShell({ storage, testBuild, load = loadOffers }: Props) {
           />
         }
       >
+        {!checked && showsPrices && <Text style={text.muted}>กำลังตรวจราคาล่าสุด</Text>}
         {checked && loaded.source !== 'live' && showsPrices && (
           <Text accessibilityLiveRegion="polite" style={text.muted}>
             เชื่อมต่อไม่ได้ กำลังแสดงราคาที่บันทึกไว้ ดึงลงเพื่อลองใหม่
