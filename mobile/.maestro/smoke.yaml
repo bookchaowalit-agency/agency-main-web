@@ -1,0 +1,29 @@
+appId: com.bookchaowalit.kinetik
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "ให้ระบบทำงานแทนทีมคุณ"
+    timeout: 90000
+- takeScreenshot: 1-packages
+- tapOn:
+    id: "open-line-chatbot-sme-v1"
+- assertVisible: "ขอใบเสนอราคา"
+- takeScreenshot: 2-detail
+- tapOn:
+    id: "pay"
+- assertVisible: "โหมดทดสอบ"
+- takeScreenshot: 3-payment-off
+- tapOn: "OK"
+- tapOn:
+    id: "tab-seo"
+- assertVisible: "รายงาน SEO จากข้อมูลจริง"
+- takeScreenshot: 4-seo
+- tapOn:
+    id: "tab-quote"
+- assertVisible: "บริการที่สนใจ"
+- takeScreenshot: 5-quote
+- tapOn:
+    id: "tab-contact"
+- assertVisible: "นัดคุยทาง LINE"
+- takeScreenshot: 6-contact

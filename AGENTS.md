@@ -14,3 +14,5 @@ Use the package-local commands in `Taskfile.yml` and keep product build/test
 implementation here rather than adding it to the Solo Empire root Taskfile.
 Do not commit, push, deploy, buy domains, or add inquiry collection without
 explicit owner approval and the readiness gates in the source business docs.
+Approved on 2026-12-25: links out to the intake forms of Technology, Talent and Real
+Estate (`lib/intake.ts`). Every other vertical stays closed, and no form or data lives here.

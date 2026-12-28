@@ -4,6 +4,7 @@ import { SiteShell } from '@/components/site-shell';
 import { agencies, getAgency, statusCopy } from '@/lib/agency-portfolio';
 import { getAgencyPseoServiceForAgency } from '@/lib/agency-pseo';
 import { pageMetadata } from '@/lib/site-config';
+import { intakeLinks } from '@/lib/intake';
 
 export function generateStaticParams() {
   return agencies.map(({ slug }) => ({ slug }));
@@ -47,7 +48,7 @@ export default async function AgencyPage({ params }: { params: Promise<{ slug: s
 
         <section id="scope" className="detail-grid" aria-label={`${agency.name} ขอบเขตและสถานะ`}>
           <article><h2>สิ่งที่อยู่ในขอบเขตนี้</h2><ul>{agency.scope.map((item) => <li key={item}>{item}</li>)}</ul></article>
-          <article><h2>{readiness.label}</h2><p className="detail-copy">{readiness.note}</p></article>
+          <article><h2>{readiness.label}</h2><p className="detail-copy">{readiness.note}</p>{agency.slug === 'real-estate' ? <p className="detail-copy">งานที่ปรึกษายังไม่เปิดรับ แต่ฝากหาห้องหรือฝากห้องกับเว็บบ้านกลางได้แล้ว</p> : null}{intakeLinks(agency.slug).map((link) => <p key={link.href} style={{ marginTop: 16 }}><a className="text-link" href={link.href}>{link.label}</a></p>)}</article>
         </section>
       </main>
     </SiteShell>
