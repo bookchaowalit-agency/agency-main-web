@@ -27,7 +27,7 @@ jobs:
   # iOS needs macOS and Xcode, so it is built and tried on a GitHub Mac, not on the owner's. Android runs on
   # the Linux build machine: mobile/scripts/android-test.sh.
   ios-build:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 30
     defaults:
       run:
@@ -63,7 +63,7 @@ jobs:
   # Apart from the build, so a slow simulator can be run again without building the app again.
   ios-try:
     needs: ios-build
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 40
     env:
       MAESTRO_VERSION: cli-2.14.0
