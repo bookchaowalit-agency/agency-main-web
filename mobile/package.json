@@ -40,5 +40,8 @@
       "**/*.test.tsx"
     ],
     "testTimeout": 20000
+  },
+  "overrides": {
+    "parse5": "^8.1.1"
   }
 }

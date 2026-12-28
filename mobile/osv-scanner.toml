@@ -10,13 +10,6 @@ jest-runner (jest 30, via jest-expo 58), test-time only. Forcing glob 14 into je
 jump the jest line does not support. Re-check when jest or jest-expo moves to glob 14."""
 
 [[IgnoredVulns]]
-id = "GHSA-c6wh-w8c3-cv3g"
-ignoreUntil = 2027-01-07T00:00:00Z
-reason = """glob absolute ignore pattern bypassed with root/cwd (fixed in 14.0.6). glob@7.2.3 (test-exclude, \
-coverage), glob@10.5.0 (jest-runner) and glob@13.0.7 (jest config) are test-time only, on patterns from \
-the jest config in package.json. Re-check when jest or jest-expo moves to glob 14."""
-
-[[IgnoredVulns]]
 id = "GHSA-qxr8-q827-836c"
 ignoreUntil = 2027-01-07T00:00:00Z
 reason = """glob ignore patterns lack braceExpandMax (fixed in 14.0.6). glob@13.0.7 is pulled in by jest 30, \

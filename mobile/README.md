@@ -16,7 +16,7 @@ Nothing heavy runs on the owner's Mac.
 | ------- | --------------------------------------------- | --------------------------------------- | ----------------------------------------------------- |
 | Checks  | Anywhere with Node 24                         | `npm ci && npm run check`               | lint, types, tests                                    |
 | Android | Linux build machine (WSL)                     | `npm run android:test`                  | `artifacts/android/`: APK and screenshots             |
-| iOS     | GitHub's Mac (`.github/workflows/mobile.yml`) | every pull request that touches the app | artifact `kinetik-ios`: simulator app and screenshots |
+| iOS     | GitHub's Mac (`.github/workflows/mobile.yml`) | every pull request that touches the app | artifacts `kinetik-ios-app` and `kinetik-ios-screens` |
 
 Both systems run the same flow, `.maestro/smoke.yaml`.
 

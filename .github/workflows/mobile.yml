@@ -26,16 +26,12 @@ jobs:
 
   # iOS needs macOS and Xcode, so it is built and tried on a GitHub Mac, not on the owner's. Android runs on
   # the Linux build machine: mobile/scripts/android-test.sh.
-  ios:
+  ios-build:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: mobile
-    env:
-      MAESTRO_VERSION: cli-2.14.0
-      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
-      MAESTRO_CLI_NO_ANALYTICS: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,15 +45,41 @@ jobs:
 
       - name: Build for the simulator
         run: |
-          set -o pipefail
           workspace=$(ls -d ios/*.xcworkspace)
           xcodebuild -workspace "$workspace" -scheme "$(basename "$workspace" .xcworkspace)" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
           mkdir -p artifacts/ios
-          app=$(ls -d ios/build/Build/Products/Release-iphonesimulator/*.app)
-          ditto -c -k --keepParent "$app" artifacts/ios/kinetik-test-simulator.zip
-          echo "APP=$PWD/$app" >> "$GITHUB_ENV"
+          ditto -c -k --keepParent ios/build/Build/Products/Release-iphonesimulator/*.app artifacts/ios/kinetik-test-simulator.zip
+
+      - name: Keep the app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kinetik-ios-app
+          path: mobile/artifacts/ios
+          if-no-files-found: error
+          retention-days: 14
+
+  # Apart from the build, so a slow simulator can be run again without building the app again.
+  ios-try:
+    needs: ios-build
+    runs-on: xcode-27
+    timeout-minutes: 40
+    env:
+      MAESTRO_VERSION: cli-2.14.0
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      # The first start of the test driver on a fresh hosted Mac takes longer than Maestro's own limit.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "900000"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kinetik-ios-app
+          path: app
 
       - name: Install Maestro
         run: |
@@ -66,17 +88,26 @@ jobs:
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
 
-      - name: Try the app on an iPhone simulator
+      - name: Start the app on an iPhone simulator
         run: |
+          mkdir -p screens
+          ditto -x -k app/kinetik-test-simulator.zip app
           udid=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl bootstatus "$udid" -b
-          xcrun simctl install "$udid" "$APP"
-          "$RUNNER_TEMP/maestro/bin/maestro" --device "$udid" test --test-output-dir artifacts/ios/screens .maestro/smoke.yaml
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$udid" -b > /dev/null
+          xcrun simctl install "$udid" app/*.app
+          xcrun simctl launch "$udid" com.bookchaowalit.kinetik
+          sleep 20
+          xcrun simctl io "$udid" screenshot screens/0-launch.png
 
-      - name: Keep the app and screenshots
+      - name: Run the smoke flow
+        run: |
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$UDID" test --test-output-dir screens mobile/.maestro/smoke.yaml
+
+      - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kinetik-ios
-          path: mobile/artifacts/ios
+          name: kinetik-ios-screens
+          path: screens
           retention-days: 14
