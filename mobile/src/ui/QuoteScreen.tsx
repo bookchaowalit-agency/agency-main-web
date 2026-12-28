@@ -1,73 +1,40 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { type QuoteRequest, quoteMailto } from '../core/contact';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { LINE_OA_URL, quoteMailto } from '../core/contact';
 import { Button, ScreenTitle } from './parts';
 import { color, text } from './theme';
 
 type Props = {
   services: string[];
-  value: QuoteRequest;
+  service: string;
   testBuild: boolean;
   onService: (value: string) => void;
-  onBusiness: (value: string) => void;
-  onNeed: (value: string) => void;
-  onSend: (url: string) => void;
+  onLink: (url: string) => void;
 };
 
-export function QuoteScreen({ services, value, testBuild, onService, onBusiness, onNeed, onSend }: Props) {
-  const [tried, setTried] = useState(false);
-  const missing = !value.need.trim();
-
-  const send = () => {
-    setTried(true);
-    if (!missing) onSend(quoteMailto(value, testBuild));
-  };
-
+/** Picks a service and hands over to mail or LINE. No text is typed here: the repository allows no inquiry form of its own. */
+export function QuoteScreen({ services, service, testBuild, onService, onLink }: Props) {
   return (
     <>
-      <ScreenTitle title="ขอใบเสนอราคา" lede="แอปจะเปิดอีเมลที่เขียนไว้ให้ คุณตรวจแล้วกดส่งเอง" />
+      <ScreenTitle title="ขอใบเสนอราคา" lede="เลือกบริการ แล้วเล่างานของคุณทางอีเมลหรือ LINE" />
       <Text style={text.label}>บริการที่สนใจ</Text>
       <View accessibilityRole="radiogroup" style={styles.choices}>
-        {services.map((service) => {
-          const checked = service === value.service;
+        {services.map((name) => {
+          const checked = name === service;
           return (
             <Pressable
-              key={service}
+              key={name}
               accessibilityRole="radio"
               accessibilityState={{ checked }}
-              onPress={() => onService(service)}
+              onPress={() => onService(name)}
               style={[styles.choice, checked && styles.choiceOn]}
             >
-              <Text style={[text.body, checked && styles.choiceTextOn]}>{service}</Text>
+              <Text style={[text.body, checked && styles.choiceTextOn]}>{name}</Text>
             </Pressable>
           );
         })}
       </View>
-      <Text style={text.label}>ธุรกิจของคุณ (ไม่บังคับ)</Text>
-      <TextInput
-        testID="business"
-        accessibilityLabel="ธุรกิจของคุณ ไม่บังคับ"
-        value={value.business}
-        onChangeText={onBusiness}
-        maxLength={120}
-        style={styles.input}
-      />
-      <Text style={text.label}>งานที่อยากให้ช่วย</Text>
-      <TextInput
-        testID="need"
-        accessibilityLabel="งานที่อยากให้ช่วย"
-        value={value.need}
-        onChangeText={onNeed}
-        maxLength={1000}
-        multiline
-        style={[styles.input, styles.tall]}
-      />
-      {tried && missing && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          เล่างานที่อยากให้ช่วยสักนิด แล้วกดอีกครั้ง
-        </Text>
-      )}
-      <Button label="เปิดอีเมลขอราคา" testID="send" onPress={send} />
+      <Button label="ขอราคาทางอีเมล" testID="send" onPress={() => onLink(quoteMailto(service, testBuild))} />
+      <Button kind="secondary" label="คุยทาง LINE" onPress={() => onLink(LINE_OA_URL)} />
     </>
   );
 }
@@ -86,17 +53,4 @@ const styles = StyleSheet.create({
   },
   choiceOn: { backgroundColor: color.fg, borderColor: color.fg },
   choiceTextOn: { color: color.surface },
-  input: {
-    minHeight: 50,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: color.inputBorder,
-    backgroundColor: color.surface,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: color.fg,
-  },
-  tall: { minHeight: 130, textAlignVertical: 'top' },
-  error: { fontSize: 15, lineHeight: 25, color: color.error },
 });

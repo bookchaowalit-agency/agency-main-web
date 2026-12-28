@@ -12,6 +12,12 @@ ADB="$ANDROID_HOME/platform-tools/adb"
 MAESTRO="${MAESTRO:-$HOME/.maestro/bin/maestro}"
 OUT="$PWD/artifacts/android"
 
+# Never touch an emulator this script did not start: another job may be using it.
+if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then
+  echo "port $PORT is in use; set EMULATOR_PORT to a free even number (5554-5682)" >&2
+  exit 1
+fi
+
 rm -rf "$OUT"
 mkdir -p "$OUT"
 

@@ -55,16 +55,10 @@ test('formats baht', () => {
   expect([formatThb(900), formatThb(25000), formatThb(1200000)]).toEqual(['฿900', '฿25,000', '฿1,200,000']);
 });
 
-test('the quote mail carries what was typed, and is marked in a test build', () => {
-  const url = quoteMailto({ service: 'A & B', business: ' ร้านกาแฟ ', need: 'จองคิว?' }, true);
-  const query = new Map(
-    url
-      .split('?')[1]
-      .split('&')
-      .map((pair) => pair.split('=').map(decodeURIComponent) as [string, string]),
-  );
-  expect(query.get('subject')).toBe('[ทดสอบ] ขอใบเสนอราคา: A & B');
-  expect(query.get('body')).toContain('ธุรกิจ: ร้านกาแฟ\n\nงานที่อยากให้ช่วย:\nจองคิว?');
+test('the quote mail names the service, and is marked in a test build', () => {
+  const subject = (testBuild: boolean) => decodeURIComponent(quoteMailto('A & B', testBuild).split('?subject=')[1]);
+  expect(subject(true)).toBe('[ทดสอบ] ขอใบเสนอราคา: A & B');
+  expect(subject(false)).toBe('ขอใบเสนอราคา: A & B');
 });
 
 test('contact points match the site', () => {

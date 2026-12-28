@@ -1,17 +1,5 @@
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  BackHandler,
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, BackHandler, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type LoadedOffers, loadOffers, type Storage } from '../core/feed';
 import { bundledOffers } from '../core/offers';
@@ -41,12 +29,17 @@ export function AppShell({ storage, testBuild, load = loadOffers }: Props) {
   const [tab, setTab] = useState<Tab>('packages');
   const [openId, setOpenId] = useState<string | null>(null);
   const [service, setService] = useState(OTHER_SERVICE);
-  const [business, setBusiness] = useState('');
-  const [need, setNeed] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
+  const latest = useRef(0);
+
   const update = useCallback(async () => {
-    setLoaded(await load(storage));
+    latest.current += 1;
+    const request = latest.current;
+    const result = await load(storage);
+    // A slow earlier request must not replace the answer of a newer one.
+    if (request !== latest.current) return;
+    setLoaded(result);
     setChecked(true);
     setRefreshing(false);
   }, [load, storage]);
@@ -103,46 +96,36 @@ export function AppShell({ storage, testBuild, load = loadOffers }: Props) {
           <Text style={styles.testText}>แอปทดสอบ ปิดการจ่ายเงินจริง</Text>
         </View>
       )}
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          ref={scroll}
-          style={styles.flex}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => {
-                setRefreshing(true);
-                update();
-              }}
-            />
-          }
-        >
-          {checked && loaded.source !== 'live' && showsPrices && (
-            <Text accessibilityLiveRegion="polite" style={text.muted}>
-              เชื่อมต่อไม่ได้ กำลังแสดงราคาที่บันทึกไว้ ดึงลงเพื่อลองใหม่
-            </Text>
-          )}
-          {tab === 'packages' && !open && <PackagesScreen offers={build} onOpen={(id) => go('packages', id)} />}
-          {tab === 'packages' && open && (
-            <OfferDetail offer={open} onBack={() => go('packages')} onPay={pay} onQuote={() => askFor(open.thaiName)} />
-          )}
-          {tab === 'seo' && <SeoScreen plans={seo} onPay={pay} onQuote={(name) => askFor(`SEO: ${name}`)} />}
-          {tab === 'quote' && (
-            <QuoteScreen
-              services={services}
-              value={{ service, business, need }}
-              testBuild={testBuild}
-              onService={setService}
-              onBusiness={setBusiness}
-              onNeed={setNeed}
-              onSend={openLink}
-            />
-          )}
-          {tab === 'contact' && <ContactScreen onLink={openLink} />}
-        </ScrollView>
-      </KeyboardAvoidingView>
+      <ScrollView
+        ref={scroll}
+        testID="scroll"
+        style={styles.flex}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              update();
+            }}
+          />
+        }
+      >
+        {checked && loaded.source !== 'live' && showsPrices && (
+          <Text accessibilityLiveRegion="polite" style={text.muted}>
+            เชื่อมต่อไม่ได้ กำลังแสดงราคาที่บันทึกไว้ ดึงลงเพื่อลองใหม่
+          </Text>
+        )}
+        {tab === 'packages' && !open && <PackagesScreen offers={build} onOpen={(id) => go('packages', id)} />}
+        {tab === 'packages' && open && (
+          <OfferDetail offer={open} onBack={() => go('packages')} onPay={pay} onQuote={() => askFor(open.thaiName)} />
+        )}
+        {tab === 'seo' && <SeoScreen plans={seo} onPay={pay} onQuote={(name) => askFor(`SEO: ${name}`)} />}
+        {tab === 'quote' && (
+          <QuoteScreen services={services} service={service} testBuild={testBuild} onService={setService} onLink={openLink} />
+        )}
+        {tab === 'contact' && <ContactScreen onLink={openLink} />}
+      </ScrollView>
       <View accessibilityRole="tablist" style={styles.tabs}>
         {tabs.map(({ id, label }) => {
           const selected = id === tab;

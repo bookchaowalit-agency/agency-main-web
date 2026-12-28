@@ -5,7 +5,7 @@ build and is in no store.
 
 - **Prices** come from the site's `/offers.json`. Offline, the app shows the last prices it saw, or the copy of
   `../public/offers.json` built into it.
-- **No accounts and no backend.** A quote opens the phone's mail app with the text filled in; the person sends it.
+- **No accounts and no backend.** A quote opens the phone's mail app or LINE; nothing is typed or kept in the app.
 - **Payment is off** while `extra.testBuild` in `app.json` is not `false`.
 
 ## Where it is built

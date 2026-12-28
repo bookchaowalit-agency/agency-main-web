@@ -10,7 +10,7 @@ export function ContactScreen({ onLink }: { onLink: (url: string) => void }) {
       <Button label="นัดคุยทาง LINE" testID="line" onPress={() => onLink(LINE_OA_URL)} />
       <Button kind="secondary" label="ส่งอีเมล" onPress={() => onLink(`mailto:${CONTACT_EMAIL}`)} />
       <Card>
-        <Text style={text.body}>แอปนี้ไม่มีบัญชีผู้ใช้ และไม่เก็บข้อมูลที่คุณพิมพ์</Text>
+        <Text style={text.body}>แอปนี้ไม่มีบัญชีผู้ใช้ และไม่เก็บข้อมูลส่วนตัวของคุณ</Text>
         <Button kind="secondary" label="เงื่อนไขและการคืนเงิน" onPress={() => onLink(TERMS_URL)} />
         <Button kind="secondary" label="ความเป็นส่วนตัว" onPress={() => onLink(PRIVACY_URL)} />
       </Card>

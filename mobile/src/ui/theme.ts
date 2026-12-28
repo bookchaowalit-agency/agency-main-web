@@ -7,8 +7,6 @@ export const color = {
   fg: '#1d1d1f',
   muted: '#636366',
   border: '#d2d2d7',
-  inputBorder: '#86868b',
-  error: '#b3261e',
   test: '#fff1d6',
   testFg: '#5c3b00',
 };

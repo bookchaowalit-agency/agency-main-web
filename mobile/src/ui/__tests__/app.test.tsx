@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, Linking } from 'react-native';
 import type { LoadedOffers } from '../../core/feed';
 import { bundledOffers } from '../../core/offers';
@@ -38,17 +38,25 @@ test('a release build opens the payment link of that package', async () => {
   expect(openURL).toHaveBeenCalledWith(first.depositUrl);
 });
 
-test('asking for a quote keeps the package and needs a description', async () => {
+test('asking for a quote keeps the chosen package', async () => {
   await show(true);
   await fireEvent.press(screen.getByTestId(`open-${first.id}`));
   await fireEvent.press(screen.getByTestId('quote-this'));
   await fireEvent.press(screen.getByTestId('send'));
-  expect(screen.getByText(/เล่างานที่อยากให้ช่วยสักนิด/)).toBeTruthy();
-  expect(openURL).not.toHaveBeenCalled();
+  expect(decodeURIComponent(openURL.mock.calls[0][0])).toContain(`ขอใบเสนอราคา: ${first.thaiName}`);
+});
 
-  await fireEvent.changeText(screen.getByTestId('need'), 'ตอบแชตลูกค้า');
-  await fireEvent.press(screen.getByTestId('send'));
-  expect(decodeURIComponent(openURL.mock.calls[0][0])).toContain(`บริการ: ${first.thaiName}`);
+test('a slow first answer does not replace a newer one', async () => {
+  const answers: ((source: LoadedOffers['source']) => void)[] = [];
+  const load = () =>
+    new Promise<LoadedOffers>((resolve) => {
+      answers.push((source) => resolve({ offers: bundledOffers, source }));
+    });
+  await render(<AppShell storage={storage} testBuild load={load} />);
+  await act(async () => screen.getByTestId('scroll').props.refreshControl.props.onRefresh());
+  await act(async () => answers[1]('live'));
+  await act(async () => answers[0]('saved'));
+  expect(screen.queryByText(/กำลังแสดงราคาที่บันทึกไว้/)).toBeNull();
 });
 
 test('says so when the prices are not live', async () => {
