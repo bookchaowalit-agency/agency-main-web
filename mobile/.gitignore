@@ -1,0 +1,7 @@
+node_modules/
+.expo/
+/ios
+/android
+/artifacts
+coverage/
+expo-env.d.ts
