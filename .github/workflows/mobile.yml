@@ -1,0 +1,82 @@
+name: Mobile
+
+on:
+  push:
+    branches: [main]
+    paths: [mobile/**, public/offers.json, lib/offers.ts, lib/channels.ts, .github/workflows/mobile.yml]
+  pull_request:
+    branches: [main]
+    paths: [mobile/**, public/offers.json, lib/offers.ts, lib/channels.ts, .github/workflows/mobile.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/ci-node.yml@3c5e72882cb0f65269df2903d38c891004f2cdd9 # v1.6.11
+    with:
+      working-directory: mobile
+      node-version: "24"
+      require-tests: true
+
+  # iOS needs macOS and Xcode, so it is built and tried on a GitHub Mac, not on the owner's. Android runs on
+  # the Linux build machine: mobile/scripts/android-test.sh.
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      MAESTRO_VERSION: cli-2.14.0
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          workspace=$(ls -d ios/*.xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$(basename "$workspace" .xcworkspace)" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p artifacts/ios
+          app=$(ls -d ios/build/Build/Products/Release-iphonesimulator/*.app)
+          ditto -c -k --keepParent "$app" artifacts/ios/kinetik-test-simulator.zip
+          echo "APP=$PWD/$app" >> "$GITHUB_ENV"
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+
+      - name: Try the app on an iPhone simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$APP"
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$udid" test --test-output-dir artifacts/ios/screens .maestro/smoke.yaml
+
+      - name: Keep the app and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kinetik-ios
+          path: mobile/artifacts/ios
+          retention-days: 14
