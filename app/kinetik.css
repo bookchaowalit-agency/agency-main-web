@@ -57,9 +57,9 @@
 .k .demo-trio a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:#ff6b2c}
 /* The whole tile and the whole service card open the demo; the words stay the link. */
 .k .demo-trio a::after,.k .card-try::after{content:"";position:absolute;inset:0;border-radius:28px}
-.k .demo-trio a:focus-visible,.k .card-try:focus-visible{outline:none}
-.k .demo-trio a:focus-visible::after,.k .card-try:focus-visible::after{outline:3px solid #a43c1a;outline-offset:-5px}
-.k .card.dark .card-try:focus-visible::after{outline-color:#ff6b2c}.k .card.orange .card-try:focus-visible::after{outline-color:#121212}
+/* The ring is on the link itself, not its ::after (ADR-0007 focus-visible). */
+.k .demo-trio a:focus-visible,.k .card-try:focus-visible{outline:3px solid #a43c1a;outline-offset:3px}
+.k .card.dark .card-try:focus-visible{outline-color:#ff6b2c}.k .card.orange .card-try:focus-visible{outline-color:#121212}
 .k .card-try{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 20px;border:2px solid currentColor;border-radius:999px;font-size:15px;font-weight:700;text-decoration:none}
 .k .card:hover .card-try{background:#121212;border-color:#121212;color:#f3f2ee}
 .k .card.dark:hover .card-try{background:#f3f2ee;border-color:#f3f2ee;color:#121212}
