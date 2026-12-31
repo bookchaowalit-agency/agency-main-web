@@ -4,6 +4,7 @@ import PricingPage, { metadata as pricingMeta } from '@/app/pricing/page';
 import TermsPage from '@/app/terms/page';
 import ThankYouPage, { metadata as thankYouMeta } from '@/app/thank-you/page';
 import HomePage from '@/app/page';
+import { jobSizes } from '@/components/job-size';
 import sitemap from '@/app/sitemap';
 import { BOOK_CALL_URL } from '@/lib/channels';
 import { buildOffers, formatThb, mailtoFor, seoPlans } from '@/lib/offers';
@@ -63,6 +64,18 @@ describe('pricing, terms and thank-you pages', () => {
     expect(html).toContain('href="/terms"');
     expect(html).not.toMatch(/<form/);
     expect(pricingMeta.title).toBeTruthy();
+  });
+
+  it('pricing says where a small job ends, without a second price or a link to another brand', () => {
+    const html = renderToString(<PricingPage />).replaceAll('<!-- -->', '');
+    const section = html.slice(html.indexOf('id="job-size-title"'), html.indexOf('id="seo-title"'));
+    for (const job of jobSizes) {
+      expect(section, job.id).toContain(job.small);
+      expect(section, job.id).toContain(job.large);
+    }
+    // The only figure is the care price that every offer on the page shares.
+    expect(section.match(/฿[\d,]+/g)).toEqual([formatThb(buildOffers[0].maintenanceThb)]);
+    expect(section).not.toContain('<a ');
   });
 
   it('terms cover payment, deposit, refunds and contact', () => {

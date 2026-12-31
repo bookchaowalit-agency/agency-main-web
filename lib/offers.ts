@@ -24,7 +24,7 @@ export const buildOffers: readonly BuildOffer[] = [
     id: 'line-chatbot-sme-v1',
     name: 'LINE OA Chatbot',
     thaiName: 'แชตบอท LINE OA สำหรับร้านค้าและ SME',
-    summary: 'ตอบคำถามที่ลูกค้าถามบ่อย รับออเดอร์หรือส่งต่อให้พนักงานใน LINE OA ของร้าน',
+    summary: 'ตอบคำถามที่ลูกค้าถามบ่อย รับออเดอร์ และเก็บข้อมูลลูกค้าลงชีตหรือระบบของร้าน ผ่าน LINE OA',
     fromThb: 20000,
     toThb: 50000,
     depositThb: 10000,
