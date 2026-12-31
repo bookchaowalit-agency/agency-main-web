@@ -10,6 +10,7 @@ does not collect leads or call a backend.
 npm ci
 npm run lint
 npm test          # Vitest (portfolio data, site config/robots/sitemap, page renders, Sentry) + generator test
+npm run test:e2e   # Playwright journeys in e2e/ on the built site, phone and desktop (also part of npm test)
 npm run typecheck
 npm run build
 python3 -m http.server 4180 -d out
