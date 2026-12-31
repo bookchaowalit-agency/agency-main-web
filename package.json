@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run && node --test tests/*.test.mjs",
     "check": "npm run test && npm run typecheck && npm run build",
-    "offers:json": "node scripts/write-offers-json.mjs"
+    "offers:json": "node scripts/write-offers-json.mjs",
+    "test:e2e": "node e2e/run.mjs"
   },
   "dependencies": {
     "@bookchaowalit/ui-flow-diagram": "github:bookchaowalit/ui-flow-diagram#v0.5.0",
@@ -26,6 +27,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.61.0",
     "@types/node": "^22.15.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.0",
