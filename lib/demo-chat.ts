@@ -109,7 +109,9 @@ const numberPart = `(?:\\d+(?!\\d)|นึง|ยี่|สิบ|เอ็ด|�
 const orTo = '(?:-|–|~|/|\\+|x|\\.|,|ถึง|หรือ)';
 /** Every number word in a row, so that "สองสาม" is seen whole and not as its last word. */
 const amount = `${numberPart}(?:(?:\\s*${units}?\\s*${orTo})?\\s*${numberPart})*`;
-const counted = `(${amount})\\s*(${units}|โหล)(\\s*${orTo}\\s*${numberPart})?`;
+/** A minus written against the number ("-2"). A dash used as a separator has no space before it, or has one after it. */
+const minus = '(?:^| )[-−–]';
+const counted = `(${minus})?(${amount})\\s*(${units}|โหล)(\\s*${orTo}\\s*${numberPart})?`;
 const single = `${units}\\s*(?:เดียว|หนึ่ง|นึง)(?!\\s*${orTo}?\\s*${numberPart})`;
 
 /** `qtyUnclear`: a number was given, but not one to be sure of ("สองสามตัว", "1-2 ตัว", "สิบตัว", "1 โหล"). */
@@ -122,7 +124,7 @@ export function readDetails(t: string): Details {
   // No lookbehind: older Safari versions stop the whole script on it.
   const sizes = [...new Set([...t.matchAll(/(?:^|[^a-z0-9'’])(xxxl|xxl|[2-5]xl|xs|xl|s|m|l)(?![a-z])/g)].map((m) => m[1].toUpperCase()))];
   // "ten", "a dozen", "two or three", "1-2" and "1.5" are not numbers to guess from.
-  const counts = [...t.matchAll(new RegExp(counted, 'g'))].map(([, number, unit, more]) => (unit === 'โหล' || more ? 0 : numberWords[number] ?? (/^\d+$/.test(number) ? Number(number) : 0)));
+  const counts = [...t.matchAll(new RegExp(counted, 'g'))].map(([, negative, number, unit, more]) => (negative || unit === 'โหล' || more ? 0 : numberWords[number] ?? (/^\d+$/.test(number) ? Number(number) : 0)));
   if (new RegExp(single).test(t)) counts.push(1);
   const qtyUnclear = counts.includes(0);
   const size = sizes[0];
@@ -350,7 +352,7 @@ export function reply(before: ChatState, message: string): Reply {
   let t = clean(message);
   if (before.step === 'choosing' && nextQuestion(before.draft)?.say.text.startsWith('รับกี่')) {
     // Asked "how many": a number needs no unit.
-    const only = new RegExp(`^(?:เอา|ขอ|รับ)?\\s*(${amount})\\s*(?:ค่ะ|ครับ|คับ|จ้า|นะคะ)?$`).exec(t);
+    const only = new RegExp(`^(?:เอา|ขอ|รับ)?\\s*((?:${minus})?${amount})\\s*(?:ค่ะ|ครับ|คับ|จ้า|นะคะ)?$`).exec(t);
     if (only) t = `${only[1]} ตัว`;
   }
   const d = readDetails(t);

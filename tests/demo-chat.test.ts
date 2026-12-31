@@ -32,7 +32,7 @@ describe('reading a message', () => {
   });
 
   it.each([
-    'สองสามตัว', 'สี่ห้าตัว', 'สองหรือสามตัว', 'สองถึงสามตัว', '2 ตัวหรือ 3 ตัว', '2 ตัวหรือ 3', '1/2 ตัว', '2 3 ตัว', 'ยี่ห้าตัว', 'สองพันห้าตัว', 'ยี่สิบตัว', '1.5 ตัว', '1 โหล', '0 ตัว',
+    'สองสามตัว', 'สี่ห้าตัว', 'สองหรือสามตัว', 'สองถึงสามตัว', '2 ตัวหรือ 3 ตัว', '2 ตัวหรือ 3', '1/2 ตัว', '2 3 ตัว', 'ยี่ห้าตัว', 'สองพันห้าตัว', 'ยี่สิบตัว', '1.5 ตัว', '1 โหล', '0 ตัว', '-2 ตัว',
   ])('asks back instead of picking a number from "%s"', (amount) => {
     expect(readDetails(clean(`เสื้อยืด ${amount}`))).toMatchObject({ qty: undefined, qtyUnclear: true, several: false });
     for (const got of [ask(`เอาเสื้อยืดดำ M ${amount}`), talk('สั่งของ', 'เสื้อยืดคอกลม', 'สีดำ', 'ไซซ์ M', amount).at(-1)!]) {
@@ -43,7 +43,7 @@ describe('reading a message', () => {
   });
 
   it('asks back for a bare unclear number, and drops the number it had before', () => {
-    for (const amount of ['สองสาม', '2-3', 'สิบค่ะ']) {
+    for (const amount of ['สองสาม', '2-3', 'สิบค่ะ', '-2']) {
       const got = talk('เอาเสื้อยืดดำ M', amount).at(-1)!;
       expect(got.say.at(-1)?.text, amount).toBe('รับกี่ตัวดีคะ');
       expect(got.handedOver, amount).toBe(false);
@@ -58,7 +58,7 @@ describe('reading a message', () => {
   });
 
   it('still reads one clear number', () => {
-    for (const [text, qty] of [['2 ตัว', 2], ['12ตัว', 12], ['ห้าตัว', 5], ['ตัวเดียว', 1], ['ตัวหนึ่ง', 1], ['๓ ตัว', 3], ['ไซซ์ 2xl 3 ตัว', 3]] as const) {
+    for (const [text, qty] of [['2 ตัว', 2], ['12ตัว', 12], ['ห้าตัว', 5], ['ตัวเดียว', 1], ['ตัวหนึ่ง', 1], ['๓ ตัว', 3], ['ไซซ์ 2xl 3 ตัว', 3], ['- 2 ตัว', 2], ['ดำ-2 ตัว', 2]] as const) {
       expect(readDetails(clean(`เสื้อยืด ${text}`)), text).toMatchObject({ qty, qtyUnclear: false });
     }
     for (const text of ['3', 'สอง', 'เอา 1 ค่ะ']) expect(talk('เอาเสื้อยืดดำ M', text).at(-1)?.state.step, text).toBe('more');
