@@ -25,20 +25,9 @@ describe('portfolio pages', () => {
     expect(html).not.toMatch(/<form/);
   });
 
-  it('home links only the verticals with an open intake and, once, the site of its maker: no closed vertical, no hub', () => {
+  it('home stays a standalone brand: no other agency brands, hub or personal-site links', () => {
     const html = renderToString(<HomePage />);
-    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-    const external = (page: string) => [...page.matchAll(/href="(https:\/\/[^"]*)"/g)].map((match) => match[1]).filter((href) => !href.startsWith('https://line.me/'));
-    expect(external(main)).toEqual([
-      'https://solo-agency-talent.vercel.app/#status',
-      'https://solo-agency-technology.vercel.app/#readiness',
-      'https://baanklang.vercel.app/wanted',
-      'https://baanklang.vercel.app/post',
-      'https://bookchaowalit.com/',
-    ]);
-    // All of them are in the page's own last section: the shared header and footer carry none.
-    expect(external(html)).toEqual(external(main));
-    expect(html).not.toMatch(/Solo Empire|href="\/agencies/);
+    expect(html).not.toMatch(/Solo Empire|bookchaowalit\.com|href="\/agencies/);
     // Every live offer shows its price range on the home page.
     expect(html).toContain('฿20k–50k');
     expect(html).toContain('฿50k–200k');
@@ -149,15 +138,13 @@ describe('Wave 1 internal links', () => {
   });
 });
 
-describe('house of brands: only the home page links the personal site', () => {
+describe('house of brands: no page links the personal site', () => {
   const hub = /href="https:\/\/(?:[a-z]+\.)?bookchaowalit\.com/g;
 
-  it('no page but home links bookchaowalit.com; every footer keeps Privacy', async () => {
+  it('no page links bookchaowalit.com; every footer keeps Privacy', async () => {
     const service = agencyPseoServices[0];
-    const home = renderToString(<HomePage />);
-    expect(home.match(hub)).toHaveLength(1);
-    expect(home).toContain('href="/privacy"');
     const pages = [
+      renderToString(<HomePage />),
       renderToString(<ServicesPage />),
       renderToString(<AgenciesPage />),
       renderToString(await AgencyPage({ params: Promise.resolve({ slug: agencies[0].slug }) })),

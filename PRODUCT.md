@@ -34,7 +34,7 @@ What the site must do, with the test that checks it: `specs/site.md`.
 
 ## What does not work (and must not be claimed)
 
-- The Technology, Talent and Real Estate pages, and the last section of the home page, link out to their intake forms (`lib/intake.ts`, owner approval 2026-12-25); this site itself has none of the following.
+- The Technology, Talent and Real Estate pages link out to their intake forms (`lib/intake.ts`, owner approval 2026-12-25); this site itself has none of the following.
 - No lead form, account, API, database, CMS, analytics identifier or client data. Visitors write through LINE or e-mail, and
   pay on Stripe's own page.
 - No clients, case studies or results; existing freelance/client work is not presented as agency traction.
