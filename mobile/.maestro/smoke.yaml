@@ -8,7 +8,11 @@ appId: com.bookchaowalit.kinetik
 - takeScreenshot: 1-packages
 - tapOn:
     id: "open-line-chatbot-sme-v1"
-- assertVisible: "ขอใบเสนอราคา"
+    # The first tap after a cold start can be lost on a slow hosted Mac. A button that never answers still fails below.
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "ขอใบเสนอราคา"
+    timeout: 30000
 - takeScreenshot: 2-detail
 - tapOn:
     id: "pay"

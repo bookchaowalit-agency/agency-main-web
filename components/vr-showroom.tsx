@@ -92,7 +92,7 @@ export function VrShowroom({ panels, channel = 'vr' }: { panels: readonly VrPane
       />
       <div className="vr-controls">
         {support === 'supported' && ready ? (
-          <button type="button" className="button button-dark" onClick={enter}>{COPY[channel].button}</button>
+          <button type="button" className="btn btn-ink" onClick={enter}>{COPY[channel].button}</button>
         ) : null}
         <p className="vr-status" role="status">
           {vrStatus({ support, failed, enterError }, channel)}

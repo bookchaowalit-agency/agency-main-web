@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import { PublicHeader } from '@/components/public-header';
 import { QuickLookCards } from '@/components/quick-look-cards';
-import { SiteFooter } from '@/components/site-footer';
+import { SiteShell } from '@/components/site-shell';
 import { VrShowroom } from '@/components/vr-showroom';
 import { LIST_REF, vrPanels, withVrReference } from '@/lib/vr';
 import { pageMetadata } from '@/lib/site-config';
@@ -21,10 +20,8 @@ const panels = vrPanels();
 
 export default function ArPage() {
   return (
-    <div className="site-shell">
-      <PublicHeader />
+    <SiteShell>
       <main id="main-content" className="public-page state-page vr-page">
-        <p className="eyebrow">AR</p>
         <h1>ดูแพ็กเกจในห้องของคุณ</h1>
         <p>เปิดกล้องมือถือแล้ววางการ์ดแพ็กเกจไว้บนโต๊ะหรือพื้นห้อง งานระบบให้ขอใบเสนอราคาก่อน รายงาน SEO ชำระได้ทันที กดปุ่มแล้วจะออกจาก AR และเปิดหน้าชำระเงินของ Stripe หรือ LINE</p>
 
@@ -59,8 +56,7 @@ export default function ArPage() {
         </section>
 
         <a className="text-link" href="/vr/">ดูแบบ VR บน Meta Quest <span aria-hidden="true">→</span></a>
-        <SiteFooter label="ar" />
       </main>
-    </div>
+    </SiteShell>
   );
 }

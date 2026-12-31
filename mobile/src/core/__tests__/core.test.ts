@@ -64,7 +64,10 @@ test('the quote mail names the service, and is marked in a test build', () => {
 test('contact points match the site', () => {
   const lib = (name: string) => readFileSync(join(__dirname, '../../../../lib', name), 'utf8');
   expect(lib('offers.ts')).toContain(`'${CONTACT_EMAIL}'`);
-  expect(lib('channels.ts')).toContain(`'${LINE_OA_URL}'`);
+  // The site builds the link from the account name.
+  const id = lib('channels.ts').match(/LINE_OA_ID = '([^']+)'/)?.[1];
+  expect(lib('channels.ts')).toContain('LINE_OA_URL = `https://line.me/R/ti/p/${LINE_OA_ID}`');
+  expect(LINE_OA_URL).toBe(`https://line.me/R/ti/p/${id}`);
 });
 
 test('a slow first request does not overwrite the prices a newer one saved', async () => {

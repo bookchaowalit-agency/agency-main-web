@@ -35,9 +35,24 @@ commercial readiness status.
 
 [ขั้นตอนตามบทบาทของ Kinetik](docs/delivery/role-actions.md)
 
-## Sales dashboard demo
+## Live demos
 
-The homepage links to `/demos/sales-summary/`. The demo reconciles two
+The homepage links to three demos. Each runs in the browser with made-up data, carries the
+label "ตัวอย่าง ข้อมูลสมมติ", and sends and keeps nothing.
+
+- `/demos/chat/`: a shop's LINE chat. The rules are in `lib/demo-chat.ts` (no AI); what they do
+  not cover goes to a person, never to a guess. Beside it is the shop's order list.
+- `/demos/booking/`: a salon's booking screen and the shop's day view. Rules in
+  `lib/demo-booking.ts`.
+- `/demos/sales-summary/`: a standalone file; its price is typed in by hand and
+  `tests/demos-dom.test.tsx` fails when it differs from `lib/offers.ts`.
+
+The pictures on the homepage (`public/demos/*-preview.jpg`, 780x975) are screenshots of the
+demos: take them again after a visible change.
+
+### Sales summary
+
+The demo reconciles two
 bundled CSV formats, lets the visitor compare daily net sales, and generates a
 sample LINE summary. Everything runs in the browser with synthetic data.
 

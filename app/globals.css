@@ -1,9 +1,8 @@
 /*
- * Apple-like sales shell (2026-11-13): one calm light theme, sans headings, white rounded cards,
- * pill buttons, one dark card style for emphasis. Class names are unchanged, so page markup and
- * every pSEO page's words stay exactly as approved; only the look changes.
- * Text pairs pass 4.5:1: --ink on --bg 15.9:1, --muted on --bg 5.6:1 and on white 6.0:1,
- * --accent on white 5.7:1, --on-dark-muted on --dark 7.4:1.
+ * Kinetik on every page: warm paper, ink pills, white rounded cards, one dark card style, and orange for the one card
+ * that asks for the free call. The home page adds app/kinetik.css (large type, motion); these pages stay calm.
+ * Text pairs pass 4.5:1: --ink on --bg 16.72:1, --muted on --bg 6.58:1 and on white 7.37:1, --accent on --bg
+ * 5.79:1 and on white 6.48:1, --on-dark-muted on --dark 9.22:1, --ink on --orange 6.59:1.
  */
 /* Values live in app-theme.css under the design-floor token names (ADR-0007). */
 :root {
@@ -12,21 +11,22 @@
   --ink: var(--color-fg);
   --muted: var(--color-fg-muted);
   --line: var(--color-border);
-  --line-soft: #e5e5ea;
+  --line-soft: #e3e0d8;
+  --orange: #ff6b2c;
   --accent: var(--color-accent);
-  --dark: #1d1d1f;
-  --dark-text: #f5f5f7;
-  --on-dark-muted: #a1a1a6;
+  --dark: #121212;
+  --dark-text: #f3f2ee;
+  --on-dark-muted: #b8b6ae;
   --focus: var(--color-focus);
-  --radius: 20px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 6%);
+  --radius: 24px;
+  --shadow: none;
   --sans: var(--font-sans);
   --serif: var(--font-serif);
   --mono: var(--font-mono);
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 body { margin: 0; color: var(--ink); background: var(--bg); font-family: var(--sans); line-height: var(--leading-thai); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p { margin: 0; }
@@ -35,44 +35,27 @@ a { color: inherit; }
 .skip-link { position: fixed; z-index: 50; top: 8px; left: 8px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 980px; color: var(--dark-text); background: var(--dark); transform: translateY(calc(-100% - 16px)); }
 .skip-link:focus { transform: translateY(0); }
 
-/* Header: thin translucent bar, like apple.com's global nav. */
-.site-shell { min-height: 100vh; background: var(--bg); }
-.site-header { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 0 clamp(16px, 5vw, 72px); background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
-.site-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; text-decoration: none; }
-.site-brand strong, .site-brand small { display: block; }
-.site-brand strong { font-size: 16px; font-weight: 600; line-height: 1.2; }
-.site-brand small { color: var(--muted); font-size: 12px; line-height: 1.3; }
-.brand-mark, .home-mark { display: grid; place-items: center; color: var(--dark-text); background: var(--dark); font-weight: 600; }
-.brand-mark { width: 32px; height: 32px; border-radius: 9px; font-size: 12px; }
-.site-header nav { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 14px; }
-.site-header nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 980px; color: var(--ink); text-decoration: none; }
-.site-header nav a:hover { background: rgb(0 0 0 / 5%); }
+/* Header and footer (components/kinetik/chrome.tsx): one row, lined up with the page column. */
+.site-shell { display: flex; min-height: 100vh; flex-direction: column; background: var(--bg); }
+.site-shell > .site-header, .site-shell > .site-footer { width: 100%; }
+.site-shell > .site-footer { margin-top: auto; }
+.site-header { display: flex; align-items: center; font-size: 16px; gap: 12px 24px; max-width: 1280px; margin: 0 auto; padding: 18px 24px; }
+.site-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; color: var(--ink); font-family: var(--font-grotesk), var(--font-sans); font-size: 22px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+.site-header nav { display: flex; gap: 4px; font-size: 15px; font-weight: 500; }
+.site-header nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.site-header nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
 
 /* Pages */
-.public-page { width: min(100%, 1120px); margin: 0 auto; padding: 0 clamp(16px, 5vw, 48px) 80px; }
+.public-page { width: min(100%, 1280px); margin: 0 auto; padding: 0 24px 80px; }
 .eyebrow { color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.5; }
-.lede, .home-lede { max-width: 680px; margin-top: 16px; color: var(--muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.6; }
-
-/* Home: centred hero, one primary action, three plain doors. */
-.public-home { display: flex; min-height: calc(100vh - 56px); flex-direction: column; align-items: center; padding-top: clamp(40px, 8vh, 96px); text-align: center; }
-.home-mark { width: 56px; height: 56px; margin-bottom: 24px; border-radius: 16px; font-size: 15px; }
-.public-home h1 { max-width: 900px; margin-top: 12px; font-size: clamp(44px, 8vw, 88px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
-.public-home h1 em { display: block; color: var(--muted); font-style: normal; }
-.public-home .home-lede { margin-right: auto; margin-left: auto; }
-.public-home .button { margin-top: 32px; }
-.home-directories { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin-top: 16px; }
-.home-directories a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 980px; color: var(--accent); font-size: 17px; text-decoration: none; }
-.home-directories a:hover { background: rgb(0 102 204 / 8%); }
-/* Three real verticals under the directory links (cards keep the portfolio look, left-aligned). */
-.home-featured { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; text-align: left; }
-.home-featured .agency-card { min-height: 220px; }
-.home-note { max-width: 560px; margin-top: 40px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.lede { max-width: 680px; margin-top: 16px; color: var(--muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.6; }
 
 /* Buttons and links */
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 980px; font-size: 17px; font-weight: 500; text-decoration: none; transition: background-color .2s ease, transform .1s ease; }
-.button-dark { color: #ffffff; background: var(--ink); border: 0; }
-.button-dark:hover { background: #3a3a3c; }
-.button:active { transform: scale(.98); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 26px; border: 2px solid transparent; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-weight: 700; line-height: 1.5; text-align: center; text-decoration: none; cursor: pointer; transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -12px rgb(18 18 18 / 50%); }
+.btn.btn-ink { background: var(--ink); color: var(--dark-text); }
+.btn.btn-line { border-color: var(--ink); }
+.book-call-note { max-width: 56ch; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 28px; }
 .text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); font-size: 17px; text-decoration: none; }
 .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -85,9 +68,14 @@ a { color: inherit; }
 .hero h1 em { color: var(--muted); font-style: normal; }
 .hero-aside { padding: 24px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .hero-aside > strong { display: block; margin-top: 8px; font-size: clamp(64px, 8vw, 96px); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
-/* Directory pages put a phrase, not a number, in the aside: keep it card-sized and let it wrap. */
-.pseo-directory .hero-aside > strong { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -.01em; line-height: 1.25; overflow-wrap: anywhere; }
+/* Most asides hold a phrase, not a number: keep it card-sized and let it wrap. */
+.pseo-directory .hero-aside > strong, .hero-aside.hero-aside-call > strong { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: 0; line-height: 1.25; overflow-wrap: anywhere; }
 .hero-aside > p:not(.eyebrow) { margin-top: 12px; color: var(--muted); line-height: 1.6; }
+/* The one orange card on a page: the free call. */
+.hero-aside-call { background: var(--orange); }
+.hero-aside-call > p:not(.eyebrow), .hero-aside-call .text-link { color: var(--ink); }
+.hero-aside-call .text-link { text-decoration: underline; text-underline-offset: 4px; }
+.hero-aside-call :focus-visible { outline-color: var(--ink); }
 .aside-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 13px; }
 
 /* Sections */
@@ -103,11 +91,10 @@ a { color: inherit; }
 .agency-card { display: flex; min-height: 240px; min-width: 0; flex-direction: column; justify-content: space-between; padding: 24px; }
 .card-top, .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; color: var(--muted); font-size: 13px; }
 .card-top > span:first-child, .card-footer > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-/* #515154 on #f5f5f7 is 7.4:1 for the 12px label. */
-.status { padding: 2px 10px; border: 1px solid transparent; border-radius: 980px; background: var(--bg); color: #515154; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.status { padding: 2px 10px; border: 1px solid transparent; border-radius: 980px; background: var(--bg); color: #57564f; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .status-incubating { color: #ffffff; background: var(--ink); }
 /* Locked reads differently from target: dashed outline, no fill. */
-.status-locked { color: #515154; background: transparent; border: 1px dashed var(--line); }
+.status-locked { color: #57564f; background: transparent; border: 1px dashed var(--line); }
 .agency-card h3, .agency-card .card-title { margin-top: 16px; font-size: 24px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .card-thai { margin-top: 4px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .card-copy { margin-top: 12px; color: var(--ink); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
@@ -117,7 +104,7 @@ a { color: inherit; }
 .core-card > span { color: var(--on-dark-muted); font-size: 13px; }
 .core-card h3 { margin-top: 16px; font-size: 24px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .core-card p { margin-top: 4px; color: var(--on-dark-muted); font-size: 14px; overflow-wrap: anywhere; }
-.core-card small { display: block; margin-top: 16px; color: #d2d2d7; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.core-card small { display: block; margin-top: 16px; color: var(--on-dark-muted); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 
 /* Detail pages */
 .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-top: 16px; color: var(--muted); font-size: 14px; }
@@ -139,13 +126,13 @@ a { color: inherit; }
 .fit-card h2, .pseo-card h2 { max-width: 540px; margin-top: 8px; color: var(--ink); font-size: clamp(26px, 3vw, 36px); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .fit-card.fit-problem h2, .pseo-card-dark h2 { color: var(--dark-text); }
 .fit-card > p:last-of-type { max-width: 560px; margin-top: 16px; color: var(--muted); font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
-.fit-card.fit-problem > p:last-of-type { color: #d2d2d7; }
-.fit-offer .text-link { margin-top: 16px; }
+.fit-card.fit-problem > p:last-of-type { color: var(--on-dark-muted); }
+.fit-links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 16px; }
 .pseo-card ul, .detail-grid ul { margin: 20px 0 0; padding: 0; list-style: none; }
 .pseo-card li, .detail-grid li { position: relative; padding: 12px 0 12px 28px; border-top: 1px solid var(--line-soft); color: var(--ink); font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
-.pseo-card-dark li { color: #e5e5ea; border-color: #3a3a3c; }
-.pseo-card li::before, .detail-grid li::before { position: absolute; left: 0; color: #1a7f37; content: '✓'; font-weight: 700; }
-.pseo-card-dark li::before { color: #30d158; }
+.pseo-card-dark li { color: var(--dark-text); border-color: #3f3e3a; }
+.pseo-card li::before, .detail-grid li::before { position: absolute; left: 0; color: var(--accent); content: '✓'; font-weight: 700; }
+.pseo-card-dark li::before { color: var(--orange); }
 .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 80px); padding-top: clamp(40px, 6vw, 64px); }
 .detail-grid h2 { margin-top: 8px; color: var(--ink); font-size: clamp(28px, 3vw, 36px); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .detail-copy { max-width: 480px; margin-top: 20px; color: var(--ink); font-size: clamp(20px, 2.2vw, 24px); line-height: var(--leading-thai); overflow-wrap: anywhere; }
@@ -170,29 +157,29 @@ a { color: inherit; }
 .pseo-directory-grid, .pseo-directory-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .pseo-directory-grid .pseo-directory-card { min-height: 240px; }
 .pseo-directory-links a { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 16px 24px; border-radius: var(--radius); color: var(--dark-text); background: var(--dark); font-size: 20px; font-weight: 600; text-decoration: none; }
-.pseo-directory-links a:hover { background: #3a3a3c; }
+.pseo-directory-links a:hover { background: #2a2a27; }
 
 /* State pages and footer */
-.state-page { min-height: 70vh; padding-top: 96px; }
+.state-page { padding-top: clamp(48px, 8vw, 96px); }
 .state-page > p:not(.eyebrow) { margin-top: 16px; color: var(--muted); font-size: 17px; line-height: 1.7; }
 .state-page .text-link { margin-top: 24px; }
-.site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 80px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-.site-footer a { text-decoration: none; }
-.site-footer a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.site-footer i { margin: 0 8px; font-style: normal; }
+.state-page > p.book-call-note { margin-top: 16px; font-size: 14px; }
+.site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; max-width: 1280px; margin: 0 auto; padding: 28px 24px 40px; color: var(--muted); font-size: 14px; }
+.site-footer strong { color: var(--ink); font-family: var(--font-grotesk), var(--font-sans); }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.site-footer a { display: inline-flex; align-items: center; min-width: 24px; min-height: 44px; color: inherit; text-underline-offset: 4px; }
+.site-footer a:hover { color: var(--ink); }
 .site-links { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 14px; }
 .site-links a { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 44px; color: inherit; text-decoration: none; }
 .site-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.public-home .site-footer { width: 100%; margin-top: 48px; text-align: left; }
-.public-home > .site-links { justify-content: center; margin-top: 8px; color: var(--muted); }
-.public-home .home-note { margin-top: 24px; }
 
 @media (max-width: 900px) {
   .agency-grid, .core-grid, .pseo-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pseo-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Keep every link on small screens: the nav becomes a scrollable row under the brand. */
-  .site-header { position: static; flex-wrap: wrap; gap: 0; padding-top: 4px; padding-bottom: 4px; }
-  .site-header nav { width: calc(100% + 20px); margin: 0 -10px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  /* Keep every link on small screens: logo and button first, then the nav as its own row (it scrolls if it must). */
+  .site-header { flex-wrap: wrap; gap: 4px 12px; padding-top: 12px; padding-bottom: 4px; }
+  .site-header nav { order: 1; width: calc(100% + 20px); margin: 0 -10px; overflow-x: auto; scrollbar-width: none; }
+  .site-header .btn { min-height: 44px; padding: 0 18px; font-size: 15px; }
   /* The hidden scrollbar gives no hint that more links sit off-screen, so fade the right edge, but only while they
      really do (NavScroller sets data-overflow from the links): a menu that fits is never faded. */
   .site-header nav[data-overflow="true"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
@@ -201,40 +188,37 @@ a { color: inherit; }
   .site-header nav:focus-within { -webkit-mask-image: none; mask-image: none; }
   /* Spacer wider than the fade, so the last link is fully opaque once scrolled to the end (only when it overflows). */
   .site-header nav[data-overflow="true"]::after { flex: 0 0 48px; content: ''; }
-  .home-featured { grid-template-columns: 1fr; }
-  .site-header nav a { white-space: nowrap; }
 }
 
 @media (max-width: 680px) {
   .hero, .detail-grid, .fit-grid, .ownership-row, .pseo-grid, .pseo-readiness { grid-template-columns: 1fr; }
   .hero { padding-top: 32px; }
   .hero h1, .state-page h1 { font-size: clamp(34px, 10vw, 52px); line-height: 1.2; }
-  .public-home h1 { font-size: clamp(40px, 12vw, 64px); }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   .section-heading > p { text-align: left; }
   .agency-grid, .core-grid, .pseo-steps, .pseo-directory-grid, .pseo-related-grid, .pseo-directory-links { grid-template-columns: 1fr; }
   .agency-card { min-height: 0; }
   .pseo-steps li { min-height: 0; }
   .actions { align-items: stretch; flex-direction: column; }
-  .actions .button { width: 100%; }
+  .actions .btn { width: 100%; }
   .detail-aside dd, .pseo-aside dd { max-width: 60%; }
   .site-footer { align-items: flex-start; flex-direction: column; }
+  .site-header .btn { padding: 0 14px; }
+  .site-header nav { width: calc(100% + 12px); margin: 0 -6px; justify-content: space-between; gap: 0; }
+  .site-header nav a { padding: 0 6px; }
 }
 
-/* Footer links are tap targets too; Thai headings need room for tone marks (design floor: 1.35 for headings, 1.25 for display). */
-.site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+/* Thai headings need room for tone marks (design floor: 1.35 for headings, 1.25 for display). */
 .hero h1, .state-page h1 { line-height: var(--leading-thai-heading); }
 .section-heading h2, .fit-card h2, .pseo-card h2, .detail-grid h2, .ownership-row h2, .pseo-readiness h2, .pseo-directory-card h3 { line-height: 1.35; }
 
-/* The translucent header can sit over a dark card, which darkens its backdrop to about #cecdd0;
-   #515154 keeps the 12px brand line at 4.9:1 even then (--muted would drop to 3.2:1). */
-.site-brand small { color: #515154; }
 /* Restored narrow-screen rules from the previous stylesheet: the status badge moves to its own
    line instead of squeezing the offer name, and directory cards stack so titles get full width. */
 .card-top { flex-wrap: wrap; row-gap: 8px; }
 @media (max-width: 680px) {
   .pseo-directory-card { flex-direction: column; align-items: stretch; }
   .pseo-directory-card > span { align-self: flex-end; }
+  .pseo-directory-card h3 { font-size: 21px; }
 }
 
 /* Pricing and terms */
@@ -246,25 +230,32 @@ a { color: inherit; }
 .price-summary { margin-top: 12px; color: var(--muted); font-size: 16px; line-height: 1.6; }
 .price-main { margin-top: 20px; color: var(--ink); font-size: clamp(30px, 3.4vw, 40px); font-weight: 700; line-height: 1.25; }
 .price-main span { color: var(--muted); font-size: 16px; font-weight: 500; }
-.price-range { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.price-terms { margin: 16px 0 0; }
-.price-terms div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-soft); font-size: 15px; line-height: 1.5; }
-.price-terms dt { color: var(--muted); }
-.price-terms dd { margin: 0; color: var(--ink); font-weight: 600; text-align: right; }
+.price-range { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.65; }
 .price-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: auto; padding-top: 24px; }
+.hero-aside .price-actions { margin-top: 0; }
+.hero-aside .book-call-note { margin-top: 12px; }
+/* Paying is for people who already hold a quotation: plain links under the call button, never a second button. */
+.price-later { display: grid; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 15px; line-height: 1.6; }
+.price-later a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-underline-offset: 4px; }
 .pricing-note { max-width: 760px; margin-top: 24px; color: var(--muted); font-size: 14px; line-height: 1.7; }
-.pricing-note a, .terms-section a, .state-page p a, .lede a { color: var(--accent); }
+.pricing-note a, .terms-section a, .state-page p a, .lede a, .hero-aside p a, .pseo-readiness p a { color: var(--accent); }
 .terms-section { max-width: 760px; }
 .terms-section h2 { color: var(--ink); font-size: clamp(24px, 3vw, 32px); font-weight: 700; line-height: 1.35; }
 .terms-section ul { margin: 16px 0 0; padding-left: 20px; }
 .terms-section li, .terms-section p { margin-top: 10px; color: var(--ink); font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
+/* Cards of one row share their lines (name, words, price, button, payment links), whatever the length of each. */
+@supports (grid-template-rows: subgrid) {
+  .pricing-grid { row-gap: 0; margin-bottom: -16px; }
+  .price-card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; align-content: start; margin-bottom: 16px; }
+  .price-card .price-actions { align-self: start; margin-top: 0; }
+}
 @media (max-width: 900px) { .pricing-grid-3 { grid-template-columns: 1fr; } }
-@media (max-width: 680px) { .pricing-grid { grid-template-columns: 1fr; } .price-actions .button { width: 100%; } }
+@media (max-width: 680px) { .pricing-grid { grid-template-columns: 1fr; } .price-actions .btn { width: 100%; } }
 .pricing-page .hero-aside > strong { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: 0; line-height: 1.25; }
 .pricing-grid:not(.pricing-grid-3) > .price-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 /* Mobile app (PWA) install page */
-.app-page .button { margin-top: 24px; }
+.app-page .btn { margin-top: 24px; }
 .app-page .install-status { margin-top: 24px; color: var(--ink); font-weight: 600; }
 .app-steps { margin-top: 40px; max-width: 640px; }
 .app-steps h2 { font-size: 21px; font-weight: 600; line-height: 1.4; }

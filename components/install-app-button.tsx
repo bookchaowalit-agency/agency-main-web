@@ -17,7 +17,7 @@ export function InstallAppButton() {
   if (installed) return <p className="install-status">กำลังใช้งานแอปที่ติดตั้งแล้ว</p>;
   if (!promptEvent) return null;
   return (
-    <button type="button" className="button button-dark" onClick={() => runInstallPrompt(promptEvent).then(() => setPromptEvent(null))}>
+    <button type="button" className="btn btn-ink" onClick={() => runInstallPrompt(promptEvent).then(() => setPromptEvent(null))}>
       ติดตั้งแอป
     </button>
   );

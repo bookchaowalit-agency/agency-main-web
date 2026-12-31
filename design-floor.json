@@ -6,7 +6,7 @@
     "/", "/agencies/", "/agencies/cyber-security/", "/services/", "/services/ai-automation-workflow-sprint/",
     "/industries/", "/industries/logistics/ai-automation-workflow-sprint/",
     "/solutions/", "/solutions/manual-reporting/ai-automation-workflow-sprint/",
-    "/pricing/", "/about/", "/privacy/", "/terms/", "/thank-you/",
+    "/pricing/", "/about/", "/demos/chat/", "/demos/booking/", "/privacy/", "/terms/", "/thank-you/",
     "/app/", "/ar/", "/car/", "/console/", "/glasses/", "/speaker/", "/tv/", "/vr/", "/watch/",
     { "path": "/no-such-page/", "status": 404 }
   ],

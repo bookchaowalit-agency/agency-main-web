@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { InstallAppButton } from '@/components/install-app-button';
-import { PublicHeader } from '@/components/public-header';
-import { SiteFooter } from '@/components/site-footer';
+import { SiteShell } from '@/components/site-shell';
 import { LINE_OA_URL, TELEGRAM_BOT_URL } from '@/lib/channels';
 import { pageMetadata } from '@/lib/site-config';
 
@@ -15,10 +14,8 @@ export const metadata: Metadata = pageMetadata(
 
 export default function AppPage() {
   return (
-    <div className="site-shell">
-      <PublicHeader />
+    <SiteShell>
       <main id="main-content" className="public-page state-page app-page">
-        <p className="eyebrow">MOBILE APP</p>
         <h1>ติดตั้งแอปบนมือถือ</h1>
         <p>เปิดดูแพ็กเกจ ราคา ขอใบเสนอราคา และชำระเงินได้จากไอคอนบนหน้าจอโฮม ไม่ต้องโหลดจาก App Store หรือ Play Store แอปอัปเดตราคาเองทุกครั้งที่เปิดขณะออนไลน์</p>
         <InstallAppButton />
@@ -50,8 +47,7 @@ export default function AppPage() {
 
         {/* A plain link, not next/link: a full load goes through the service worker, so prices are never a stale prefetch. */}
         <a className="text-link" href="/pricing/">ดูแพ็กเกจและราคา <span aria-hidden="true">→</span></a>
-        <SiteFooter label="mobile app" />
       </main>
-    </div>
+    </SiteShell>
   );
 }

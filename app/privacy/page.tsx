@@ -1,5 +1,4 @@
-import { PublicHeader } from '@/components/public-header';
-import { SiteFooter } from '@/components/site-footer';
+import { SiteShell } from '@/components/site-shell';
 import { CONTACT_EMAIL, mailtoFor } from '@/lib/offers';
 import { pageMetadata } from '@/lib/site-config';
 
@@ -40,11 +39,9 @@ const sections: { title: string; items: string[] }[] = [
 
 export default function PrivacyPage() {
   return (
-    <div className="site-shell">
-      <PublicHeader />
+    <SiteShell>
       <main id="main-content" className="public-page terms-page">
         <section className="detail-hero" aria-labelledby="privacy-title">
-          <p className="eyebrow">PRIVACY</p>
           <h1 id="privacy-title">นโยบายความเป็นส่วนตัว</h1>
           <p className="lede">ใช้กับเว็บไซต์และบริการของ Kinetik · ปรับปรุงล่าสุด 30 พฤศจิกายน 2569</p>
         </section>
@@ -58,8 +55,7 @@ export default function PrivacyPage() {
           <h2>ผู้ควบคุมข้อมูลและการติดต่อ</h2>
           <p>เว็บไซต์นี้ดำเนินการโดยบุคคลธรรมดาในประเทศไทย ซึ่งเป็นผู้ควบคุมข้อมูลส่วนบุคคลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 ขอดู แก้ไข ลบ หรือคัดค้านการใช้ข้อมูลของคุณได้ทางอีเมล <a href={mailtoFor('คำขอเรื่องข้อมูลส่วนบุคคล')}>{CONTACT_EMAIL}</a> เราตอบภายใน 30 วัน</p>
         </section>
-        <SiteFooter label="privacy" />
       </main>
-    </div>
+    </SiteShell>
   );
 }

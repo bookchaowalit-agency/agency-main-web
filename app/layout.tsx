@@ -24,7 +24,7 @@ const spaceGrotesk = localFont({
   src: [{ path: './fonts/SpaceGrotesk-Latin-Variable.woff2', weight: '300 700', style: 'normal' }],
   variable: '--font-grotesk',
   display: 'swap',
-  // Used by the home page only: no sitewide preload.
+  // The logo word on every page, and numbers on the home page: too little text to preload.
   preload: false,
 });
 
@@ -39,14 +39,14 @@ const notoSerifThai = localFont({
   adjustFontFallback: 'Times New Roman',
 });
 
-const siteTitle = 'Kinetik — Automation studio';
+const siteTitle = 'Kinetik — ทำระบบให้ธุรกิจไทย';
 const siteDescription = 'แชตบอท LINE ระบบจองคิว เว็บไซต์ และงานอัตโนมัติสำหรับธุรกิจไทย ราคาเปิดเผย มัดจำออนไลน์';
 const card = socialCard(siteTitle, siteDescription);
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.metadataUrl),
   title: {
-    default: 'Kinetik — Automation studio',
+    default: siteTitle,
     template: '%s — Kinetik',
   },
   description: 'แชตบอท LINE ระบบจองคิว เว็บไซต์ และงานอัตโนมัติสำหรับธุรกิจไทย ราคาเปิดเผย มัดจำออนไลน์',

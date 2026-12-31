@@ -15,6 +15,5 @@ describe('/speaker (smart display screen)', () => {
     expect(html).toContain('>กลับ</a>');
     expect(html).toContain('href="/terms/"');
     expect(readFileSync('app/sitemap.ts', 'utf8')).toContain("'/speaker',");
-    expect(readFileSync('components/site-links.tsx', 'utf8')).toContain('href="/speaker"');
   });
 });

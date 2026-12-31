@@ -12,7 +12,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const service = getAgencyPseoService(slug);
-  return service ? pageMetadata(service.title, service.description, `/services/${service.slug}`) : pageMetadata('Service', 'ไม่พบ service', '/services');
+  return service ? pageMetadata(service.title, service.description, `/services/${service.slug}`) : pageMetadata('บริการสำหรับองค์กร', 'ไม่พบบริการนี้', '/services');
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -22,12 +22,12 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
   const baseLinks = service.agencySlug === 'technology'
     ? [
-        { href: '/industries', label: 'ดูตามอุตสาหกรรม' },
+        { href: '/industries', label: 'ดูตามประเภทธุรกิจ' },
         { href: '/solutions', label: 'ดูตามปัญหา' },
       ]
     : [
         { href: `/agencies/${service.agencySlug}`, label: `ดู ${service.name}` },
-        { href: '/services', label: 'ดู service ทั้งหมด' },
+        { href: '/services', label: 'ดูบริการทั้งหมด' },
       ];
 
   const relatedLinks = [
@@ -35,5 +35,5 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     ...getRelatedAgencyPseoServices(service.agencySlug).map((related) => ({ href: `/services/${related.slug}`, label: related.name })),
   ];
 
-  return <PseoLandingPage eyebrow={`SERVICE / ${service.name.toUpperCase()}`} title={service.title} intent={service.intent} buyer={service.buyer} context={service.context} workflow={service.workflow} deliverables={service.deliverables} evidence={service.evidence} readiness={service.readiness} agencySlug={service.agencySlug} canonicalPath={`/services/${service.slug}`} relatedLinks={relatedLinks} />;
+  return <PseoLandingPage kind="services" name={service.name} title={service.title} intent={service.intent} buyer={service.buyer} context={service.context} workflow={service.workflow} deliverables={service.deliverables} evidence={service.evidence} agencySlug={service.agencySlug} canonicalPath={`/services/${service.slug}`} relatedLinks={relatedLinks} />;
 }

@@ -52,6 +52,9 @@ verify licenses, repeat the lossless conversion and round-trip checks, update
 these checksums, and run the static build without a Google Fonts response. The
 showcase generator and migration copy this four-file package to each new site.
 
+`public/demos/NotoSansThai-Variable.woff2` is the same file, copied for the standalone
+sales demo, which cannot use `next/font`. Update both together.
+
 ## Space Grotesk (Kinetik brand, added 2026-11-30)
 
 `SpaceGrotesk-Latin-Variable.woff2` is the Latin variable (weight 300–700) file from

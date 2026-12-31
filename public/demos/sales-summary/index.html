@@ -4,37 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Kinetik · เดโมสรุปยอดขาย</title>
+<title>ลองสรุปยอดขาย | Kinetik</title>
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
-:root{color-scheme:light;--paper:#f3f2ee;--white:#fff;--ink:#161613;--gray:#5b5850;--line:#d0ccc2;--orange:#bd4219;--pale:#f8e2d8}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;line-height:1.6}
-main{max-width:1100px;margin:auto;padding:clamp(1rem,5vw,3.5rem)}
-header{display:grid;gap:.65rem;margin-bottom:2.15rem}.brand{font-size:1.12rem;letter-spacing:-.035em;font-weight:800;width:max-content;border-bottom:3px solid var(--orange)}
-h1,h2,p{margin:0}h1{font-size:clamp(2.4rem,7vw,5.2rem);line-height:1.05;letter-spacing:-.055em}h2{font-size:clamp(1.25rem,3vw,1.6rem);line-height:1.2;margin-bottom:.55rem}.intro,.hint,.note{color:var(--gray)}.intro{max-width:62ch}.status{width:fit-content;background:var(--pale);padding:.14rem .65rem;font-size:.84rem;font-weight:650}
-.grid{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(260px,1fr);gap:1.4rem;align-items:start}
-.panel{background:var(--white);border:1px solid var(--line);padding:clamp(.85rem,2.6vw,1.4rem);min-width:0}
-label{font-size:.88rem;font-weight:720;display:block;margin-bottom:.3rem}select,button,a.download{font:inherit;min-height:44px;padding:.42rem .68rem;border:1px solid var(--line);background:var(--white);color:var(--ink);text-decoration:none}
-button,a.download{cursor:pointer;display:inline-flex;align-items:center}.primary{background:var(--ink);color:white}
-a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}a:hover,button:hover{text-decoration:underline}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:1rem 0}
-.summary div{background:var(--paper);padding:.65rem .75rem;min-width:0}.summary dt{font-size:.78rem;color:var(--gray)}.summary dd{font-size:clamp(1.15rem,4vw,2rem);line-height:1.2;font-weight:740;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-table{border-collapse:collapse;width:100%;font-size:.89rem}caption{text-align:left;font-weight:680;margin:.15rem 0 .35rem}th,td{padding:.46rem .2rem;border-bottom:1px solid var(--line);text-align:left}th:nth-child(n+2),td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
-.filters{display:flex;flex-wrap:wrap;gap:.65rem 1rem}.filters>div{min-width:0}.filters select{max-width:100%}details{margin-top:1rem}summary{cursor:pointer;font-weight:650;padding:.55rem 0}.source-rows th:last-child,.source-rows td:last-child{text-align:left}.source-rows td:first-child{overflow-wrap:anywhere}.note{font-size:.82rem;margin-top:.62rem}.downloads{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
-textarea{margin:.75rem 0 .35rem;display:block;width:100%;min-height:260px;resize:vertical;background:var(--paper);border:1px solid var(--line);color:var(--ink);font:inherit;padding:.7rem}
-footer{margin-top:1.45rem;color:var(--gray);font-size:.87rem}
-footer nav{display:flex;flex-wrap:wrap;gap:.35rem 1.3rem;margin-top:.65rem}
-footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:.18em}
-@media(max-width:800px){.grid{grid-template-columns:1fr}}
+/* A file of its own, outside the site's build: colours, font, buttons and cards repeat app/app-theme.css and app/globals.css. */
+@font-face{font-family:"Noto Sans Thai";src:url(/demos/NotoSansThai-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--paper:#f3f2ee;--white:#fff;--ink:#121212;--gray:#57564f;--line:#d0ccc2;--soft:#e3e0d8;--orange:#ff6b2c;--accent:#a43c1a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+main,.top,footer{max-width:1280px;margin:auto;padding-inline:24px}
+.top{display:flex;align-items:center;gap:12px 24px;padding-block:18px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;font-size:22px;font-weight:700;line-height:1.2;text-decoration:none;color:var(--ink)}
+.top nav{display:flex;flex-wrap:wrap;gap:0 20px;font-size:15px;font-weight:500}
+.top nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:6px;text-decoration:none}.top nav a:hover{text-decoration:underline}
+.lead{padding:clamp(12px,3vw,40px) 0 28px}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,5vw,68px);font-weight:700;line-height:1.35}h2{font-size:clamp(20px,2vw,24px);font-weight:700;line-height:1.4;margin-bottom:12px}
+.keep{display:inline-block}.intro{max-width:640px;margin-top:10px;color:var(--gray);font-size:clamp(17px,1.6vw,20px);line-height:1.6}.hint,.note{color:var(--gray)}
+.status{max-width:640px;margin-top:14px;color:var(--gray);font-size:15px;line-height:1.65}.status b{display:inline-block;margin-right:6px;padding:1px 12px;border:1.5px solid var(--ink);border-radius:999px;color:var(--ink);font-size:14px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:start}
+.panel{background:var(--white);border-radius:24px;padding:clamp(18px,2.6vw,32px);min-width:0}
+label{font-size:15px;font-weight:600;display:block;margin-bottom:4px}
+select{font:inherit;min-height:48px;padding:0 14px;border:1.5px solid #8a887f;border-radius:14px;background:var(--white);color:var(--ink)}
+button,a.download,.btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:2px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font-weight:700;line-height:1.5;text-align:center;text-decoration:none;cursor:pointer}
+a.download{min-height:44px;padding:0 18px;border-width:1.5px;font-size:15px;font-weight:600}
+button:hover,a.download:hover{background:var(--paper)}.btn{background:var(--ink);color:var(--paper)}.btn:hover{background:#2a2a27}
+a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.summary{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:18px 0}
+.summary div{padding:14px 18px;min-width:0;border-radius:18px;background:var(--paper)}.summary div:first-child{background:var(--ink);color:var(--paper)}
+.summary dt{font-size:15px;color:var(--gray)}.summary div:first-child dt{color:#b8b6ae}
+.summary dd{font-size:clamp(26px,4vw,44px);line-height:1.3;font-weight:700;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.6}caption{text-align:left;font-weight:700;margin:4px 0 6px}th,td{padding:10px 4px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}thead th{color:var(--gray);font-size:15px;font-weight:500}th:nth-child(n+2),td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:12px 16px}.filters>div{min-width:0}.filters select{max-width:100%}details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}.source-rows th:last-child,.source-rows td:last-child{text-align:left;padding-left:12px}.source-rows{font-size:15px}.source-rows td:first-child{overflow-wrap:anywhere}.note{font-size:15px;line-height:1.6;margin-top:12px}.downloads{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+textarea{margin:12px 0 14px;display:block;width:100%;min-height:270px;field-sizing:content;resize:vertical;background:var(--paper);border:1.5px solid var(--line);border-radius:18px 18px 18px 6px;color:var(--ink);font:inherit;line-height:1.7;padding:16px}
+.call{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 48px;align-items:center;margin-top:16px;padding:clamp(24px,3.4vw,44px);border-radius:24px;background:var(--orange)}
+.call h2{font-size:clamp(24px,3vw,38px);font-weight:700;margin:0}.call .price{margin-top:6px;font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.5}.call .price span{font-size:16px;font-weight:500}
+.call-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:12px}.call-actions a:not(.btn){display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:4px}.call :focus-visible{outline-color:var(--ink)}
+footer{padding-block:36px 40px;color:var(--gray);font-size:15px}
+footer nav{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:4px}
+@media(max-width:800px){.grid,.call{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.top{padding-block:12px 4px}.top nav a+a{display:none}.filters>div,.filters select,.panel button,.call .btn{width:100%}.summary dt{line-height:1.4}th,td{padding-inline:2px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
-<main>
-<header>
-<span class="brand">Kinetik</span>
-<h1>สรุปยอดขายสองช่องทาง</h1>
-<p class="intro">ดูยอดหน้าร้านและออนไลน์จาก CSV คนละรูปแบบ สลับวันเพื่อเทียบยอดสุทธิ แล้วดูตัวอย่างข้อความสรุปที่เจ้าของร้านจะได้รับ</p>
-<p class="status">เดโมข้อมูลสังเคราะห์</p>
+<header class="top">
+<a class="brand" href="/" aria-label="Kinetik หน้าแรก"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="18" fill="#121212"/><path d="M12 9V27M12 18L24 9M15 16L25 27" stroke="#ff6b2c" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>Kinetik</a>
+<nav aria-label="เมนู"><a href="/#work-demo">เดโมทั้งหมด</a><a href="/pricing/">ราคา</a></nav>
 </header>
+<main>
+<div class="lead">
+<h1>สรุปยอดขาย<span class="keep">สองช่องทาง</span></h1>
+<p class="intro">ยอดหน้าร้านกับออนไลน์มาจากไฟล์คนละหน้าตา รวมให้เป็นยอดเดียว เลือกวันแล้วดูข้อความสรุปที่เจ้าของร้านจะได้รับ</p>
+<p class="status"><b>ตัวอย่าง ข้อมูลสมมติ</b> ทุกอย่างคิดในหน้านี้ ไม่ส่งข้อความไปที่ LINE และไม่เก็บข้อมูล</p>
+</div>
 <div class="grid">
 <section class="panel" aria-labelledby="report-title">
 <h2 id="report-title">รายงานประจำวัน</h2>
@@ -88,14 +111,28 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 <p id="copy-status" class="note" role="status"></p>
 </section>
 </div>
+<section class="call" aria-labelledby="call-title">
+<div>
+<h2 id="call-title">อยากได้แบบนี้<span class="keep">ในร้านคุณ</span></h2>
+<p class="price"><span>เริ่มต้น</span> ฿30,000</p>
+<p>สูงสุดราว ฿60,000 ตามขอบเขต ได้ใบเสนอราคาก่อนเริ่มงานเสมอ</p>
+</div>
+<div>
+<div class="call-actions">
+<a class="btn" id="call" href="https://line.me/R/ti/p/@683skcww" rel="noopener">นัดคุยฟรี 20 นาที</a>
+<a href="/pricing/#sales-dashboard-line-v1-name">ดูราคาและมัดจำ</a>
+</div>
+<p>ปุ่มนี้เปิด LINE ของเรา ถ้าเปิดจากคอมจะเห็น QR ให้สแกนด้วยมือถือ</p>
+</div>
+</section>
+</main>
 <footer>
-<p>เดโมอ่านเฉพาะ CSV ตัวอย่างที่ฝังในหน้านี้ ผลคำนวณและข้อความตัวอย่างอยู่ในเบราว์เซอร์ ไม่มีการส่งข้อความไปยัง LINE</p>
-<nav aria-label="กลับไปเลือกบริการ">
-<a href="/#work-demo">กลับไปหน้าบริการ</a>
-<a href="/pricing/#sales-dashboard-line-v1-name">ดูแพ็กเกจแดชบอร์ด</a>
+<p>หน้านี้อ่านเฉพาะไฟล์ CSV ตัวอย่างที่เตรียมไว้</p>
+<nav aria-label="ตัวอย่างอื่น">
+<a href="/demos/chat/">ลองคุยกับแชตบอท</a>
+<a href="/demos/booking/">ลองจองคิว</a>
 </nav>
 </footer>
-</main>
 <script>
 'use strict';
 const posCsv=['receipt,date,amount_thb,state','POS-01,2026-11-28,1350,paid','POS-02,2026-11-28,980,paid','POS-03,2026-11-29,1700,paid','POS-04,2026-11-29,200,refunded','POS-05,2026-11-30,1960,paid','POS-06,2026-11-30,600,cancelled'].join('\n');
@@ -194,6 +231,8 @@ $('copy').addEventListener('click',async()=>{
  }
 });
 render();
+// On a phone the button opens the chat with the first message typed, as on the rest of the site (lib/channels.ts).
+if(/iPhone|iPod|Android.*Mobile/.test(navigator.userAgent)) $('call').href='https://line.me/R/oaMessage/%40683skcww/?'+encodeURIComponent('อยากนัดคุยฟรี 20 นาที งานที่อยากให้ช่วยคือ ');
 </script>
 </body>
 </html>

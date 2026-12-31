@@ -1,5 +1,4 @@
-import { PublicHeader } from '@/components/public-header';
-import { SiteFooter } from '@/components/site-footer';
+import { SiteShell } from '@/components/site-shell';
 import { CONTACT_EMAIL, mailtoFor } from '@/lib/offers';
 import { pageMetadata } from '@/lib/site-config';
 
@@ -47,11 +46,9 @@ const sections: { title: string; items: string[] }[] = [
 
 export default function TermsPage() {
   return (
-    <div className="site-shell">
-      <PublicHeader />
+    <SiteShell>
       <main id="main-content" className="public-page terms-page">
         <section className="detail-hero" aria-labelledby="terms-title">
-          <p className="eyebrow">TERMS · REFUNDS</p>
           <h1 id="terms-title">เงื่อนไขการให้บริการและการคืนเงิน</h1>
           <p className="lede">ใช้กับทุกบริการที่ชำระผ่านหน้า <a href="/pricing/">ราคาและการชำระเงิน</a> · ปรับปรุงล่าสุด 28 พฤศจิกายน 2569</p>
         </section>
@@ -65,8 +62,7 @@ export default function TermsPage() {
           <h2>ติดต่อ</h2>
           <p>คำถาม การยกเลิก และการขอคืนเงิน: <a href={mailtoFor('ยกเลิก / ขอคืนเงิน')}>{CONTACT_EMAIL}</a> · นโยบายความเป็นส่วนตัว: <a href="/privacy">ความเป็นส่วนตัว</a></p>
         </section>
-        <SiteFooter label="terms" />
       </main>
-    </div>
+    </SiteShell>
   );
 }
