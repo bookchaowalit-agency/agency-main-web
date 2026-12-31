@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Kinetik Test",
+    "slug": "kinetik-mobile",
+    "scheme": "kinetik",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.bookchaowalit.kinetik" },
+    "android": {
+      "package": "com.bookchaowalit.kinetik",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": { "backgroundColor": "#1d1d1f", "foregroundImage": "./assets/adaptive-icon.png" }
+    },
+    "extra": { "testBuild": true }
+  }
+}

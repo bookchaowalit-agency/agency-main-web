@@ -1,0 +1,30 @@
+# Reviewed OSV-Scanner exceptions. Each entry needs a reason and an expiry.
+# All of these are build or test tooling: none of it is imported by App.tsx or src/, so none of it is
+# in the app bundle on the phone. Patterns come from this repository's own config, never from users.
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+ignoreUntil = 2027-01-07T00:00:00Z
+reason = """glob AbortSignal cancellation bypass (fixed in 13.0.7 / 14.0.2). Here glob@10.5.0 comes from \
+jest-runner (jest 30, via jest-expo 58), test-time only. Forcing glob 14 into jest-runner is a major-version \
+jump the jest line does not support. Re-check when jest or jest-expo moves to glob 14."""
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+ignoreUntil = 2027-01-07T00:00:00Z
+reason = """glob ignore patterns lack braceExpandMax (fixed in 14.0.6). glob@13.0.7 is pulled in by jest 30, \
+test-time only, on this repository's own patterns. Re-check when jest moves to glob 14."""
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-01-07T00:00:00Z
+reason = """minimatch.escape() output mismatch (fixed in 11.0.8). minimatch@9.0.9 (jest-runner glob) and \
+minimatch@10.2.6 (jest, and expo -> @expo/fingerprint, which hashes the native project at build time) never \
+see user input and are not in the app bundle. Re-check when jest and @expo/fingerprint move to minimatch 11."""
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-01-07T00:00:00Z
+reason = """minimatch <11.0.1 globparts amplification DoS. Same packages as GHSA-c859-jr93-m5j4: jest test \
+tooling and @expo/fingerprint at build time, on patterns from this repository, not in the app bundle. \
+Re-check when jest and @expo/fingerprint move to minimatch 11."""

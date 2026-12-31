@@ -130,6 +130,8 @@ describe('taking an order', () => {
   it('does not take "not yet" for a yes, and starts over on a change', () => {
     const before = ['เอาเสื้อยืดดำ M 1 ตัว', 'แค่นี้', 'ใช้ที่อยู่ตัวอย่าง'];
     expect(talk(...before, 'ยังไม่ยืนยัน').at(-1)).toMatchObject({ ordered: undefined, handedOver: false, state: { step: 'confirm' } });
+    for (const asked of ['ต้องกดยืนยันหรือเปล่า', 'ยืนยันยังไง']) expect(talk(...before, asked).at(-1), asked).toMatchObject({ ordered: undefined, state: { step: 'confirm', orders: [] } });
+    expect(talk(...before, 'ยืนยันค่ะ').at(-1)?.ordered).toBeDefined();
     expect(talk(...before, 'เปลี่ยนเป็นสีขาวได้ไหม').at(-1)?.state).toMatchObject({ step: 'choosing', cart: [] });
     expect(talk(...before, 'ยกเลิก').at(-1)?.state).toMatchObject({ step: 'idle', cart: [], orders: [] });
   });

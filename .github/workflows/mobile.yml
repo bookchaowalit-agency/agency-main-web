@@ -1,0 +1,113 @@
+name: Mobile
+
+on:
+  push:
+    branches: [main]
+    paths: [mobile/**, public/offers.json, lib/offers.ts, lib/channels.ts, .github/workflows/mobile.yml]
+  pull_request:
+    branches: [main]
+    paths: [mobile/**, public/offers.json, lib/offers.ts, lib/channels.ts, .github/workflows/mobile.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/ci-node.yml@3c5e72882cb0f65269df2903d38c891004f2cdd9 # v1.6.11
+    with:
+      working-directory: mobile
+      node-version: "24"
+      require-tests: true
+
+  # iOS needs macOS and Xcode, so it is built and tried on a GitHub Mac, not on the owner's. Android runs on
+  # the Linux build machine: mobile/scripts/android-test.sh.
+  ios-build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios
+
+      - name: Build for the simulator
+        run: |
+          workspace=$(ls -d ios/*.xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$(basename "$workspace" .xcworkspace)" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p artifacts/ios
+          ditto -c -k --keepParent ios/build/Build/Products/Release-iphonesimulator/*.app artifacts/ios/kinetik-test-simulator.zip
+
+      - name: Keep the app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kinetik-ios-app
+          path: mobile/artifacts/ios
+          if-no-files-found: error
+          retention-days: 14
+
+  # Apart from the build, so a slow simulator can be run again without building the app again.
+  ios-try:
+    needs: ios-build
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      MAESTRO_VERSION: cli-2.14.0
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      # The first start of the test driver on a fresh hosted Mac takes longer than Maestro's own limit.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "900000"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kinetik-ios-app
+          path: app
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+
+      - name: Start the app on an iPhone simulator
+        run: |
+          mkdir -p screens
+          ditto -x -k app/kinetik-test-simulator.zip app
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$udid" -b > /dev/null
+          xcrun simctl install "$udid" app/*.app
+          xcrun simctl launch "$udid" com.bookchaowalit.kinetik
+          sleep 20
+          xcrun simctl io "$udid" screenshot screens/0-launch.png
+
+      - name: Run the smoke flow
+        run: |
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$UDID" test --test-output-dir screens mobile/.maestro/smoke.yaml
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kinetik-ios-screens
+          path: screens
+          retention-days: 14

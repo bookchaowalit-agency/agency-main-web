@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Files copied verbatim into new agency sites; they import site-only modules (@/lib/site, @/lib/pseo)
     // and are linted in each generated repo.
     "templates/**",
+    // Its own package, linted with Biome (.github/workflows/mobile.yml).
+    "mobile/**",
   ]),
 ]);
 

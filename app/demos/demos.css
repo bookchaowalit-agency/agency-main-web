@@ -129,7 +129,7 @@
 .shop-live dt { color: var(--on-dark-muted); font-size: 14px; }
 .shop-live dd { min-height: 1.6em; margin: 0; font-weight: 600; }
 .shop-list { margin: 8px 0 0; padding: 0; list-style: none; }
-.shop-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 0; border-top: 1px solid #3f3e3a; line-height: 1.55; }
+.shop-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 0; border-top: 1px solid #3f3e3a; line-height: 1.6; }
 .shop-row:first-child { border-top: 0; }
 .shop-row p { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .shop-row strong { font-size: 17px; }
