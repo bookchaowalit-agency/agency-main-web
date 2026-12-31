@@ -183,3 +183,5 @@
   .k .fd .fd-dots button::after{inset:19px}
   .k .fd .fd-dots button[aria-current="true"]::after{inset:17px}
 }
+/* The narrowest phones: the number sits above the text, not beside it. */
+@media (max-width:350px){.k .step{grid-template-columns:minmax(0,1fr);gap:10px}}

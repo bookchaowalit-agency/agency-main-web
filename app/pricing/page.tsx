@@ -63,7 +63,7 @@ export default function PricingPage() {
         </section>
 
         <section className="pricing-section" aria-labelledby="build-title">
-          <div className="section-heading"><h2 id="build-title">งานระบบสำหรับธุรกิจ</h2><p>มัดจำคือครึ่งหนึ่งของราคาเริ่มต้น ราคาสุดท้ายอยู่ในใบเสนอราคาก่อนเริ่มงานเสมอ หลังส่งมอบเลือกสมัครดูแลระบบได้ {formatThb(careThb)} ต่อเดือนทุกงานในกลุ่มนี้ ไม่บังคับ</p></div>
+          <div className="section-heading"><h2 id="build-title">งานระบบสำหรับธุรกิจ</h2><p>มัดจำคือครึ่งหนึ่งของราคาเริ่มต้น ลิงก์มัดจำใช้กับงานใหญ่เท่านั้น <a href="#job-size-title">ดูว่างานเล็กหรือใหญ่</a> ราคาสุดท้ายอยู่ในใบเสนอราคาก่อนเริ่มงานเสมอ หลังส่งมอบเลือกสมัครดูแลระบบได้ {formatThb(careThb)} ต่อเดือนทุกงานในกลุ่มนี้ ไม่บังคับ</p></div>
           <div className="pricing-grid">
             {buildOffers.map((offer) => (
               <article className="price-card" key={offer.id} aria-labelledby={`${offer.id}-name`}>
@@ -73,7 +73,7 @@ export default function PricingPage() {
                 <p className="price-range">สูงสุดราว {formatThb(offer.toThb)} ตามขอบเขต</p>
                 <div className="price-actions"><BookCallLink />{demos[offer.id] && <a className="text-link" href={demos[offer.id][0]}>{demos[offer.id][1]}</a>}</div>
                 <div className="price-later">
-                  <p>ได้ใบเสนอราคาแล้ว: <a href={offer.depositUrl} rel="noopener">ชำระมัดจำ {formatThb(offer.depositThb)}</a></p>
+                  <p>ได้ใบเสนอราคางานใหญ่แล้ว: <a href={offer.depositUrl} rel="noopener">ชำระมัดจำ {formatThb(offer.depositThb)}</a></p>
                   <p>ส่งมอบงานแล้ว: <a href={offer.maintenanceUrl} rel="noopener">สมัครดูแลรายเดือน</a></p>
                 </div>
               </article>
@@ -107,7 +107,7 @@ export default function PricingPage() {
           <ol className="pseo-steps">
             {steps.map((step, index) => <li key={step}><span>{index + 1}</span><p>{step}</p></li>)}
           </ol>
-          <p className="pricing-note">การชำระเงินทำบนหน้าของ Stripe เว็บไซต์นี้ไม่เก็บข้อมูลบัตร ยอดที่จ่ายเท่ากับราคาที่แสดงข้างลิงก์ ไม่มีค่าธรรมเนียมเพิ่ม ดู <Link href="/terms">เงื่อนไขการให้บริการและการคืนเงิน</Link> ก่อนชำระ</p>
+          <p className="pricing-note">การชำระเงินทำบนหน้าของ Stripe เว็บไซต์นี้ไม่เก็บข้อมูลบัตร ยอดที่จ่ายเท่ากับราคาที่แสดงบนหน้านี้ ไม่มีค่าธรรมเนียมเพิ่ม ดู <Link href="/terms">เงื่อนไขการให้บริการและการคืนเงิน</Link> ก่อนชำระ</p>
         </section>
       </main>
     </SiteShell>
