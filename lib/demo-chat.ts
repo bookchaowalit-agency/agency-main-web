@@ -102,10 +102,20 @@ const colourWords: readonly (readonly [string, RegExp])[] = [
   ['ครีม', /ครีม|cream/],
 ];
 const colourNotSold = /แดง|ชมพู|ฟ้า|น้ำเงิน|เขียว|เหลือง|ม่วง|เทา|น้ำตาล|เบจ/;
-const numberWords: Readonly<Record<string, number>> = { หนึ่ง: 1, สอง: 2, สาม: 3, สี่: 4, ห้า: 5 };
+const numberWords: Readonly<Record<string, number>> = { หนึ่ง: 1, สอง: 2, สาม: 3, สี่: 4, ห้า: 5, หก: 6, เจ็ด: 7, แปด: 8, เก้า: 9 };
 const units = '(?:ตัว|ใบ|ชิ้น|อัน)';
+// A run of digits is taken whole: splitting it would make a long one very slow to read.
+const numberPart = `(?:\\d+(?!\\d)|นึง|ยี่|สิบ|เอ็ด|ร้อย|พัน|หมื่น|แสน|ล้าน|ครึ่ง|${Object.keys(numberWords).join('|')})`;
+const orTo = '(?:-|–|~|/|\\+|x|\\.|,|ถึง|หรือ)';
+/** Every number word in a row, so that "สองสาม" is seen whole and not as its last word. */
+const amount = `${numberPart}(?:(?:\\s*${units}?\\s*${orTo})?\\s*${numberPart})*`;
+/** A minus written against the number ("-2"). A dash used as a separator has no space before it, or has one after it. */
+const minus = '(?:^| )[-−–]';
+const counted = `(${minus})?(${amount})\\s*(${units}|โหล)(\\s*${orTo}\\s*${numberPart})?`;
+const single = `${units}\\s*(?:เดียว|หนึ่ง|นึง)(?!\\s*${orTo}?\\s*${numberPart})`;
 
-export type Details = Draft & { colourNotSold?: string; sizeNotSold?: string; several: boolean };
+/** `qtyUnclear`: a number was given, but not one to be sure of ("สองสามตัว", "1-2 ตัว", "สิบตัว", "1 โหล"). */
+export type Details = Draft & { qtyUnclear: boolean; colourNotSold?: string; sizeNotSold?: string; several: boolean };
 
 /** Product, colour, size and number named in the text. `several` = more than one of a kind, so nothing is assumed. */
 export function readDetails(t: string): Details {
@@ -113,18 +123,18 @@ export function readDetails(t: string): Details {
   const colours = colourWords.filter(([, words]) => words.test(t)).map(([name]) => name);
   // No lookbehind: older Safari versions stop the whole script on it.
   const sizes = [...new Set([...t.matchAll(/(?:^|[^a-z0-9'’])(xxxl|xxl|[2-5]xl|xs|xl|s|m|l)(?![a-z])/g)].map((m) => m[1].toUpperCase()))];
-  const counts = [...t.matchAll(new RegExp(`(\\d+)\\s*${units}`, 'g'))].map((m) => Number(m[1]));
-  for (const [word, value] of Object.entries(numberWords)) if (new RegExp(`${word}\\s*${units}`).test(t)) counts.push(value);
-  if (new RegExp(`${units}\\s*(?:เดียว|หนึ่ง|นึง)`).test(t)) counts.push(1);
-  // "ten", "a dozen", "1-2" and "1.5" are not numbers to guess from.
-  const unclear = /สิบ|ร้อย|โหล|\d\s*(?:-|–|ถึง|\.|,|หรือ)\s*\d/.test(t);
+  // "ten", "a dozen", "two or three", "1-2" and "1.5" are not numbers to guess from.
+  const counts = [...t.matchAll(new RegExp(counted, 'g'))].map(([, negative, number, unit, more]) => (negative || unit === 'โหล' || more ? 0 : numberWords[number] ?? (/^\d+$/.test(number) ? Number(number) : 0)));
+  if (new RegExp(single).test(t)) counts.push(1);
+  const qtyUnclear = counts.includes(0);
   const size = sizes[0];
   const known = size && ['S', 'M', 'L', 'XL'].includes(size);
   return {
     product: named[0]?.id,
     colour: colours[0],
     size: known ? size : undefined,
-    qty: unclear ? undefined : counts[0],
+    qty: qtyUnclear ? undefined : counts[0],
+    qtyUnclear,
     colourNotSold: colourNotSold.exec(t)?.[0],
     sizeNotSold: size && !known ? size : undefined,
     several: named.length > 1 || colours.length > 1 || sizes.length > 1 || counts.length > 1,
@@ -139,7 +149,7 @@ export function unknownPart(t: string) {
   return rest
     .replace(new RegExp(colourNotSold.source, 'g'), ' ')
     .replace(/(^|[^a-z0-9])(?:size|xxxl|xxl|[2-5]xl|xs|xl|s|m|l)(?![a-z])/g, '$1 ')
-    .replace(new RegExp(`(?:\\d+|หนึ่ง|สอง|สาม|สี่|ห้า)\\s*${units}|${units}\\s*(?:เดียว|หนึ่ง|นึง)`, 'g'), ' ')
+    .replace(new RegExp(`${counted}|${single}`, 'g'), ' ')
     .replace(/สวัสดี|ครับผม|ครับ|คับ|ค่ะ|คะ|ค่า|จ้า|จ้ะ|จ๊ะ|นะ|หน่อย|ไหม|มั้ย|มัย|ด้วย/g, ' ')
     .replace(/อยากได้|อยาก|สนใจ|สั่งซื้อ|สั่ง|ซื้อ|เลือก|เพิ่ม|เปลี่ยนเป็น|เอา|ของ|ขอ|รับ|อีก|ดีกว่า|ละกัน|แล้วกัน|ไซซ์|ไซส์|ไซ้|ไซ|ขนาด|สินค้า|หรือเปล่า|รึเปล่า|เปล่า/g, ' ')
     .replace(/เลย|เป็น|แบบ|และ|กับ|เสื้อ|สี|มี|ดู|ตัว|ใบ|แล้ว|ก็|ที่|นี้/g, ' ')
@@ -308,6 +318,10 @@ function fillDraft(draft: Draft, d: Details): { draft: Draft; notes: string[]; t
   if (d.colour) next.colour = d.colour;
   if (d.size) next.size = d.size;
   if (d.qty) next.qty = d.qty;
+  if (d.qtyUnclear) {
+    next.qty = undefined;
+    notes.push('ขอจำนวนที่แน่นอนเป็นตัวเลขนะคะ จะได้ไม่จดผิด');
+  }
   if (d.colourNotSold) notes.push(`สี${d.colourNotSold}ไม่มีค่ะ`);
   if (d.sizeNotSold) notes.push(`ไซซ์ ${d.sizeNotSold} ไม่มีค่ะ`);
   const item = next.product && productOf(next.product);
@@ -335,8 +349,14 @@ function fillDraft(draft: Draft, d: Details): { draft: Draft; notes: string[]; t
 /* ---------- One turn of the chat ---------- */
 
 export function reply(before: ChatState, message: string): Reply {
-  const t = clean(message);
+  let t = clean(message);
+  if (before.step === 'choosing' && nextQuestion(before.draft)?.say.text.startsWith('รับกี่')) {
+    // Asked "how many": a number needs no unit.
+    const only = new RegExp(`^(?:เอา|ขอ|รับ)?\\s*((?:${minus})?${amount})\\s*(?:ค่ะ|ครับ|คับ|จ้า|นะคะ)?$`).exec(t);
+    if (only) t = `${only[1]} ตัว`;
+  }
   const d = readDetails(t);
+  const hasQty = Boolean(d.qty || d.qtyUnclear);
   let state: ChatState = { ...before, asked: questions.includes(message) ? [...before.asked, message] : before.asked };
   const say: Say[] = [];
   let ordered: Order | undefined;
@@ -379,7 +399,7 @@ export function reply(before: ChatState, message: string): Reply {
   if (!t) return finish();
 
   const ordering = state.step !== 'idle';
-  const named = Boolean(d.product || d.colour || d.size || d.qty || d.colourNotSold || d.sizeNotSold);
+  const named = Boolean(d.product || d.colour || d.size || hasQty || d.colourNotSold || d.sizeNotSold);
 
   // 1. Things only a person may answer come first, whatever else the message says.
   if (askPerson.test(t)) {
@@ -433,26 +453,22 @@ export function reply(before: ChatState, message: string): Reply {
       return finish();
     }
   }
-  if (state.step === 'choosing' && !state.draft.qty && nextQuestion(state.draft)?.say.text.startsWith('รับกี่')) {
-    const only = /^(?:เอา|ขอ|รับ)?\s*(\d{1,3})\s*(?:ค่ะ|ครับ|คับ|จ้า|นะคะ)?$/.exec(t);
-    if (only && Number(only[1]) > 0) d.qty = Number(only[1]);
-  }
 
   // 3. Questions with an answer from the shop; two in one message get two answers.
   let matched = answers.filter((item) => item.match(t));
   if (matched.some((item) => item.id === 'exchange')) matched = matched.filter((item) => item.id !== 'size' && item.id !== 'colour');
   // "How much" on its own means the price, unless it belongs to the delivery fee or a measurement.
   if (!matched.length && /เท่าไ|how much/.test(t)) matched.push(answers.find((item) => item.id === 'price')!);
-  const plainOrder = wantsToBuy(t) && (d.product || d.qty || d.colour);
+  const plainOrder = wantsToBuy(t) && (d.product || hasQty || d.colour);
   const isQuestion = matched.length > 0 && (questionMark.test(t) || !(named && (ordering || plainOrder)));
-  const asksStock = !d.several && d.size && (d.colour || d.product) && !(ordering && state.step === 'choosing' && !questionMark.test(t)) && !wantsToBuy(t) && !d.qty;
+  const asksStock = !d.several && d.size && (d.colour || d.product) && !(ordering && state.step === 'choosing' && !questionMark.test(t)) && !wantsToBuy(t) && !hasQty;
   if (asksStock && (questionMark.test(t) || !ordering) && matched.every((item) => ['size', 'colour', 'stock'].includes(item.id)) && unknownPart(t).length <= 3) {
     say.push(...availability(d));
     return finish();
   }
   if (isQuestion) {
     for (const item of matched.slice(0, 2)) say.push(...item.say(t, d));
-    if (plainOrder && d.qty) addDetails(ordering ? state.draft : {});
+    if (plainOrder && hasQty) addDetails(ordering ? state.draft : {});
     return finish();
   }
 
@@ -463,8 +479,8 @@ export function reply(before: ChatState, message: string): Reply {
 
   // 4. Ordering: "เอาสีดำ 1 ตัว", or a colour, size or number while an item is being chosen.
   // "เอาตัวนี้", or a colour with no product, means the product just talked about.
-  if (!ordering && !d.product && !d.several && state.last && (/(?:ตัว|ใบ|อัน|แบบ)นี้/.test(t) || (d.colour ? productOf(state.last).colours.includes(d.colour) : d.size || d.qty))) d.product = state.last;
-  if (wantsToBuy(t) || (d.qty && unknownPart(t).length <= 3) || (d.qty && (d.product || d.colour || d.size)) || (ordering && named && state.step !== 'address') || (state.step === 'choosing' && d.qty)) {
+  if (!ordering && !d.product && !d.several && state.last && (/(?:ตัว|ใบ|อัน|แบบ)นี้/.test(t) || (d.colour ? productOf(state.last).colours.includes(d.colour) : d.size || hasQty))) d.product = state.last;
+  if (wantsToBuy(t) || (hasQty && unknownPart(t).length <= 3) || (hasQty && (d.product || d.colour || d.size)) || (ordering && named && state.step !== 'address') || (state.step === 'choosing' && hasQty)) {
     if (!named && unknownPart(t).length > 3 && !/ยังไง|อย่างไร/.test(t)) cannot();
     else addDetails(state.step === 'choosing' ? state.draft : {});
     return finish();
