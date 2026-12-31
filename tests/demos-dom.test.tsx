@@ -143,9 +143,14 @@ describe('booking demo', () => {
     expect(time(host, '11:00 น. จองแล้ว')?.disabled).toBe(true);
     await act(async () => time(host, '12:00 น.')!.click());
     await press(host, 'จอง ส. 26 เวลา 12:00 น.', 'เลื่อนนัด');
+    // Until the new time is confirmed the shop keeps the old one.
+    const queue = () => [...shop.querySelectorAll('.is-new')].map((item) => item.textContent?.slice(0, 5));
+    expect(queue()).toEqual(['11:00', '12:00']);
     await act(async () => time(host, '12:30 น.')!.click());
+    expect(queue()).toEqual(['11:00', '12:00']);
+    expect(shop.querySelector('.is-picked')?.textContent).toContain('12:30');
     await press(host, 'เลื่อนเป็น ส. 26 เวลา 12:30 น.');
-    expect([...shop.querySelectorAll('.is-new')].map((item) => item.textContent?.slice(0, 5))).toEqual(['11:00', '12:30']);
+    expect(queue()).toEqual(['11:00', '12:30']);
     await press(host, 'ยกเลิกนัด');
     expect(shop.querySelectorAll('.is-new')).toHaveLength(1);
     await press(host, 'เริ่มใหม่');

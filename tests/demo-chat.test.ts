@@ -31,6 +31,39 @@ describe('reading a message', () => {
     expect(readDetails(clean('มีสีแดงไซซ์ XXL ไหม'))).toMatchObject({ colourNotSold: 'แดง', sizeNotSold: 'XXL', size: undefined });
   });
 
+  it.each([
+    'สองสามตัว', 'สี่ห้าตัว', 'สองหรือสามตัว', 'สองถึงสามตัว', '2 ตัวหรือ 3 ตัว', '2 ตัวหรือ 3', '1/2 ตัว', '2 3 ตัว', 'ยี่ห้าตัว', 'สองพันห้าตัว', 'ยี่สิบตัว', '1.5 ตัว', '1 โหล', '0 ตัว',
+  ])('asks back instead of picking a number from "%s"', (amount) => {
+    expect(readDetails(clean(`เสื้อยืด ${amount}`))).toMatchObject({ qty: undefined, qtyUnclear: true, several: false });
+    for (const got of [ask(`เอาเสื้อยืดดำ M ${amount}`), talk('สั่งของ', 'เสื้อยืดคอกลม', 'สีดำ', 'ไซซ์ M', amount).at(-1)!]) {
+      expect(got.state).toMatchObject({ step: 'choosing', cart: [], draft: { product: 'tee', colour: 'ดำ', size: 'M', qty: undefined } });
+      expect(got.say.at(-1)?.text).toBe('รับกี่ตัวดีคะ');
+      expect(got.handedOver).toBe(false);
+    }
+  });
+
+  it('asks back for a bare unclear number, and drops the number it had before', () => {
+    for (const amount of ['สองสาม', '2-3', 'สิบค่ะ']) {
+      const got = talk('เอาเสื้อยืดดำ M', amount).at(-1)!;
+      expect(got.say.at(-1)?.text, amount).toBe('รับกี่ตัวดีคะ');
+      expect(got.handedOver, amount).toBe(false);
+    }
+    expect(talk('เอาเสื้อยืด 2 ตัว', 'เอาสองสามตัว').at(-1)?.state.draft.qty).toBeUndefined();
+  });
+
+  it('reads a very long row of digits without hanging', () => {
+    const before = performance.now();
+    ask(`เอาเสื้อยืด ${'1'.repeat(180)}`);
+    expect(performance.now() - before).toBeLessThan(1000);
+  });
+
+  it('still reads one clear number', () => {
+    for (const [text, qty] of [['2 ตัว', 2], ['12ตัว', 12], ['ห้าตัว', 5], ['ตัวเดียว', 1], ['ตัวหนึ่ง', 1], ['๓ ตัว', 3], ['ไซซ์ 2xl 3 ตัว', 3]] as const) {
+      expect(readDetails(clean(`เสื้อยืด ${text}`)), text).toMatchObject({ qty, qtyUnclear: false });
+    }
+    for (const text of ['3', 'สอง', 'เอา 1 ค่ะ']) expect(talk('เอาเสื้อยืดดำ M', text).at(-1)?.state.step, text).toBe('more');
+  });
+
   it('tells understood words from the rest', () => {
     expect(unknownPart(clean('ขอเสื้อยืดสีดำ ไซซ์ M 2 ตัวค่ะ'))).toBe('');
     expect(unknownPart(clean('เสื้อยืดสีดำใส่ไปงานศพ')).length).toBeGreaterThan(3);

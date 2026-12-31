@@ -43,7 +43,7 @@ export function BookingDemo({ children }: Readonly<{ children: ReactNode }>) {
     heading.current?.focus({ preventScroll: true });
   }, [screen]);
 
-  // While moving a booking its old time counts as free.
+  // While moving a booking its old time counts as free to pick; the shop keeps it until the new time is confirmed.
   const others = moving && mine ? bookings.filter((item) => item.no !== mine.no) : bookings;
   const slots = service ? slotsFor(service, day, others) : [];
 
@@ -173,7 +173,7 @@ export function BookingDemo({ children }: Readonly<{ children: ReactNode }>) {
         </div>
       </section>
 
-      <DayView day={day} label={viewDay?.full} bookings={others} picked={picked} />
+      <DayView day={day} label={viewDay?.full} bookings={bookings} picked={picked} />
     </div>
   );
 }
