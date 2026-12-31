@@ -402,7 +402,7 @@ export function reply(before: ChatState, message: string): Reply {
     say.push({ text: 'ได้ค่ะ เริ่มจดใหม่นะคะ' });
     return finish();
   }
-  if (state.step === 'confirm' && /ยืนยัน|ตกลง|ถูกต้อง|โอเค|^ok|^ใช่/.test(t) && !/ไม่|ยัง(?!ไง)|รอ/.test(t)) {
+  if (state.step === 'confirm' && /ยืนยัน|ตกลง|ถูกต้อง|โอเค|^ok|^ใช่/.test(t) && !/ไม่|ยัง(?!ไง)|รอ/.test(t) && !questionMark.test(t)) {
     ordered = orderSummary(state.cart, `A-${state.nextNo}`);
     state = { ...state, step: 'idle', cart: [], draft: {}, orders: [...state.orders, ordered], nextNo: state.nextNo + 1 };
     say.push({ text: `รับออเดอร์ ${ordered.no} แล้วค่ะ ยอด ${baht(ordered.total)} ร้านจะส่งเลขพร้อมเพย์ให้ในแชตนี้นะคะ ขอบคุณค่ะ` });

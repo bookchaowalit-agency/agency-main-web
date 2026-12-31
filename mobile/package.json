@@ -42,6 +42,14 @@
     "testTimeout": 20000
   },
   "overrides": {
-    "parse5": "^8.1.1"
+    "parse5": "^8.1.1",
+    "jest": {
+      "glob": "^15.0.5"
+    },
+    "jest-expo": {
+      "test-exclude@^7": {
+        "glob": "^15.0.5"
+      }
+    }
   }
 }

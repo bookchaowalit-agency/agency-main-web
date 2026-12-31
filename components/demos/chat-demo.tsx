@@ -105,6 +105,7 @@ export function ChatDemo({ children }: Readonly<{ children: ReactNode }>) {
               aria-label="พิมพ์ถามร้าน"
               placeholder="เช่น เอาเสื้อยืดดำ M 2 ตัว"
               autoComplete="off"
+              spellCheck={false}
               enterKeyHint="send"
               maxLength={200}
               value={text}
