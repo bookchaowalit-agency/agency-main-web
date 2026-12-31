@@ -5,5 +5,12 @@
       "source": "/ar/(.*)\\.usdz",
       "headers": [{ "key": "Content-Type", "value": "model/vnd.usdz+zip" }]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "preview/**": true
+    }
+  }
 }
