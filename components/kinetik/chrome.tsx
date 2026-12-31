@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from '@/lib/offers';
 
 // The one Kinetik header and footer, on the home page and (through components/site-shell.tsx) on every other page.
 // Styles: .site-header and .site-footer in app/globals.css. Standalone brand: no links to other agency brands or
-// personal sites.
+// personal sites here; the home page has its own short list of them in its last section.
 
 export function KinetikMark({ size = 34 }: Readonly<{ size?: number }>) {
   return (

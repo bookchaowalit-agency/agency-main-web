@@ -9,10 +9,10 @@ and what it must not claim: `PRODUCT.md`.
 ### AC-01 Home page
 
 - **Given / when:** A visitor opens `/`.
-- **Then:** The page says what Kinetik builds, links prices, services, terms and privacy, and offers a free 20-minute call. It has no form and links no other agency brand or personal site.
+- **Then:** The page says what Kinetik builds, links prices, services, terms and privacy, and offers a free 20-minute call. It has no form. Its last section links the intake of Technology, Talent and Real Estate, and the maker's own site once; it lists no other specialist line.
 - **Checked by:**
   - `tests/pages.test.tsx`: "home is the Kinetik brand page: no form, links pricing, its services, terms and privacy"
-  - `tests/pages.test.tsx`: "home stays a standalone brand: no other agency brands, hub or personal-site links"
+  - `tests/pages.test.tsx`: "home links only the verticals with an open intake and, once, the site of its maker: no closed vertical, no hub"
   - `tests/about.test.tsx`: "home, pricing and about offer the free 20-minute call"
 
 ### AC-02 Prices

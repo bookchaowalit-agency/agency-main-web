@@ -158,6 +158,9 @@
 .k .who-lead{font-size:clamp(19px,1.9cqi,24px);line-height:1.6}
 .k .who-copy ul{display:grid;gap:12px;padding:0;list-style:none;color:#3f3e3a}
 .k .who-copy li{padding-top:12px;border-top:1px solid #d0ccc2}
+.k .more-list{width:100%}
+.k .more-links{display:flex;flex-wrap:wrap;gap:0 24px}
+.k .more-links a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
 @container (max-width:720px){.k .who{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:600px){
   .k .hero{padding-top:20px}

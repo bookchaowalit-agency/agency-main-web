@@ -6,7 +6,9 @@ import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
 import { MotionToggle } from '@/components/kinetik/motion-toggle';
 import { PointerParallax } from '@/components/pointer-parallax';
 import { CONTACT_EMAIL, buildOffers, formatThb } from '@/lib/offers';
-import { makerIntro, makerWaysShort } from '@/lib/maker';
+import { agencies } from '@/lib/agency-portfolio';
+import { intakeLinks } from '@/lib/intake';
+import { MAKER_SITE_URL, makerIntro, makerWaysShort } from '@/lib/maker';
 import { Bot, Headset, MessageCircle, Receipt, Reply, ShoppingCart, Users, Zap } from '@lucide/icons';
 import { siLine } from 'simple-icons';
 import { FlowDiagram, type FlowSpec } from '@bookchaowalit/ui-flow-diagram';
@@ -93,6 +95,9 @@ const steps = [
 ] as const;
 
 const careThb = buildOffers[0].maintenanceThb;
+
+// Only the verticals that take a brief today (lib/intake.ts); the other ones are not listed on the home page.
+const openAgencies = agencies.filter(({ slug }) => intakeLinks(slug).length > 0);
 
 const shortNames: Record<string, string> = {
   'line-chatbot-sme-v1': 'แชตบอท LINE OA',
@@ -257,6 +262,22 @@ export default function HomePage() {
               </svg>
               <span>→</span>
             </div>
+          </div>
+        </section>
+
+        {/* Home page only: the shared footer carries no links to other sites (docs/pseo-indexing-and-links-plan.md). */}
+        <section id="more" className="wrap sec sec-work who" aria-labelledby="more-title">
+          <h2 id="more-title">ส่งโจทย์<br />สายงานอื่น</h2>
+          <div className="who-copy">
+            <ul className="more-list">
+              {openAgencies.map(({ slug, name }) => (
+                <li key={slug}>
+                  <strong>{name}</strong>
+                  <div className="more-links">{intakeLinks(slug).map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}</div>
+                </li>
+              ))}
+            </ul>
+            <a href={MAKER_SITE_URL} className="btn btn-line">เว็บของบุ๊ค คนทำ Kinetik</a>
           </div>
         </section>
       </main>
