@@ -16,3 +16,5 @@ Do not commit, push, deploy, buy domains, or add inquiry collection without
 explicit owner approval and the readiness gates in the source business docs.
 Approved on 2026-12-25: links out to the intake forms of Technology, Talent and Real
 Estate (`lib/intake.ts`). Every other vertical stays closed, and no form or data lives here.
+Approved on 2027-01-02: two small links at the end of a page, and no others: the home page to `/agencies/`, and
+`/agencies/` to https://bookchaowalit.com/. The shared header and footer carry neither.

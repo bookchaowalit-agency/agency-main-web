@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { kinetikSceneMarkup } from '@/components/kinetik/scene-markup';
 import { BookCallLink, BookCallNote } from '@/components/book-call';
 import { KinetikFooter, KinetikHeader } from '@/components/kinetik/chrome';
@@ -259,6 +260,9 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Small on purpose: the one link from this page to the agency directory. */}
+        <p className="wrap end-link"><Link href="/agencies">ดูพอร์ตเอเจนซีทั้ง 14 สาขา</Link></p>
       </main>
       <KinetikFooter />
     </div>

@@ -1,6 +1,8 @@
+import { agencies, statusCopy } from "../lib/agency-portfolio";
 import { expect, open, ready, test } from "./fixtures";
 
-// The two journeys a visitor makes: from the prices to the contact step, and booking in the salon demo. The LINE
+// The journeys a visitor makes: from the prices to the contact step, booking in the salon demo, and from the home page
+// to the fourteen agencies. The LINE
 // chat is another company's page, so the test stops that request and looks at what would have been opened.
 
 test("a visitor finds a service and its price and reaches the contact step", async ({
@@ -82,4 +84,36 @@ test("booking demo: book a time, move it, cancel it; nothing is sent and a reloa
   await ready(page);
   await expect(mine).toHaveCount(0);
   expect(sent).toEqual([]);
+});
+
+test("the agency directory: reached by keyboard from home, list on the first screen, all fourteen pages open", async ({
+  page,
+}, testInfo) => {
+  if (testInfo.project.name === "phone") await page.setViewportSize({ width: 375, height: 844 });
+  await open(page);
+  const link = page.getByRole("link", { name: "ดูพอร์ตเอเจนซีทั้ง 14 สาขา", exact: true });
+  const focused = () => link.evaluate((element) => element === document.activeElement);
+  for (let i = 0; i < 80 && !(await focused()); i++) await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/agencies\/$/);
+  await ready(page);
+
+  const cards = page.locator("a.agency-card");
+  await expect(cards).toHaveCount(agencies.length);
+  await expect(page.getByRole("link", { name: "ดูรายชื่อทั้ง 14 สายงาน" })).toBeInViewport({ ratio: 1 });
+  // The name of the first agency, not only the edge of its card.
+  await expect(cards.first().getByRole("heading")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("link", { name: /^กลับพอร์ตหลัก/ })).toHaveAttribute("href", "https://bookchaowalit.com/");
+
+  for (const [i, agency] of agencies.entries()) {
+    await expect(cards.nth(i)).toContainText(statusCopy[agency.status].label);
+    await cards.nth(i).click();
+    await expect(page).toHaveURL(new RegExp(`/agencies/${agency.slug}/?$`));
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(agency.name);
+    await expect(page.locator(".detail-hero .eyebrow").first()).toHaveText(statusCopy[agency.status].label);
+    await page.getByRole("link", { name: "สายงานทั้งหมด", exact: true }).click();
+    await expect(page).toHaveURL(/\/agencies\/?$/);
+  }
 });
