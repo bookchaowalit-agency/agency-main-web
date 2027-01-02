@@ -172,6 +172,12 @@ a { color: inherit; }
 .site-links { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 14px; }
 .site-links a { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 44px; color: inherit; text-decoration: none; }
 .site-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+/* One small link under the last section: home to /agencies/, and /agencies/ to the main portfolio. */
+.end-link { color: var(--muted); font-size: 14px; }
+.k p.end-link { padding-top: 24px; }
+.agency-directory .end-link { margin-top: 32px; }
+.end-link a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 4px; }
+.end-link a:hover { color: var(--ink); }
 
 @media (max-width: 900px) {
   .agency-grid, .core-grid, .pseo-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -198,6 +204,14 @@ a { color: inherit; }
   .section-heading > p { text-align: left; }
   .agency-grid, .core-grid, .pseo-steps, .pseo-directory-grid, .pseo-related-grid, .pseo-directory-links { grid-template-columns: 1fr; }
   .agency-card { min-height: 0; }
+  /* Directory on a phone: the count becomes a short row, so the first agency shows on the first screen. */
+  .agency-directory .hero { gap: 20px; padding: 16px 0 0; }
+  .agency-directory .hero .actions { margin-top: 20px; }
+  .agency-directory .hero-aside { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 16px 20px; font-size: 15px; }
+  .agency-directory .hero-aside > strong { grid-row: span 2; margin-top: 0; font-size: 48px; }
+  .agency-directory .hero-aside > p:not(.eyebrow) { margin-top: 0; }
+  .agency-directory #verticals { padding-top: 32px; }
+  .agency-directory #verticals .section-heading { margin-bottom: 16px; }
   .pseo-steps li { min-height: 0; }
   .actions { align-items: stretch; flex-direction: column; }
   .actions .btn { width: 100%; }

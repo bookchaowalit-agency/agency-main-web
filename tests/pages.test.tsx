@@ -25,9 +25,12 @@ describe('portfolio pages', () => {
     expect(html).not.toMatch(/<form/);
   });
 
-  it('home stays a standalone brand: no other agency brands, hub or personal-site links', () => {
+  it('home stays a standalone brand: one small link to the agency directory, no other brand or personal-site links', () => {
     const html = renderToString(<HomePage />);
-    expect(html).not.toMatch(/Solo Empire|bookchaowalit\.com|href="\/agencies/);
+    expect(html).not.toMatch(/Solo Empire|bookchaowalit\.com/);
+    expect(html.match(/<a [^>]*href="\/agencies[^>]*>[^<]*<\/a>/g)).toEqual(['<a href="/agencies">ดูพอร์ตเอเจนซีทั้ง 14 สาขา</a>']);
+    // At the end of the page: after the last section, before the footer.
+    expect(html).toMatch(/<\/section><p class="wrap end-link"><a href="\/agencies">[^<]*<\/a><\/p><\/main><footer/);
     // Every live offer shows its price range on the home page.
     expect(html).toContain('฿20k–50k');
     expect(html).toContain('฿50k–200k');
@@ -64,15 +67,21 @@ describe('portfolio pages', () => {
 
   it('agency directory lists all fourteen verticals', () => {
     const html = renderToString(<AgenciesPage />);
-    for (const agency of agencies) expect(html).toContain(esc(agency.name));
+    const cards = html.match(/<a class="agency-card".*?<\/a>/g) ?? [];
+    expect(cards).toHaveLength(14);
+    agencies.forEach((agency, i) => {
+      for (const text of [`href="/agencies/${agency.slug}"`, `<h3>${esc(agency.name)}</h3>`, `>${statusCopy[agency.status].label}<`]) expect(cards[i]).toContain(text);
+    });
   });
 
-  it('pre-renders one page per agency with its readiness label, and 404s an unknown slug', async () => {
+  it('pre-renders one page per agency with its name and readiness label, and 404s an unknown slug', async () => {
     expect(agencyParams()).toEqual(agencies.map(({ slug }) => ({ slug })));
-    const legal = agencies.find((agency) => agency.slug === 'legal')!;
-    const html = renderToString(await AgencyPage({ params: Promise.resolve({ slug: 'legal' }) }));
-    expect(html).toContain(esc(legal.promise));
-    expect(html).toContain(esc(statusCopy[legal.status].label));
+    for (const agency of agencies) {
+      const html = renderToString(await AgencyPage({ params: Promise.resolve({ slug: agency.slug }) }));
+      expect(html, agency.slug).toContain(`<h1 id="detail-title">${esc(agency.name)}<`);
+      expect(html, agency.slug).toContain(esc(agency.promise));
+      expect(html, agency.slug).toContain(`<p class="eyebrow">${statusCopy[agency.status].label}</p>`);
+    }
     await expect(AgencyPage({ params: Promise.resolve({ slug: 'nope' }) })).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
   });
 
@@ -138,16 +147,15 @@ describe('Wave 1 internal links', () => {
   });
 });
 
-describe('house of brands: no page links the personal site', () => {
+describe('house of brands: one link to the personal site', () => {
   const hub = /href="https:\/\/(?:[a-z]+\.)?bookchaowalit\.com/g;
 
-  it('no page links bookchaowalit.com; every footer keeps Privacy', async () => {
+  it('only the directory links bookchaowalit.com, once; every footer keeps Privacy', async () => {
     const service = agencyPseoServices[0];
     const pages = [
       renderToString(<HomePage />),
       renderToString(<ServicesPage />),
-      renderToString(<AgenciesPage />),
-      renderToString(await AgencyPage({ params: Promise.resolve({ slug: agencies[0].slug }) })),
+      ...await Promise.all(agencies.map(async ({ slug }) => renderToString(await AgencyPage({ params: Promise.resolve({ slug }) })))),
       renderToString(await ServicePage({ params: Promise.resolve({ slug: service.slug }) })),
       renderToString(<IndustriesPage />),
       renderToString(<SolutionsPage />),
@@ -156,6 +164,10 @@ describe('house of brands: no page links the personal site', () => {
       expect(html).not.toMatch(hub);
       expect(html).toContain('href="/privacy"');
     }
+    const directory = renderToString(<AgenciesPage />);
+    expect(directory.match(hub)).toHaveLength(1);
+    expect(directory).toMatch(/<p class="end-link"><a href="https:\/\/bookchaowalit\.com\/">กลับพอร์ตหลัก bookchaowalit\.com<\/a><\/p><\/main>/);
+    expect(directory).toContain('href="/privacy"');
   });
 });
 

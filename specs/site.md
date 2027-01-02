@@ -9,10 +9,11 @@ and what it must not claim: `PRODUCT.md`.
 ### AC-01 Home page
 
 - **Given / when:** A visitor opens `/`.
-- **Then:** The page says what Kinetik builds, links prices, services, terms and privacy, and offers a free 20-minute call. It has no form and links no other agency brand or personal site.
+- **Then:** The page says what Kinetik builds, links prices, services, terms and privacy, and offers a free 20-minute call. It has no form and links no other agency brand or personal site. One small link at the end of the page, reachable by keyboard, opens the agency directory.
 - **Checked by:**
   - `tests/pages.test.tsx`: "home is the Kinetik brand page: no form, links pricing, its services, terms and privacy"
-  - `tests/pages.test.tsx`: "home stays a standalone brand: no other agency brands, hub or personal-site links"
+  - `tests/pages.test.tsx`: "home stays a standalone brand: one small link to the agency directory, no other brand or personal-site links"
+  - `e2e/site.e2e.ts`: "the agency directory: reached by keyboard from home, list on the first screen, all fourteen pages open"
   - `tests/about.test.tsx`: "home, pricing and about offer the free 20-minute call"
 
 ### AC-02 Prices
@@ -69,10 +70,12 @@ and what it must not claim: `PRODUCT.md`.
 ### AC-08 Specialist lines
 
 - **Given / when:** A visitor opens `/agencies/` or an agency's page.
-- **Then:** All fourteen are listed, each with its readiness label. Only Technology, Talent and Real Estate link an intake form.
+- **Then:** All fourteen are listed, each with its readiness label. Only Technology, Talent and Real Estate link an intake form. On a phone the first agency starts on the first screen. The directory, and no other page, links the main portfolio once.
 - **Checked by:**
   - `tests/pages.test.tsx`: "agency directory lists all fourteen verticals"
-  - `tests/pages.test.tsx`: "pre-renders one page per agency with its readiness label, and 404s an unknown slug"
+  - `tests/pages.test.tsx`: "pre-renders one page per agency with its name and readiness label, and 404s an unknown slug"
+  - `tests/pages.test.tsx`: "only the directory links bookchaowalit.com, once; every footer keeps Privacy"
+  - `e2e/site.e2e.ts`: "the agency directory: reached by keyboard from home, list on the first screen, all fourteen pages open"
   - `tests/intake.test.tsx`: "opens three verticals and keeps the rest closed"
 
 ### AC-09 Search engines
